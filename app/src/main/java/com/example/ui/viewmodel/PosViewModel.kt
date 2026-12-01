@@ -2489,39 +2489,43 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
             _imagePackError.value = "Finish setting up your shop type first."
             return null
         }
-        return runCatching {
-            val db = PosDatabase.getDatabase(appContext)
-            val products = db.posDao().getAllProductsSync()
-            val manifest = ImagePackFormat.buildManifest(appContext.filesDir, shopType, products)
-            if (manifest.entries.isEmpty()) {
-                _imagePackError.value = "There are no pack photos on this phone yet."
-                return null
-            }
-            val out = java.io.File(
-                appContext.cacheDir,
-                "kadepos_${shopType.lowercase()}_photos.zip"
-            )
-            java.util.zip.ZipOutputStream(out.outputStream().buffered()).use { zip ->
-                zip.putNextEntry(java.util.zip.ZipEntry(ImagePackFormat.MANIFEST_NAME))
-                zip.write(runCatching { ImagePackFormat.toJson(manifest) }.getOrThrow().toByteArray())
-                zip.closeEntry()
-                for (entry in manifest.entries) {
-                    val source = java.io.File(appContext.filesDir, entry.file)
-                    if (!source.exists()) continue
-                    zip.putNextEntry(java.util.zip.ZipEntry(entry.file))
-                    source.inputStream().use { it.copyTo(zip) }
-                    zip.closeEntry()
+        // Called from the screen's composition scope, which runs on the main
+        // thread. Zipping hundreds of photos there would freeze the UI for
+        // seconds, so the whole build moves to IO.
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                val db = PosDatabase.getDatabase(appContext)
+                val products = db.posDao().getAllProductsSync()
+                val manifest = ImagePackFormat.buildManifest(appContext.filesDir, shopType, products)
+                if (manifest.entries.isEmpty()) {
+                    _imagePackError.value = "There are no pack photos on this phone yet."
+                    return null
                 }
+                val out = java.io.File(
+                    appContext.cacheDir,
+                    "kadepos_${shopType.lowercase()}_photos.zip"
+                )
+                java.util.zip.ZipOutputStream(out.outputStream().buffered()).use { zip ->
+                    zip.putNextEntry(java.util.zip.ZipEntry(ImagePackFormat.MANIFEST_NAME))
+                    zip.write(runCatching { ImagePackFormat.toJson(manifest) }.getOrThrow().toByteArray())
+                    zip.closeEntry()
+                    for (entry in manifest.entries) {
+                        val source = java.io.File(appContext.filesDir, entry.file)
+                        if (!source.exists()) continue
+                        zip.putNextEntry(java.util.zip.ZipEntry(entry.file))
+                        source.inputStream().use { it.copyTo(zip) }
+                        zip.closeEntry()
+                    }
+                }
+                androidx.core.content.FileProvider.getUriForFile(
+                    appContext,
+                    appContext.packageName + ".fileprovider",
+                    out
+                )
+            }.getOrElse {
+                _imagePackError.value = "Could not build the pack file."
+                null
             }
-            androidx.core.content.FileProvider.getUriForFile(
-                appContext,
-                appContext.packageName + ".fileprovider",
-                out
-            )
-        }.getOrElse {
-            _imagePackError.value = "Could not build the pack file."
-            null
         }
     }
-
 }
