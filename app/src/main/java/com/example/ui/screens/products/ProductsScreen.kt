@@ -510,10 +510,12 @@ fun ProductsScreen(
             product = edited,
             // The stock lines already created for this item, so opening the
             // editor shows the counts the shop is actually working with.
-            children = if (edited == null) {
-                emptyList()
-            } else {
-                products.filter { it.isVariant && it.parentProductId == edited.id }
+            // Remembered against the catalogue and the edited row: this sits in a
+            // composable that recomposes on every keystroke in the editor, and a
+            // full catalogue scan per keystroke is avoidable work.
+            children = remember(products, edited) {
+                if (edited == null) emptyList()
+                else products.filter { it.isVariant && it.parentProductId == edited.id }
             },
             categoryOptions = categoryOptions,
             subCategoryOptions = subCategoryOptionsByCategory,

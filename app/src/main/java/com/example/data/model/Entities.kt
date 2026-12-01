@@ -1,10 +1,12 @@
 package com.example.data.model
 
+import androidx.compose.runtime.Immutable
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "business_profile")
+@Immutable
 data class BusinessProfileEntity(
     @PrimaryKey val id: Int = 1,
     val name: String = "",
@@ -62,6 +64,7 @@ data class BusinessProfileEntity(
         Index(value = ["parentProductId"], name = "index_products_parentProductId")
     ]
 )
+@Immutable
 data class ProductEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -112,6 +115,7 @@ data class ProductEntity(
         Index(value = ["invoiceNumber"], name = "index_sales_invoiceNumber", unique = true)
     ]
 )
+@Immutable
 data class SaleEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val invoiceNumber: String,
@@ -142,6 +146,7 @@ data class SaleEntity(
         Index(value = ["productId"], name = "index_sale_items_productId")
     ]
 )
+@Immutable
 data class SaleItemEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val saleId: Long,
@@ -160,6 +165,7 @@ data class SaleItemEntity(
     tableName = "customers",
     indices = [Index(value = ["name"], name = "index_customers_name")]
 )
+@Immutable
 data class CustomerEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -182,6 +188,7 @@ data class CustomerEntity(
         Index(value = ["saleId"], name = "index_credit_transactions_saleId")
     ]
 )
+@Immutable
 data class CreditTransactionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val customerId: Long,
@@ -195,6 +202,7 @@ data class CreditTransactionEntity(
 )
 
 @Entity(tableName = "suppliers")
+@Immutable
 data class SupplierEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -215,6 +223,7 @@ data class SupplierEntity(
         Index(value = ["timestamp"], name = "index_purchases_timestamp")
     ]
 )
+@Immutable
 data class PurchaseEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val supplierId: Long? = null,
@@ -233,6 +242,7 @@ data class PurchaseEntity(
     tableName = "purchase_items",
     indices = [Index(value = ["purchaseId"], name = "index_purchase_items_purchaseId")]
 )
+@Immutable
 data class PurchaseItemEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val purchaseId: Long,
@@ -250,6 +260,7 @@ data class PurchaseItemEntity(
         Index(value = ["timestamp"], name = "index_stock_movements_timestamp")
     ]
 )
+@Immutable
 data class StockMovementEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val productId: Long,
@@ -267,6 +278,7 @@ data class StockMovementEntity(
     tableName = "expenses",
     indices = [Index(value = ["timestamp"], name = "index_expenses_timestamp")]
 )
+@Immutable
 data class ExpenseEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val category: String, // Rent, Electricity, Staff, Fuel, Transport, Packaging, Repairs, Internet, Other
@@ -279,6 +291,7 @@ data class ExpenseEntity(
 )
 
 @Entity(tableName = "staff")
+@Immutable
 data class StaffEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -311,6 +324,7 @@ data class StaffEntity(
     tableName = "audit_log",
     indices = [Index(value = ["timestamp"], name = "index_audit_log_timestamp")]
 )
+@Immutable
 data class AuditLogEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val staffId: Long = 0,
@@ -323,6 +337,7 @@ data class AuditLogEntity(
 )
 
 @Entity(tableName = "cash_register_shifts")
+@Immutable
 data class CashRegisterShiftEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val counterName: String = "Counter 01",
@@ -342,6 +357,7 @@ data class CashRegisterShiftEntity(
     tableName = "cash_movements",
     indices = [Index(value = ["shiftId"], name = "index_cash_movements_shiftId")]
 )
+@Immutable
 data class CashMovementEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val shiftId: Long,
@@ -353,6 +369,7 @@ data class CashMovementEntity(
 )
 
 @Entity(tableName = "held_sales")
+@Immutable
 data class HeldSaleEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val label: String,

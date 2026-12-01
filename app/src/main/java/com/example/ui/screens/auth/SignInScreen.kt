@@ -155,7 +155,11 @@ fun SignInScreen(
 
             if (staff.isNotEmpty()) {
                 Text(
-                    "Team: " + staff.filter { it.isActive }.joinToString(", ") { it.name },
+                    // Remembered: the pin screen recomposes on every digit typed,
+                    // and this filtered the whole staff list each time.
+                    "Team: " + remember(staff) {
+                        staff.filter { it.isActive }.joinToString(", ") { it.name }
+                    },
                     color = TextMuted,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(bottom = 24.dp),

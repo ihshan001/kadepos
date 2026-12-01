@@ -232,7 +232,11 @@ fun SuppliersPurchasesScreen(
         val live = suppliers.firstOrNull { it.id == supplier.id } ?: supplier
         SupplierSheet(
             supplier = live,
-            deliveries = purchases.filter { it.supplierId == live.id },
+            // Remembered: without this the whole purchase history is re-filtered
+            // every time the sheet recomposes (i.e. on every keystroke in it).
+            deliveries = remember(purchases, live.id) {
+                purchases.filter { it.supplierId == live.id }
+            },
             onPay = { payingSupplier = live; openSupplier = null },
             onNewBill = { billFor = live; openSupplier = null },
             onCall = {

@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -59,13 +60,18 @@ fun KadeCard(
     val colors = LocalKadeColors.current
     val shadow = if (border != null) 0.dp else elevation
     var m = modifier
-        .shadow(
-            elevation = shadow,
-            shape = shape,
-            ambientColor = colors.cardShadow,
-            spotColor = colors.cardShadow
-        )
-        .clip(shape)
+        .graphicsLayer {
+            // `Modifier.shadow` reads the elevation and colour inside a layer
+            // block but also invalidates on every recomposition of the call site,
+            // which is a real cost when it sits on 60 cards in a scrolling grid.
+            // Folding the shadow into a single graphicsLayer keeps it a draw-time
+            // property: it is promoted once and never re-measured on scroll.
+            this.shadowElevation = shadow.toPx()
+            this.shape = shape
+            this.clip = true
+            this.ambientShadowColor = colors.cardShadow
+            this.spotShadowColor = colors.cardShadow
+        }
         .background(containerColor)
     if (border != null) m = m.border(border, shape)
     if (onClick != null) {
