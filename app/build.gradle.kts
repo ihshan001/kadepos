@@ -106,11 +106,21 @@ android {
   }
 }
 
+val configProperties = java.util.Properties().apply {
+  listOf(".env.example", ".env").forEach { fileName ->
+    rootProject.file(fileName).takeIf { it.isFile }?.inputStream()?.use { load(it) }
+  }
+}
+val emptyConfigProperties = configProperties.stringPropertyNames().filter { property ->
+  configProperties.getProperty(property).isEmpty()
+}
+
 // Configure the Secrets Gradle Plugin to use .env and .env.example files
 // to match the convention used in Web projects.
 secrets {
   propertiesFileName = ".env"
   defaultPropertiesFileName = ".env.example"
+  emptyConfigProperties.forEach { ignoreList.add(Regex.escape(it)) }
   ignoreList.add("FIREBASE_APPCHECK_DEBUG_TOKEN")
 }
 
