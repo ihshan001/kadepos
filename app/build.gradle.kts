@@ -1,4 +1,5 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.util.Properties
 
 plugins {
   alias(libs.plugins.android.application)
@@ -106,9 +107,10 @@ android {
   }
 }
 
-val configProperties = java.util.Properties().apply {
-  listOf(".env.example", ".env").forEach { fileName ->
-    rootProject.file(fileName).takeIf { it.isFile }?.inputStream()?.use { load(it) }
+val configProperties = Properties()
+listOf(".env.example", ".env").forEach { fileName ->
+  rootProject.file(fileName).takeIf { it.isFile }?.inputStream()?.use { input ->
+    configProperties.load(input)
   }
 }
 val emptyConfigProperties = configProperties.stringPropertyNames().filter { property ->
@@ -120,7 +122,7 @@ val emptyConfigProperties = configProperties.stringPropertyNames().filter { prop
 secrets {
   propertiesFileName = ".env"
   defaultPropertiesFileName = ".env.example"
-  emptyConfigProperties.forEach { ignoreList.add(Regex.escape(it)) }
+  emptyConfigProperties.forEach { property -> ignoreList.add(Regex.escape(property)) }
   ignoreList.add("FIREBASE_APPCHECK_DEBUG_TOKEN")
 }
 
