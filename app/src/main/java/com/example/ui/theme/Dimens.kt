@@ -56,25 +56,46 @@ object Screen {
  * anything chip-shaped.
  */
 object Shapes {
-    /** 10dp — small chips, inline tags. */
+    /** 4dp — a hairline tag, the smallest rounding in the app. */
+    val hairline = RoundedCornerShape(4.dp)
+
+    /** 6dp — a badge sitting inside another shape. */
+    val badge = RoundedCornerShape(6.dp)
+
+    /** 8dp — a thumbnail corner. */
+    val tiny = RoundedCornerShape(8.dp)
+
+    /** 10dp — inline tags. */
     val xs = RoundedCornerShape(10.dp)
 
-    /** 14dp — inputs, small buttons. */
+    /** 12dp — a chip or a small segmented control. */
+    val chip = RoundedCornerShape(12.dp)
+
+    /** 14dp — a small button. */
     val sm = RoundedCornerShape(14.dp)
+
+    /** 16dp — a text field, a nested card. */
+    val input = RoundedCornerShape(16.dp)
 
     /** 18dp — buttons and the search field. */
     val md = RoundedCornerShape(18.dp)
 
-    /** 22dp — product cards. */
+    /** 20dp — an inner panel. */
+    val panel = RoundedCornerShape(20.dp)
+
+    /** 22dp — product cards. The design's signature corner. */
     val card = RoundedCornerShape(22.dp)
 
-    /** 26dp — sheets and large panels. */
+    /** 24dp — a sheet edge. */
+    val sheet = RoundedCornerShape(24.dp)
+
+    /** 26dp — a large panel. */
     val lg = RoundedCornerShape(26.dp)
 
     /** 32dp — dialogs. */
     val xl = RoundedCornerShape(32.dp)
 
-    /** Fully round: chips, FABs, avatars. */
+    /** Fully round: chips, FABs, avatars, the cart bar. */
     val pill = RoundedCornerShape(percent = 50)
 }
 
