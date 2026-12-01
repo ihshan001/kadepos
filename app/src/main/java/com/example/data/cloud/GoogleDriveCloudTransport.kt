@@ -39,7 +39,15 @@ class GoogleDriveCloudTransport(private val context: Context) {
     private val json = "application/json; charset=utf-8".toMediaType()
     private val octet = "application/octet-stream".toMediaType()
 
-    /** Gets an OAuth access token for the Drive.file scope for the chosen Gmail. */
+    /**
+     * Gets an OAuth access token for the drive.file scope for the chosen Gmail.
+     *
+     * NOTE: this is the fallback path only. It can succeed for an account that was
+     * added through Android Settings, but it CANNOT grant a new scope on its own —
+     * for that, [DriveAuthorizer] must run first and show the consent screen.
+     * The Cloud screen always calls the authorizer before reaching this, so on a
+     * normal install this fast path is hit and no dialog appears.
+     */
     @Suppress("DEPRECATION")
     suspend fun accessToken(accountEmail: String): String? = withContext(Dispatchers.IO) {
         runCatching {
@@ -54,6 +62,13 @@ class GoogleDriveCloudTransport(private val context: Context) {
             )
         }.getOrNull()
     }
+
+    /** True when the phone has this Google account at all. */
+    @Suppress("DEPRECATION")
+    fun hasAccount(accountEmail: String): Boolean = runCatching {
+        AccountManager.get(context).getAccountsByType("com.google")
+            .any { it.name.equals(accountEmail, ignoreCase = true) }
+    }.getOrDefault(false)
 
     /**
      * Finds or creates the shared folder for this shop. One folder per shop, so

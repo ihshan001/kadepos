@@ -21,6 +21,23 @@ android {
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    // Keys read from .env by the Secrets plugin. buildConfigField needs them at
+    // configuration time, so fall back to empty rather than failing the build —
+    // the app degrades to "not configured" and says so in the UI.
+    val googleWebClientId = (project.findProperty("GOOGLE_WEB_CLIENT_ID") as String?)
+        ?: System.getenv("GOOGLE_WEB_CLIENT_ID") ?: ""
+    val revenueCatKey = (project.findProperty("REVENUECAT_PUBLIC_KEY") as String?)
+        ?: System.getenv("REVENUECAT_PUBLIC_KEY") ?: ""
+    val bankSecret = (project.findProperty("BANK_LICENSE_SECRET") as String?)
+        ?: System.getenv("BANK_LICENSE_SECRET") ?: ""
+    buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
+    buildConfigField("String", "REVENUECAT_PUBLIC_KEY", "\"$revenueCatKey\"")
+    buildConfigField("String", "BANK_LICENSE_SECRET", "\"$bankSecret\"")
+    buildConfigField("String", "BANK_ACCOUNT_NAME", "\"Arro POS (Pvt) Ltd\"")
+    buildConfigField("String", "BANK_ACCOUNT_NUMBER", "\"0000000000\"")
+    buildConfigField("String", "BANK_NAME", "\"Commercial Bank of Ceylon\"")
+    buildConfigField("String", "BANK_BRANCH", "\"Kalmunai\"")
   }
 
 
@@ -43,7 +60,11 @@ android {
   buildTypes {
     release {
       isCrunchPngs = false
-      isMinifyEnabled = false
+      // R8 matters for scroll performance: the debug build ships unminified and
+      // the 60/90fps target is measured on release. Shrinking also strips the
+      // unused parts of Play Services and RevenueCat.
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = signingConfigs.getByName("release")
     }
@@ -115,12 +136,16 @@ dependencies {
   // Uncomment to use Firestore:
   // implementation(libs.firebase.firestore)
 
-  // Uncomment ALL FOUR of the following dependencies together to use Firebase Auth and Google
-  // Sign-In via Credential Manager:
-  // implementation(libs.firebase.auth)
-  // implementation(libs.androidx.credentials)
-  // implementation(libs.androidx.credentials.play.services)
-  // implementation(libs.googleid)
+  // Google Sign-In through Credential Manager. These four go together — the
+  // Credential Manager core, its Play Services backend, the Google ID helper, and
+  // the Play Services Authorization API the Drive consent screen needs.
+  implementation(libs.androidx.credentials)
+  implementation(libs.androidx.credentials.play.services)
+  implementation(libs.googleid)
+  implementation(libs.play.services.auth)
+
+  // RevenueCat — Play Store purchases and entitlement verification.
+  implementation(libs.revenuecat)
   implementation(libs.firebase.appcheck.recaptcha)
   implementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)

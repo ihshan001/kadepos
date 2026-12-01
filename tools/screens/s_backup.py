@@ -31,7 +31,7 @@ for i, (ic, title, sub) in enumerate((
 section_label(d, 24, 418, "Restore")
 card(im, (20, 438, 373, 556), 20); d = ImageDraw.Draw(im)
 for i, (ic, title, sub) in enumerate((
-        (g_download, "Restore from a file", "Pick a .khazana backup file"),
+        (g_download, "Restore from a file", "Pick a .arrobackup file"),
         (g_cloud, "Restore from Google Drive", "Pick one of your Google Drive backups"))):
     ry = 438 + 4 + i * 56
     tile(d, 36, ry + 10, 36, C["primary_soft"], C["primary"], icon=ic, r=12)
@@ -85,7 +85,7 @@ print(save(im, "10-payment-sheet"))
 # =============================================================== SALE DONE
 im, d = canvas()
 status_bar(d)
-top_bar(d, "KHZ-0001", back=True, y=54)
+top_bar(d, "ARP-0001", back=True, y=54)
 circle(d, 196, 190, 40, fill=hx(C["green_bg"]))
 d.line([dp(180), dp(190), dp(192), dp(202)], fill=hx(C["green"]), width=dp(4))
 d.line([dp(192), dp(202), dp(214), dp(178)], fill=hx(C["green"]), width=dp(4))

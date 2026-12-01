@@ -59,8 +59,8 @@ y = group_card(im, 412, [
 txt(d, (20, y + 18), "Recent bills", 15.5, True, C["text"])
 txt(d, (353, y + 22), "See all", 12.5, True, C["primary"], anchor="ra")
 group_card(im, y + 40, [
-    (g_receipt, C["primary_soft"], C["primary"], "KHZ-0001 \u00b7 Walk-in", "5:19 AM \u00b7 Cash + Card", "Rs 650", False),
-    (g_receipt, C["slate_bg"], C["slate"], "KHZ-0000 \u00b7 Nimal", "Yesterday \u00b7 Credit", "Rs 2,480", False)], h_row=54)
+    (g_receipt, C["primary_soft"], C["primary"], "ARP-0001 \u00b7 Walk-in", "5:19 AM \u00b7 Cash + Card", "Rs 650", False),
+    (g_receipt, C["slate_bg"], C["slate"], "ARP-0000 \u00b7 Nimal", "Yesterday \u00b7 Credit", "Rs 2,480", False)], h_row=54)
 
 tab_bar(im, [("Home", g_home, True), ("Products", g_box, False), ("SCAN", None, False),
              ("Sales", g_receipt, False), ("Manage", g_grid, False)])
@@ -75,8 +75,8 @@ for cx, ic in ((303, g_search), (351, g_chart)):
 seg_control(d, (20, 100, 373, 142), ("Today", "Week", "All"), 0)
 section_label(d, 24, 162, "Today")
 txt(d, (353, 158), "Rs 28,450", 13.5, True, C["text"], anchor="ra")
-bills = [("KHZ-0001", "Walk-in", "5:19 AM", "Rs 650.00", "Split", C["primary"], C["primary_soft"]),
-         ("KHZ-0000", "Nimal Fernando", "Yesterday", "Rs 2,480.00", "Credit", C["amber"], C["amber_bg"]),
+bills = [("ARP-0001", "Walk-in", "5:19 AM", "Rs 650.00", "Split", C["primary"], C["primary_soft"]),
+         ("ARP-0000", "Nimal Fernando", "Yesterday", "Rs 2,480.00", "Credit", C["amber"], C["amber_bg"]),
          ("INV-0024", "Fathima Rizwan", "Yesterday", "Rs 5,900.00", "Cash", C["green"], C["green_bg"]),
          ("INV-0023", "Walk-in", "Yesterday", "Rs 1,650.00", "Card", C["sky"], C["sky_bg"]),
          ("INV-0022", "Kumara Silva", "Nov 29", "Rs 3,120.00", "Cash", C["green"], C["green_bg"]),

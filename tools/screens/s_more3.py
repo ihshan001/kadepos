@@ -20,7 +20,7 @@ section_label(d, 24, 246, "Movements")
 mov = [("Petty \u2014 tea and snacks", "\u2212450", C["rose"]),
        ("Owner top-up", "+2,000", C["green"]),
        ("Printer paper", "\u22121,650", C["rose"]),
-       ("Sale KHZ-0001", "+2,480", C["green"])]
+       ("Sale ARP-0001", "+2,480", C["green"])]
 for i, (note, amt, tone) in enumerate(mov):
     y = 266 + i * 66
     card(im, (20, y, 373, y + 54), 20); d = ImageDraw.Draw(im)

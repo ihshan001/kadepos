@@ -51,7 +51,7 @@ print(save(im, "02-products"))
 # =============================================================== BILL DETAIL
 im, d = canvas()
 status_bar(d)
-top_bar(d, "KHZ-0001", back=True, y=54)
+top_bar(d, "ARP-0001", back=True, y=54)
 
 card(im, (20, 100, 373, 244), 20); d = ImageDraw.Draw(im)
 txt(d, (196, 128), "Rs 650.00", 34, True, C["text"], anchor="ma")
@@ -93,7 +93,7 @@ print(save(im, "03-bill-detail"))
 # =============================================================== MORE ACTIONS
 im, d = canvas()
 status_bar(d)
-top_bar(d, "KHZ-0001", back=True, y=54)
+top_bar(d, "ARP-0001", back=True, y=54)
 rr(d, (20, 100, 373, 160), 20, fill=hx(C["card"]))
 txt(d, (196, 130), "Rs 650.00", 26, True, C["text"], anchor="mm")
 rr(d, (20, 180, 373, 852), 28, fill=hx(C["card"]))
