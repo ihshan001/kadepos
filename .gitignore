@@ -18,3 +18,8 @@ local.properties
 debug.keystore
 tools/__pycache__/
 __pycache__/
+app/src/test/screenshots/
+
+# Roborazzi writes baselines here. They are build output; compare them in CI
+# and attach the diff, do not commit machine-specific renders.
+app/src/test/screenshots/
