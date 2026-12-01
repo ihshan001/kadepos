@@ -30,6 +30,8 @@ import com.example.data.model.Permission
 import com.example.data.model.ProductEntity
 import com.example.ui.components.*
 import com.example.ui.theme.*
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
 import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.PosViewModel
 import kotlin.math.roundToInt
@@ -88,22 +90,24 @@ fun InventoryScreen(viewModel: PosViewModel) {
     }
     val needsAttention = outOfStock.size + runningLow.size
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
-        containerColor = LightBackground,
+    PageScreen(
         topBar = {
-            TopAppBar(
-                title = { Text("Stock", fontWeight = FontWeight.Bold) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Inventory",
+                subtitle = if (needsAttention > 0) {
+                    "$needsAttention ${if (needsAttention == 1) "item needs" else "items need"} attention"
+                } else {
+                    "${tracked.size} items counted"
+                }
             )
-        }
-    ) { padding ->
+        },
+        contentBottomPadding = Sizes.navBar
+    ) {
+        val padding = androidx.compose.foundation.layout.PaddingValues(0.dp)
         if (tracked.isEmpty()) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
+                    .fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 EmptyState(
@@ -112,7 +116,7 @@ fun InventoryScreen(viewModel: PosViewModel) {
                     message = "Items you choose to count stock for will appear here, so you can see what is running out."
                 )
             }
-            return@Scaffold
+            return@PageScreen
         }
 
         LazyColumn(

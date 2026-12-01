@@ -36,6 +36,15 @@ import androidx.compose.foundation.verticalScroll
 import com.example.data.model.Permission
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Print
+import com.example.ui.design.IconDisc
+import com.example.ui.design.KadeIcons
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
+import com.example.ui.theme.LocalKadeColors
+import com.example.ui.theme.Screen
+import com.example.ui.theme.Shapes
+import com.example.ui.theme.Sizes
+import com.example.ui.theme.Spacing
 import com.example.ui.viewmodel.MoreDestination
 import com.example.ui.viewmodel.PosViewModel
 
@@ -110,46 +119,50 @@ fun HubMenuScreen(
         else -> "Connect a Bluetooth or Wi-Fi printer"
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
         topBar = {
-            TopAppBar(
-                title = { Text("More", fontWeight = FontWeight.Bold) },
+            KadeTopBar(
+                title = "More",
+                subtitle = if (permissions.isSoloOwner) "Working alone" else permissions.role.friendlyName,
                 actions = {
-                    IconButton(onClick = { onSelectDestination(MoreDestination.ALERTS) }) {
-                        BadgedBox(
-                            badge = {
-                                if (unreadAlerts > 0) {
-                                    Badge(containerColor = StatusRed) {
-                                        Text(
-                                            if (unreadAlerts > 9) "9+" else "$unreadAlerts",
-                                            color = Color.White,
-                                            fontSize = 9.sp
-                                        )
-                                    }
-                                }
+                    Box {
+                        IconDisc(
+                            icon = KadeIcons.Bell,
+                            contentDescription = "Alerts",
+                            size = 44.dp,
+                            tint = LocalKadeColors.current.brand,
+                            background = LocalKadeColors.current.brandSurface,
+                            onClick = { onSelectDestination(MoreDestination.ALERTS) }
+                        )
+                        if (unreadAlerts > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .size(18.dp)
+                                    .clip(Shapes.pill)
+                                    .background(LocalKadeColors.current.red),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    if (unreadAlerts > 9) "9+" else "$unreadAlerts",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
                             }
-                        ) {
-                            Icon(
-                                Icons.Default.Notifications,
-                                contentDescription = "Alerts",
-                                tint = BrandPrimary
-                            )
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+                }
             )
         },
-        containerColor = LightBackground
-    ) { padding ->
+        contentBottomPadding = Sizes.navBar
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = Screen.gutter),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+            contentPadding = PaddingValues(bottom = Spacing.xxl)
         ) {
             // Who is signed in and what they are. Without this a shared counter
             // phone gives no clue whose name is going on the next bill.

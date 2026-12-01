@@ -29,6 +29,8 @@ import com.example.ui.components.HintCard
 import com.example.ui.theme.*
 import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.PosViewModel
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
 
 /**
  * What happened, and what you want to be told about. Two tabs rather than two
@@ -59,25 +61,12 @@ fun NotificationsScreen(
         if (selectedTab == 0 && unread > 0) viewModel.markAllNotificationsRead()
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Alerts", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    if (selectedTab == 0 && notifications.isNotEmpty()) {
-                        TextButton(onClick = { viewModel.clearNotifications() }) {
-                            Text("Clear", fontSize = 13.sp)
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Alerts",
+                onBack = onBack
             )
         },
         containerColor = LightBackground
@@ -85,7 +74,6 @@ fun NotificationsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
         ) {
             TabRow(
                 selectedTabIndex = selectedTab,

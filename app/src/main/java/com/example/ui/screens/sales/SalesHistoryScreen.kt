@@ -29,6 +29,11 @@ import com.example.data.model.SaleEntity
 import com.example.data.model.SaleItemEntity
 import com.example.ui.screens.sell.SaleCompleteDialog
 import com.example.ui.theme.*
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
+import com.example.ui.theme.Screen
+import com.example.ui.theme.Sizes
+import com.example.ui.theme.Spacing
 import com.example.ui.util.CurrencyUtils
 import com.example.data.model.Permission
 import com.example.ui.viewmodel.PosViewModel
@@ -126,27 +131,21 @@ fun SalesHistoryScreen(
         if (validSales.isNotEmpty()) totalRevenue / validSales.size else 0.0
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Sales & Bills Ledger", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = TextPrimary)
-                        Text("${filteredSales.size} transactions listed", fontSize = 11.sp, color = TextSecondary)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Orders",
+                subtitle = "${filteredSales.size} bills listed"
             )
         },
-        containerColor = LightBackground
-    ) { padding ->
+        // The navigation bar floats over the content, so the last card needs
+        // room to clear it.
+        contentBottomPadding = Sizes.navBar
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 14.dp, vertical = 10.dp)
+                .padding(horizontal = Screen.gutter, vertical = Spacing.sm)
         ) {
             // 1. KPI Summary Cards Grid
             Card(

@@ -35,6 +35,8 @@ import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.MoreDestination
 import com.example.ui.viewmodel.PosTab
 import com.example.ui.viewmodel.PosViewModel
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
 
 enum class AlertPriority {
     CRITICAL,
@@ -215,56 +217,12 @@ fun ActionCenterScreen(
         else actionItems.filter { it.priority == selectedPriorityFilter }
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("Action Center", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = TextPrimary)
-                            if (actionItems.isNotEmpty()) {
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Surface(
-                                    color = StatusRed,
-                                    shape = CircleShape
-                                ) {
-                                    Text(
-                                        "${actionItems.size}",
-                                        color = Color.White,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
-                                    )
-                                }
-                            }
-                        }
-                        Text(
-                            if (actionItems.isEmpty()) "All clear • Everything is running normally"
-                            else "${actionItems.size} items require attention",
-                            fontSize = 12.sp,
-                            color = TextSecondary
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    if (actionItems.isNotEmpty()) {
-                        TextButton(
-                            onClick = {
-                                resolvedActionIds = resolvedActionIds + actionItems.map { it.id }
-                            }
-                        ) {
-                            Text("Clear All", color = BrandPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Needs attention",
+                onBack = onBack
             )
         },
         containerColor = LightBackground
@@ -272,7 +230,6 @@ fun ActionCenterScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {

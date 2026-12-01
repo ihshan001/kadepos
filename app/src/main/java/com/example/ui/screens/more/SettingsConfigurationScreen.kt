@@ -53,6 +53,8 @@ import com.example.ui.util.CountryCodes
 import com.example.ui.util.CurrencyUtils
 import com.example.ui.util.PhoneValidator
 import com.example.ui.viewmodel.PosViewModel
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
 
 /**
  * How many taps on the offline card are needed before a long-press opens the
@@ -210,66 +212,12 @@ fun SettingsConfigurationScreen(
         }
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Settings & Configuration", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = TextPrimary)
-                        Text("Personalize store rules & hardware", fontSize = 12.sp, color = TextSecondary)
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.testTag("settings_back")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextPrimary)
-                    }
-                },
-                actions = {
-                    Button(
-                        onClick = {
-                            val current = profile ?: BusinessProfileEntity()
-                            viewModel.saveBusinessProfile(
-                                current.copy(
-                                    name = name.trim(),
-                                    businessType = businessType,
-                                    phone = fullPhone,
-                                    address = address.trim(),
-                                    currencySymbol = currencySymbol,
-                                    receiptFooter = receiptFooter.trim(),
-                                    receiptShowQr = receiptShowQr,
-                                    receiptHeaderName = receiptHeaderName.trim(),
-                                    receiptHeaderNote = receiptHeaderNote.trim(),
-                                    receiptShowAddress = receiptShowAddress,
-                                    receiptShowPhone = receiptShowPhone,
-                                    receiptShowDateTime = receiptShowDateTime,
-                                    receiptShowCashier = receiptShowCashier,
-                                    receiptShowItemCount = receiptShowItemCount,
-                                    receiptReturnNote = receiptReturnNote.trim(),
-                                    printerName = printerName,
-                                    printerPaperWidth = printerWidth,
-                                    autoPrint = autoPrint,
-                                    receiptStyle = receiptStyle,
-                                    trackStock = trackStock,
-                                    creditEnabled = creditEnabled,
-                                    cashDrawerEnabled = cashDrawerEnabled,
-                                    staffEnabled = staffEnabled
-                                )
-                            )
-                            onBack()
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                        shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                        modifier = Modifier.padding(end = 8.dp).testTag("save_settings_top")
-                    ) {
-                        Icon(Icons.Default.Save, contentDescription = null, Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("Save", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Shop details & receipt",
+                onBack = onBack
             )
         },
         containerColor = LightBackground
@@ -277,7 +225,6 @@ fun SettingsConfigurationScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(top = 12.dp, bottom = 48.dp)

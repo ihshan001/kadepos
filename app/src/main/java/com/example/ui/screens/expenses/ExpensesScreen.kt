@@ -33,6 +33,8 @@ import com.example.ui.theme.*
 import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.PosViewModel
 import java.util.Calendar
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
 
 /**
  * Expenses — "what did the shop spend today".
@@ -103,26 +105,18 @@ fun ExpensesScreen(
         expenses.filter { it.timestamp >= startOfMonth }.sumOf { it.amount }
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
-        containerColor = LightBackground,
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Expenses", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Go back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Expenses",
+                onBack = onBack
             )
         }
-    ) { padding ->
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp)

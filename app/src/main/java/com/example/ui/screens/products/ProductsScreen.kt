@@ -32,6 +32,14 @@ import androidx.compose.ui.window.Dialog
 import com.example.data.model.ProductEntity
 import com.example.data.model.VariantCatalog
 import com.example.ui.theme.*
+import com.example.ui.design.IconDisc
+import com.example.ui.design.KadeIcons
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
+import com.example.ui.theme.LocalKadeColors
+import com.example.ui.theme.Screen
+import com.example.ui.theme.Sizes
+import com.example.ui.theme.Spacing
 import com.example.ui.util.CurrencyUtils
 import com.example.data.model.Permission
 import com.example.ui.viewmodel.PosViewModel
@@ -163,42 +171,31 @@ fun ProductsScreen(
         parentRows.count { it.isTracked && it.currentStock <= it.lowStockThreshold }
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Product Catalog & Items", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = TextPrimary)
-                        Text("${parentRows.size} catalogue items", fontSize = 11.sp, color = TextSecondary)
-                    }
-                },
+            KadeTopBar(
+                title = "Items",
+                subtitle = "${parentRows.size} catalogue ${if (parentRows.size == 1) "item" else "items"}",
                 actions = {
-                    IconButton(onClick = { showAddDialog = true }, modifier = Modifier.testTag("add_product_top_btn")) {
-                        Icon(Icons.Default.AddCircle, contentDescription = "Add Product", tint = BrandPrimary, modifier = Modifier.size(28.dp))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+                    IconDisc(
+                        icon = KadeIcons.Add,
+                        contentDescription = "Add an item",
+                        size = 44.dp,
+                        tint = BrandOnPrimary,
+                        background = LocalKadeColors.current.brand,
+                        onClick = { showAddDialog = true }
+                    )
+                }
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { showAddDialog = true },
-                containerColor = BrandPrimary,
-                contentColor = BrandOnPrimary,
-                icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("New Product", fontWeight = FontWeight.Bold) },
-                modifier = Modifier.testTag("add_product_fab")
-            )
-        },
-        containerColor = LightBackground
-    ) { padding ->
+        contentBottomPadding = Sizes.navBar
+    ) {
+        // The floating action button used to hover over the last row; the
+        // header's disc replaces it, so the list can end cleanly.
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 14.dp, vertical = 10.dp)
+                .padding(horizontal = Screen.gutter, vertical = Spacing.sm)
         ) {
             // 1. Inventory Valuation & Alert Strip
             Card(

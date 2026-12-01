@@ -33,6 +33,8 @@ import com.example.ui.components.*
 import com.example.ui.theme.*
 import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.PosViewModel
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
 
 /**
  * The credit book — "who owes me money".
@@ -79,19 +81,13 @@ fun CustomersCreditScreen(
     }
     val totalOwed = remember(customers) { customers.sumOf { it.creditBalance.coerceAtLeast(0.0) } }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
-        containerColor = LightBackground,
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Credit book", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Go back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Credit book",
+                subtitle = "${customers.count { it.creditBalance > 0 }} customers owe you",
+                onBack = onBack
             )
         },
         floatingActionButton = {
@@ -110,7 +106,6 @@ fun CustomersCreditScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(top = 12.dp, bottom = 96.dp)

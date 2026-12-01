@@ -38,6 +38,8 @@ import com.example.ui.viewmodel.PosViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
 
 /**
  * Owner-facing backup screen. Visible only when the provider has enabled the
@@ -93,22 +95,17 @@ fun CloudBackupScreen(
         }
     }
 
-    Scaffold(
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Backup & Cloud", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Cloud & Backup",
+                onBack = onBack
             )
-        },
-        containerColor = LightBackground
-    ) { padding ->
+        }
+    ) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (!cloud.providerEnabled) {
