@@ -242,14 +242,14 @@ fun ActionCenterScreen(
                     FilterChip(
                         selected = selectedPriorityFilter == null,
                         onClick = { selectedPriorityFilter = null },
-                        label = { Text("All (${actionItems.size})", fontSize = 12.sp) }
+                        label = { Text("All (${actionItems.size})", style = KadeText.caption) }
                     )
                     val critCount = actionItems.count { it.priority == AlertPriority.CRITICAL }
                     if (critCount > 0) {
                         FilterChip(
                             selected = selectedPriorityFilter == AlertPriority.CRITICAL,
                             onClick = { selectedPriorityFilter = AlertPriority.CRITICAL },
-                            label = { Text("Critical ($critCount)", fontSize = 12.sp, color = StatusRed) }
+                            label = { Text("Critical ($critCount)", color = StatusRed, style = KadeText.caption) }
                         )
                     }
                     val attnCount = actionItems.count { it.priority == AlertPriority.ATTENTION }
@@ -257,7 +257,7 @@ fun ActionCenterScreen(
                         FilterChip(
                             selected = selectedPriorityFilter == AlertPriority.ATTENTION,
                             onClick = { selectedPriorityFilter = AlertPriority.ATTENTION },
-                            label = { Text("Attention ($attnCount)", fontSize = 12.sp, color = StatusAmber) }
+                            label = { Text("Attention ($attnCount)", color = StatusAmber, style = KadeText.caption) }
                         )
                     }
                     val remCount = actionItems.count { it.priority == AlertPriority.REMINDER }
@@ -265,7 +265,7 @@ fun ActionCenterScreen(
                         FilterChip(
                             selected = selectedPriorityFilter == AlertPriority.REMINDER,
                             onClick = { selectedPriorityFilter = AlertPriority.REMINDER },
-                            label = { Text("Reminders ($remCount)", fontSize = 12.sp, color = BrandPrimary) }
+                            label = { Text("Reminders ($remCount)", color = BrandPrimary, style = KadeText.caption) }
                         )
                     }
                 }
@@ -276,7 +276,7 @@ fun ActionCenterScreen(
                 item {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = LightSurface),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = Shapes.input,
                         modifier = Modifier.fillMaxWidth().padding(top = 20.dp)
                     ) {
                         Column(
@@ -300,13 +300,13 @@ fun ActionCenterScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.height(16.dp))
-                            Text("All Clear!", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = TextPrimary)
+                            Text("All Clear!", color = TextPrimary, style = KadeText.topBar)
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 "Good news — all inventory levels are healthy, receipts are configured, and customer balances are up to date.",
                                 color = TextSecondary,
-                                fontSize = 13.sp,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                style = KadeText.rowSubtitle,
                             )
                         }
                     }
@@ -350,7 +350,7 @@ fun ActionCenterScreen(
                 Spacer(modifier = Modifier.height(10.dp))
                 Card(
                     colors = CardDefaults.cardColors(containerColor = LightSurface),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -366,9 +366,9 @@ fun ActionCenterScreen(
                                     .background(StatusGreen)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Offline Billing Active", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                            Text("Offline Billing Active", color = TextPrimary, style = KadeText.captionStrong)
                         }
-                        Text("Room DB • Local Durable Storage", fontSize = 12.sp, color = TextSecondary)
+                        Text("Room DB • Local Durable Storage", color = TextSecondary, style = KadeText.caption)
                     }
                 }
             }
@@ -380,7 +380,7 @@ fun ActionCenterScreen(
         val prod = restockProduct!!
         Dialog(onDismissRequest = { restockProduct = null }) {
             Card(
-                shape = RoundedCornerShape(20.dp),
+                shape = Shapes.panel,
                 colors = CardDefaults.cardColors(containerColor = LightSurface),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -390,13 +390,13 @@ fun ActionCenterScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("FAST RESTOCK", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+                        Text("FAST RESTOCK", color = TextPrimary, style = KadeText.button)
                         IconButton(onClick = { restockProduct = null }, modifier = Modifier.size(24.dp)) {
                             Icon(Icons.Default.Close, contentDescription = "Close")
                         }
                     }
-                    Text(prod.name, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = BrandPrimary)
-                    Text("Current stock: ${prod.currentStock.toInt()} • Cost: ${CurrencyUtils.formatLkr(prod.costPrice)}", fontSize = 12.sp, color = TextSecondary)
+                    Text(prod.name, color = BrandPrimary, style = KadeText.productName)
+                    Text("Current stock: ${prod.currentStock.toInt()} • Cost: ${CurrencyUtils.formatLkr(prod.costPrice)}", color = TextSecondary, style = KadeText.caption)
 
                     Spacer(modifier = Modifier.height(14.dp))
 
@@ -404,7 +404,7 @@ fun ActionCenterScreen(
                         value = restockQtyText,
                         onValueChange = { restockQtyText = it },
                         label = { Text("Quantity to add (${prod.unit})") },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true
@@ -416,7 +416,7 @@ fun ActionCenterScreen(
                         value = restockSupplier,
                         onValueChange = { restockSupplier = it },
                         label = { Text("Supplier / Vendor") },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
@@ -438,7 +438,7 @@ fun ActionCenterScreen(
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth().height(50.dp)
                     ) {
                         Text("RECEIVE & RESTOCK STOCK", fontWeight = FontWeight.Bold)
@@ -474,7 +474,7 @@ fun ActionItemCard(
     }
 
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         colors = CardDefaults.cardColors(containerColor = LightSurface),
         border = androidx.compose.foundation.BorderStroke(1.dp, borderColor),
         modifier = Modifier.fillMaxWidth()
@@ -498,18 +498,17 @@ fun ActionItemCard(
                     Spacer(modifier = Modifier.width(10.dp))
                     Surface(
                         color = badgeColor.copy(alpha = 0.12f),
-                        shape = RoundedCornerShape(6.dp)
+                        shape = Shapes.badge
                     ) {
                         Text(
                             item.priority.name,
                             color = badgeColor,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            style = KadeText.badge,
                         )
                     }
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(item.category, fontSize = 12.sp, color = TextSecondary)
+                    Text(item.category, color = TextSecondary, style = KadeText.caption)
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
                     Icon(Icons.Default.Close, contentDescription = "Dismiss", tint = TextSecondary, modifier = Modifier.size(16.dp))
@@ -518,9 +517,9 @@ fun ActionItemCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Text(item.title, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TextPrimary)
+            Text(item.title, color = TextPrimary, style = KadeText.rowTitle)
             Spacer(modifier = Modifier.height(4.dp))
-            Text(item.description, fontSize = 13.sp, color = TextSecondary, lineHeight = 18.sp)
+            Text(item.description, color = TextSecondary, lineHeight = 18.sp, style = KadeText.rowSubtitle)
 
             Spacer(modifier = Modifier.height(14.dp))
 
@@ -533,10 +532,10 @@ fun ActionItemCard(
                         AlertPriority.REMINDER -> BrandPrimary
                     }
                 ),
-                shape = RoundedCornerShape(10.dp),
+                shape = Shapes.xs,
                 modifier = Modifier.fillMaxWidth().height(42.dp)
             ) {
-                Text(item.actionLabel, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(item.actionLabel, style = KadeText.rowSubtitleStrong)
                 Spacer(modifier = Modifier.width(6.dp))
                 Icon(Icons.Default.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
             }

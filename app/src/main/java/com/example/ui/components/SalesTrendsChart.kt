@@ -164,7 +164,7 @@ fun SalesTrendsChart(
     }
 
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = Shapes.input,
         colors = CardDefaults.cardColors(containerColor = LightSurface),
         border = CardDefaults.outlinedCardBorder(),
         modifier = modifier.fillMaxWidth().testTag("sales_trends_chart_card")
@@ -187,23 +187,22 @@ fun SalesTrendsChart(
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             title,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            color = TextPrimary
+                            color = TextPrimary,
+                            style = KadeText.rowTitle,
                         )
                     }
                     Text(
                         if (period == ChartPeriod.DAILY_7_DAYS) "Daily performance (Last 7 days)" else "Weekly breakdown (Last 4 weeks)",
-                        fontSize = 12.sp,
-                        color = TextSecondary
+                        color = TextSecondary,
+                        style = KadeText.caption,
                     )
                 }
 
                 // Period Toggle Chips
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = Shapes.xs,
                     color = BrandSurface,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp))
+                    modifier = Modifier.clip(Shapes.xs)
                 ) {
                     Row(modifier = Modifier.padding(2.dp)) {
                         PeriodToggleButton(
@@ -237,23 +236,21 @@ fun SalesTrendsChart(
                 Column {
                     Text(
                         "REVENUE IN PERIOD",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
                         color = TextSecondary,
-                        letterSpacing = 0.5.sp
+                        letterSpacing = 0.5.sp,
+                        style = KadeText.badge,
                     )
                     Text(
                         CurrencyUtils.formatLkr(totalPeriodSales),
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = BrandPrimary
+                        color = BrandPrimary,
+                        style = KadeText.screenTitle,
                     )
                 }
 
                 // Growth Badge
                 if (growthRate != 0.0) {
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = Shapes.tiny,
                         color = if (growthRate > 0) StatusGreenBg else StatusRedBg
                     ) {
                         Row(
@@ -269,9 +266,8 @@ fun SalesTrendsChart(
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 String.format(Locale.US, "%+.1f%% vs Prev", growthRate),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (growthRate > 0) StatusGreen else StatusRed
+                                color = if (growthRate > 0) StatusGreen else StatusRed,
+                                style = KadeText.badge,
                             )
                         }
                     }
@@ -285,7 +281,7 @@ fun SalesTrendsChart(
             AnimatedVisibility(visible = selectedPoint != null) {
                 selectedPoint?.let { pt ->
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = Shapes.xs,
                         color = BrandSurface,
                         border = CardDefaults.outlinedCardBorder(),
                         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
@@ -296,14 +292,13 @@ fun SalesTrendsChart(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text(pt.fullDateLabel, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                                Text("${pt.orderCount} ${if (pt.orderCount == 1) "bill completed" else "bills completed"}", fontSize = 12.sp, color = TextSecondary)
+                                Text(pt.fullDateLabel, color = TextPrimary, style = KadeText.captionStrong)
+                                Text("${pt.orderCount} ${if (pt.orderCount == 1) "bill completed" else "bills completed"}", color = TextSecondary, style = KadeText.caption)
                             }
                             Text(
                                 CurrencyUtils.formatLkr(pt.amount),
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = BrandPrimary
+                                color = BrandPrimary,
+                                style = KadeText.rowTitle,
                             )
                         }
                     }
@@ -416,8 +411,7 @@ fun SalesTrendsChart(
                         // Draw X-axis label
                         val textStyle = TextStyle(
                             color = if (isSelected) BrandPrimaryDark else TextSecondary,
-                            fontSize = 12.sp,
-                            fontWeight = if (isSelected || isPeak) FontWeight.Bold else FontWeight.Normal
+                            style = KadeText.caption,
                         )
                         val textLayoutResult = textMeasurer.measure(point.label, textStyle)
                         val textX = centerX - (textLayoutResult.size.width / 2f)
@@ -509,7 +503,7 @@ private fun PeriodToggleButton(
 ) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(Shapes.tiny)
             .background(if (isSelected) BrandPrimary else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 4.dp),
@@ -517,9 +511,8 @@ private fun PeriodToggleButton(
     ) {
         Text(
             text = label,
-            fontSize = 12.sp,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) BrandOnPrimary else TextSecondary
+            color = if (isSelected) BrandOnPrimary else TextSecondary,
+            style = KadeText.caption,
         )
     }
 }
@@ -530,7 +523,7 @@ private fun MiniStatItem(
     value: String
 ) {
     Column {
-        Text(label, fontSize = 12.sp, color = TextMuted, fontWeight = FontWeight.Medium)
-        Text(value, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text(label, color = TextMuted, style = KadeText.caption)
+        Text(value, color = TextPrimary, style = KadeText.badge)
     }
 }

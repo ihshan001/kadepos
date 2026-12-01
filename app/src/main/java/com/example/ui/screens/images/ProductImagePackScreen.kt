@@ -46,6 +46,7 @@ import com.example.ui.design.StatusPill
 import com.example.ui.theme.KadeText
 import com.example.ui.theme.LocalKadeColors
 import com.example.ui.theme.Screen
+import com.example.ui.theme.Shapes
 import com.example.ui.theme.Spacing
 import com.example.ui.viewmodel.PosViewModel
 import kotlinx.coroutines.launch
@@ -196,7 +197,7 @@ fun ProductImagePackScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
+                                .clip(Shapes.badge),
                             color = colors.brand,
                             trackColor = colors.brandSurface
                         )

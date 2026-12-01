@@ -78,7 +78,7 @@ fun BatchReorderDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(24.dp),
+            shape = Shapes.sheet,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier
                 .fillMaxWidth()
@@ -115,14 +115,13 @@ fun BatchReorderDialog(
                         Column {
                             Text(
                                 "BATCH STOCK REORDER",
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 15.sp,
-                                color = TextPrimary
+                                color = TextPrimary,
+                                style = KadeText.rowTitle,
                             )
                             Text(
                                 "${itemStates.size} items requiring stock replenish",
-                                fontSize = 12.sp,
-                                color = TextSecondary
+                                color = TextSecondary,
+                                style = KadeText.caption,
                             )
                         }
                     }
@@ -136,7 +135,7 @@ fun BatchReorderDialog(
 
                 // Supplier Selector & WhatsApp destination
                 Card(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = Shapes.sm,
                     colors = CardDefaults.cardColors(containerColor = WhatsAppGreenBg),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -146,7 +145,7 @@ fun BatchReorderDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("REORDER TARGET SUPPLIER", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WhatsAppGreenDark)
+                            Text("REORDER TARGET SUPPLIER", color = WhatsAppGreenDark, style = KadeText.badge)
                         }
                         Spacer(modifier = Modifier.height(6.dp))
 
@@ -163,7 +162,7 @@ fun BatchReorderDialog(
                                             selectedSupplier = sup
                                             customSupplierPhone = sup.phone
                                         },
-                                        label = { Text(sup.name.take(12), fontSize = 12.sp) }
+                                        label = { Text(sup.name.take(12), style = KadeText.caption) }
                                     )
                                 }
                             }
@@ -175,8 +174,8 @@ fun BatchReorderDialog(
                             onValueChange = { customSupplierPhone = it },
                             label = { Text("Supplier WhatsApp Number") },
                             placeholder = { Text("077 123 4567") },
-                            shape = RoundedCornerShape(10.dp),
-                            textStyle = TextStyle(color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp),
+                            shape = Shapes.xs,
+                            textStyle = TextStyle(color = TextPrimary, style = KadeText.rowSubtitleStrong),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedTextColor = TextPrimary,
                                 unfocusedTextColor = TextPrimary,
@@ -200,7 +199,7 @@ fun BatchReorderDialog(
                 ) {
                     itemsIndexed(itemStates) { index, itemState ->
                         Card(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = Shapes.chip,
                             colors = CardDefaults.cardColors(containerColor = LightSurface),
                             border = CardDefaults.outlinedCardBorder(),
                             modifier = Modifier.fillMaxWidth()
@@ -214,22 +213,20 @@ fun BatchReorderDialog(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             itemState.product.name,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 13.sp,
-                                            color = TextPrimary
+                                            color = TextPrimary,
+                                            style = KadeText.rowSubtitleStrong,
                                         )
                                         Text(
                                             "Stock: ${itemState.product.currentStock.toInt()} ${itemState.product.unit} (Min: ${itemState.product.lowStockThreshold.toInt()})",
-                                            fontSize = 12.sp,
-                                            color = StatusRed
+                                            color = StatusRed,
+                                            style = KadeText.caption,
                                         )
                                     }
 
                                     Text(
                                         CurrencyUtils.formatLkr(itemState.lineTotal),
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp,
-                                        color = TextPrimary
+                                        color = TextPrimary,
+                                        style = KadeText.rowSubtitleStrong,
                                     )
                                 }
 
@@ -246,9 +243,9 @@ fun BatchReorderDialog(
                                             itemStates[index] = itemState.copy(quantityText = newVal)
                                         },
                                         label = { Text("Order Qty (${itemState.product.unit})") },
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = Shapes.tiny,
                                         modifier = Modifier.weight(1.2f),
-                                        textStyle = TextStyle(color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp),
+                                        textStyle = TextStyle(color = TextPrimary, style = KadeText.buttonSmall),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                         singleLine = true
                                     )
@@ -259,9 +256,9 @@ fun BatchReorderDialog(
                                             itemStates[index] = itemState.copy(costText = newVal)
                                         },
                                         label = { Text("Cost (Rs.)") },
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = Shapes.tiny,
                                         modifier = Modifier.weight(1f),
-                                        textStyle = TextStyle(color = TextPrimary, fontSize = 14.sp),
+                                        textStyle = TextStyle(color = TextPrimary, style = KadeText.body),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                         singleLine = true
                                     )
@@ -280,12 +277,11 @@ fun BatchReorderDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("TOTAL ESTIMATED ORDER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+                        Text("TOTAL ESTIMATED ORDER", color = TextSecondary, style = KadeText.badge)
                         Text(
                             CurrencyUtils.formatLkr(grandTotal),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = TextPrimary
+                            color = TextPrimary,
+                            style = KadeText.shopName,
                         )
                     }
 
@@ -318,7 +314,7 @@ fun BatchReorderDialog(
                             WhatsAppHelper.sendWhatsAppMessage(context, effectiveSupplierPhone, msg)
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = WhatsAppGreen),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = Shapes.sm,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp)
@@ -338,7 +334,7 @@ fun BatchReorderDialog(
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(46.dp)

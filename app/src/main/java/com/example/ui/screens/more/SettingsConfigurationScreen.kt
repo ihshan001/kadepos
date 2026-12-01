@@ -243,7 +243,7 @@ fun SettingsConfigurationScreen(
                             }
                         }
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = LightSurface,
                         unfocusedContainerColor = LightSurface,
@@ -269,14 +269,14 @@ fun SettingsConfigurationScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     section.icon()
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(section.title, fontSize = 12.sp, fontWeight = if (selectedSection == section) FontWeight.Bold else FontWeight.Normal)
+                                    Text(section.title, style = KadeText.caption)
                                 }
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = BrandPrimary,
                                 selectedLabelColor = BrandOnPrimary
                             ),
-                            shape = RoundedCornerShape(8.dp)
+                            shape = Shapes.tiny
                         )
                     }
                 }
@@ -294,21 +294,21 @@ fun SettingsConfigurationScreen(
                             onValueChange = { name = it },
                             label = { Text("Business Name *") },
                             leadingIcon = { Icon(Icons.Default.Storefront, null, tint = BrandPrimary) },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
 
                         Spacer(modifier = Modifier.height(10.dp))
-                        Text("Business Type / Model", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
+                        Text("Business Type / Model", color = TextSecondary, style = KadeText.captionStrong)
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                             listOf("Retail", "Service", "Both", "Food", "Repairs").forEach { type ->
                                 FilterChip(
                                     selected = businessType == type,
                                     onClick = { businessType = type },
-                                    label = { Text(type, fontSize = 12.sp) },
-                                    shape = RoundedCornerShape(8.dp)
+                                    label = { Text(type, style = KadeText.caption) },
+                                    shape = Shapes.tiny
                                 )
                             }
                         }
@@ -330,7 +330,7 @@ fun SettingsConfigurationScreen(
                             onValueChange = { address = it },
                             label = { Text("Shop Address") },
                             leadingIcon = { Icon(Icons.Default.LocationOn, null, tint = BrandPrimary) },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -341,7 +341,7 @@ fun SettingsConfigurationScreen(
                                 value = currencySymbol,
                                 onValueChange = { currencySymbol = it },
                                 label = { Text("Currency Symbol") },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f),
                                 singleLine = true
                             )
@@ -351,7 +351,7 @@ fun SettingsConfigurationScreen(
                                 onValueChange = { taxRate = it },
                                 label = { Text("Tax Rate (%)") },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f),
                                 singleLine = true
                             )
@@ -364,8 +364,8 @@ fun SettingsConfigurationScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("Prices Include Tax", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-                                Text("No additional tax added at checkout", fontSize = 12.sp, color = TextSecondary)
+                                Text("Prices Include Tax", color = TextPrimary, style = KadeText.rowSubtitleStrong)
+                                Text("No additional tax added at checkout", color = TextSecondary, style = KadeText.caption)
                             }
                             Switch(checked = taxInclusive, onCheckedChange = { taxInclusive = it })
                         }
@@ -383,8 +383,8 @@ fun SettingsConfigurationScreen(
                         Text(
                             "This is what your customer takes home. Change the wording " +
                                 "here and the preview at the bottom updates straight away.",
-                            fontSize = 12.sp,
-                            color = TextSecondary
+                            color = TextSecondary,
+                            style = KadeText.caption,
                         )
                         Spacer(modifier = Modifier.height(10.dp))
 
@@ -394,10 +394,10 @@ fun SettingsConfigurationScreen(
                             label = { Text("Name on the bill") },
                             placeholder = { Text(name.ifBlank { "Your shop name" }) },
                             supportingText = {
-                                Text("Leave blank to use your shop name.", fontSize = 12.sp)
+                                Text("Leave blank to use your shop name.", style = KadeText.caption)
                             },
                             leadingIcon = { Icon(Icons.Default.Storefront, null, tint = BrandPrimary) },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -409,9 +409,9 @@ fun SettingsConfigurationScreen(
                             label = { Text("Line under the name (optional)") },
                             placeholder = { Text("Wholesale & Retail") },
                             supportingText = {
-                                Text("Good for a slogan, VAT number or branch.", fontSize = 12.sp)
+                                Text("Good for a slogan, VAT number or branch.", style = KadeText.caption)
                             },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -419,9 +419,8 @@ fun SettingsConfigurationScreen(
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
                             "SHOW ON THE BILL",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = TextSecondary
+                            color = TextSecondary,
+                            style = KadeText.badge,
                         )
                         Spacer(modifier = Modifier.height(4.dp))
 
@@ -457,7 +456,7 @@ fun SettingsConfigurationScreen(
                             onValueChange = { receiptReturnNote = it },
                             label = { Text("Returns / warranty note (optional)") },
                             placeholder = { Text("Keep this bill for exchanges within 7 days") },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             modifier = Modifier.fillMaxWidth()
                         )
 
@@ -467,7 +466,7 @@ fun SettingsConfigurationScreen(
                             onValueChange = { receiptFooter = it },
                             label = { Text("Thank you message") },
                             leadingIcon = { Icon(Icons.Default.FavoriteBorder, null, tint = BrandPrimary) },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -475,9 +474,8 @@ fun SettingsConfigurationScreen(
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
                             "HOW THE BILL WILL PRINT",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = TextSecondary
+                            color = TextSecondary,
+                            style = KadeText.badge,
                         )
                         Spacer(modifier = Modifier.height(6.dp))
 
@@ -524,30 +522,30 @@ fun SettingsConfigurationScreen(
 
                         Surface(
                             color = ReceiptPaper,
-                            shape = RoundedCornerShape(4.dp),
+                            shape = Shapes.hairline,
                             border = CardDefaults.outlinedCardBorder(),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
                                 text = previewText,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 12.sp,
                                 lineHeight = 12.sp,
                                 color = ReceiptText,
                                 softWrap = false,
                                 modifier = Modifier
                                     .horizontalScroll(rememberScrollState())
-                                    .padding(10.dp)
+                                    .padding(10.dp),
+                                style = KadeText.caption,
                             )
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text("Thermal Printer Hardware", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+                        Text("Thermal Printer Hardware", color = TextSecondary, style = KadeText.badge)
                         Spacer(modifier = Modifier.height(6.dp))
 
                         Card(
                             colors = CardDefaults.cardColors(containerColor = BrandSurface),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -559,18 +557,18 @@ fun SettingsConfigurationScreen(
                                     Icon(Icons.Default.Print, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(24.dp))
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Column {
-                                        Text(printerName, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TextPrimary)
-                                        Text("Bluetooth Thermal Paper: $printerWidth • Ready", fontSize = 12.sp, color = StatusGreen)
+                                        Text(printerName, color = TextPrimary, style = KadeText.rowSubtitleStrong)
+                                        Text("Bluetooth Thermal Paper: $printerWidth • Ready", color = StatusGreen, style = KadeText.caption)
                                     }
                                 }
                                 Button(
                                     onClick = { showTestPrintDialog = true },
                                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = Shapes.tiny,
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                     modifier = Modifier.testTag("test_print_btn")
                                 ) {
-                                    Text("Test Print", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text("Test Print", style = KadeText.badge)
                                 }
                             }
                         }
@@ -581,19 +579,19 @@ fun SettingsConfigurationScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Thermal Paper Width", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                            Text("Thermal Paper Width", color = TextPrimary, style = KadeText.rowSubtitleStrong)
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 FilterChip(
                                     selected = printerWidth == "58mm",
                                     onClick = { printerWidth = "58mm" },
-                                    label = { Text("58 mm (Standard)", fontSize = 12.sp) },
-                                    shape = RoundedCornerShape(8.dp)
+                                    label = { Text("58 mm (Standard)", style = KadeText.caption) },
+                                    shape = Shapes.tiny
                                 )
                                 FilterChip(
                                     selected = printerWidth == "80mm",
                                     onClick = { printerWidth = "80mm" },
-                                    label = { Text("80 mm", fontSize = 12.sp) },
-                                    shape = RoundedCornerShape(8.dp)
+                                    label = { Text("80 mm", style = KadeText.caption) },
+                                    shape = Shapes.tiny
                                 )
                             }
                         }
@@ -605,8 +603,8 @@ fun SettingsConfigurationScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("Auto-Print on Checkout", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-                                Text("Send slip to printer immediately when paid", fontSize = 12.sp, color = TextSecondary)
+                                Text("Auto-Print on Checkout", color = TextPrimary, style = KadeText.rowSubtitleStrong)
+                                Text("Send slip to printer immediately when paid", color = TextSecondary, style = KadeText.caption)
                             }
                             Switch(checked = autoPrint, onCheckedChange = { autoPrint = it })
                         }
@@ -619,8 +617,8 @@ fun SettingsConfigurationScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("Digital Receipt QR Code", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-                                Text("Print verifiable digital QR slip for customers", fontSize = 12.sp, color = TextSecondary)
+                                Text("Digital Receipt QR Code", color = TextPrimary, style = KadeText.rowSubtitleStrong)
+                                Text("Print verifiable digital QR slip for customers", color = TextSecondary, style = KadeText.caption)
                             }
                             Switch(checked = receiptShowQr, onCheckedChange = { receiptShowQr = it })
                         }
@@ -641,8 +639,8 @@ fun SettingsConfigurationScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("Stock & Inventory Tracking", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-                                Text("Automatically decrease stock on completed sales", fontSize = 12.sp, color = TextSecondary)
+                                Text("Stock & Inventory Tracking", color = TextPrimary, style = KadeText.rowSubtitleStrong)
+                                Text("Automatically decrease stock on completed sales", color = TextSecondary, style = KadeText.caption)
                             }
                             Switch(checked = trackStock, onCheckedChange = { trackStock = it })
                         }
@@ -654,8 +652,8 @@ fun SettingsConfigurationScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("Customer Credit / Pay Later", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-                                Text("Enable traditional Sri Lankan credit book workflow", fontSize = 12.sp, color = TextSecondary)
+                                Text("Customer Credit / Pay Later", color = TextPrimary, style = KadeText.rowSubtitleStrong)
+                                Text("Enable traditional Sri Lankan credit book workflow", color = TextSecondary, style = KadeText.caption)
                             }
                             Switch(checked = creditEnabled, onCheckedChange = { creditEnabled = it })
                         }
@@ -667,13 +665,13 @@ fun SettingsConfigurationScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Cash drawer count", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
+                                Text("Cash drawer count", color = TextPrimary, style = KadeText.rowSubtitleStrong)
                                 Text(
                                     "Count your float at the start of the day and again when " +
                                         "you close, so the app can tell you if cash is missing. " +
                                         "Leave this off if you just keep money in a box.",
-                                    fontSize = 12.sp,
-                                    color = TextSecondary
+                                    color = TextSecondary,
+                                    style = KadeText.caption,
                                 )
                             }
                             Spacer(modifier = Modifier.width(8.dp))
@@ -687,8 +685,8 @@ fun SettingsConfigurationScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("Require Manager PIN for Refunds", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-                                Text("Prevent unauthorized invoice cancellations/voids", fontSize = 12.sp, color = TextSecondary)
+                                Text("Require Manager PIN for Refunds", color = TextPrimary, style = KadeText.rowSubtitleStrong)
+                                Text("Prevent unauthorized invoice cancellations/voids", color = TextSecondary, style = KadeText.caption)
                             }
                             Switch(checked = requireManagerPinForRefund, onCheckedChange = { requireManagerPinForRefund = it })
                         }
@@ -700,7 +698,7 @@ fun SettingsConfigurationScreen(
                                 onValueChange = { maxCashierDiscount = it },
                                 label = { Text("Max Cashier Discount %") },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f),
                                 singleLine = true
                             )
@@ -710,7 +708,7 @@ fun SettingsConfigurationScreen(
                                 onValueChange = { defaultOpeningCash = it },
                                 label = { Text("Default Opening Cash") },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f),
                                 singleLine = true
                             )
@@ -721,7 +719,7 @@ fun SettingsConfigurationScreen(
                             value = whatsappTemplate,
                             onValueChange = { whatsappTemplate = it },
                             label = { Text("WhatsApp Credit Reminder Template") },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             modifier = Modifier.fillMaxWidth(),
                             maxLines = 3
                         )
@@ -738,7 +736,7 @@ fun SettingsConfigurationScreen(
                     ) {
                         Card(
                             colors = CardDefaults.cardColors(containerColor = LightSurfaceVariant),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .combinedClickable(
@@ -767,8 +765,8 @@ fun SettingsConfigurationScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column {
-                                    Text("100% Offline-First Architecture Active", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = TextPrimary)
-                                    Text("All sales, customers and stock are stored safely on device.", fontSize = 12.sp, color = TextSecondary)
+                                    Text("100% Offline-First Architecture Active", color = TextPrimary, style = KadeText.badge)
+                                    Text("All sales, customers and stock are stored safely on device.", color = TextSecondary, style = KadeText.caption)
                                 }
                             }
                         }
@@ -779,8 +777,8 @@ fun SettingsConfigurationScreen(
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 "Keep tapping, then press and hold.",
-                                fontSize = 12.sp,
-                                color = TextMuted
+                                color = TextMuted,
+                                style = KadeText.caption,
                             )
                         }
 
@@ -799,24 +797,24 @@ fun SettingsConfigurationScreen(
                                         showBackupSuccessDialog = true
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f).testTag("backup_data_btn")
                             ) {
                                 Icon(Icons.Default.CloudDownload, contentDescription = null, Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Export Backup", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Export Backup", style = KadeText.captionStrong)
                             }
 
                             OutlinedButton(
                                 onClick = {
                                     viewModel.setOnboardingStep(1)
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f).testTag("rerun_wizard_btn")
                             ) {
                                 Icon(Icons.Default.AutoAwesome, contentDescription = null, Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Setup Wizard", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Setup Wizard", style = KadeText.captionStrong)
                             }
                         }
 
@@ -827,32 +825,32 @@ fun SettingsConfigurationScreen(
                                 onClick = {
                                     templateLauncher.launch("arro-pos-products-template.csv")
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f).testTag("download_products_template")
                             ) {
                                 Icon(Icons.Default.Description, contentDescription = null, Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(3.dp))
-                                Text("Template", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Template", style = KadeText.captionStrong)
                             }
                             OutlinedButton(
                                 onClick = {
                                     exportLauncher.launch("arro-pos-products.csv")
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f).testTag("export_products_csv")
                             ) {
                                 Icon(Icons.Default.Download, contentDescription = null, Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(3.dp))
-                                Text("Save list", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Save list", style = KadeText.captionStrong)
                             }
                             OutlinedButton(
                                 onClick = { importLauncher.launch("text/csv") },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f).testTag("import_products_csv")
                             ) {
                                 Icon(Icons.Default.Upload, contentDescription = null, Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(3.dp))
-                                Text("Load list", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Load list", style = KadeText.captionStrong)
                             }
                         }
 
@@ -860,8 +858,8 @@ fun SettingsConfigurationScreen(
                         Text(
                             "Tap Template for a ready-to-fill file, Save list to keep a copy of " +
                                 "your items, or Load list to bring one back in.",
-                            fontSize = 12.sp,
-                            color = TextSecondary
+                            color = TextSecondary,
+                            style = KadeText.caption,
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
@@ -869,12 +867,12 @@ fun SettingsConfigurationScreen(
                         OutlinedButton(
                             onClick = { showFlushConfirmDialog = true },
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = StatusRed),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             modifier = Modifier.fillMaxWidth().testTag("flush_data_btn")
                         ) {
                             Icon(Icons.Default.DeleteSweep, contentDescription = null, Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Data flush — remove all current data", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Data flush — remove all current data", style = KadeText.captionStrong)
                         }
 
                         Spacer(modifier = Modifier.height(8.dp))
@@ -882,12 +880,12 @@ fun SettingsConfigurationScreen(
                         OutlinedButton(
                             onClick = { showResetConfirmDialog = true },
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = StatusAmber),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             modifier = Modifier.fillMaxWidth().testTag("reset_demo_btn")
                         ) {
                             Icon(Icons.Default.Refresh, contentDescription = null, Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Run the Setup Wizard again", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Run the Setup Wizard again", style = KadeText.captionStrong)
                         }
                     }
                 }
@@ -929,7 +927,7 @@ fun SettingsConfigurationScreen(
                         onBack()
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp)
@@ -937,7 +935,7 @@ fun SettingsConfigurationScreen(
                 ) {
                     Icon(Icons.Default.Save, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("SAVE ALL SETTINGS", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("SAVE ALL SETTINGS", style = KadeText.buttonSmall)
                 }
             }
         }
@@ -947,7 +945,7 @@ fun SettingsConfigurationScreen(
     if (showTestPrintDialog) {
         Dialog(onDismissRequest = { showTestPrintDialog = false }) {
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = Shapes.input,
                 colors = CardDefaults.cardColors(containerColor = LightSurface),
                 modifier = Modifier.fillMaxWidth().padding(16.dp)
             ) {
@@ -966,54 +964,53 @@ fun SettingsConfigurationScreen(
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text("Thermal Print Slip Preview", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
-                    Text("Output to $printerName ($printerWidth)", fontSize = 12.sp, color = TextSecondary)
+                    Text("Thermal Print Slip Preview", color = TextPrimary, style = KadeText.button)
+                    Text("Output to $printerName ($printerWidth)", color = TextSecondary, style = KadeText.caption)
 
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // Slip Paper Container
                     Card(
                         colors = CardDefaults.cardColors(containerColor = ReceiptPaper),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = Shapes.tiny,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.dp, LightBorder, RoundedCornerShape(8.dp))
+                            .border(1.dp, LightBorder, Shapes.tiny)
                             .padding(4.dp)
                     ) {
                         Column(
                             modifier = Modifier.padding(14.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text(name.uppercase(), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ReceiptText)
-                            Text(address, fontSize = 12.sp, color = ReceiptText)
-                            Text(fullPhone, fontSize = 12.sp, color = ReceiptText)
-                            Text("--------------------------------", fontSize = 12.sp, color = ReceiptDashed, fontFamily = FontFamily.Monospace)
+                            Text(name.uppercase(), color = ReceiptText, style = KadeText.buttonSmall)
+                            Text(address, color = ReceiptText, style = KadeText.caption)
+                            Text(fullPhone, color = ReceiptText, style = KadeText.caption)
+                            Text("--------------------------------", color = ReceiptDashed, fontFamily = FontFamily.Monospace, style = KadeText.caption)
                             // Preview uses this shop's real items, so what you
                             // see is what the printer will actually produce.
                             previewItems.forEach { previewItem ->
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(previewItem.name, fontSize = 12.sp, color = ReceiptText)
+                                    Text(previewItem.name, color = ReceiptText, style = KadeText.caption)
                                     Text(
                                         CurrencyUtils.formatLkr(previewItem.sellingPrice),
-                                        fontSize = 12.sp,
                                         color = ReceiptText,
-                                        fontWeight = FontWeight.Bold
+                                        style = KadeText.badge,
                                     )
                                 }
                             }
                             if (previewItems.isEmpty()) {
-                                Text("Add items to see them here", fontSize = 12.sp, color = ReceiptDashed)
+                                Text("Add items to see them here", color = ReceiptDashed, style = KadeText.caption)
                             }
-                            Text("--------------------------------", fontSize = 12.sp, color = ReceiptDashed, fontFamily = FontFamily.Monospace)
+                            Text("--------------------------------", color = ReceiptDashed, fontFamily = FontFamily.Monospace, style = KadeText.caption)
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text("TOTAL PAID (CASH)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ReceiptText)
-                                Text(CurrencyUtils.formatLkr(previewTotal), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = BrandPrimary)
+                                Text("TOTAL PAID (CASH)", color = ReceiptText, style = KadeText.badge)
+                                Text(CurrencyUtils.formatLkr(previewTotal), color = BrandPrimary, style = KadeText.badge)
                             }
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(receiptFooter, fontSize = 12.sp, color = ReceiptText)
+                            Text(receiptFooter, color = ReceiptText, style = KadeText.caption)
                             if (receiptShowQr) {
                                 Spacer(modifier = Modifier.height(6.dp))
-                                Text("[QR CODE VERIFIED]", fontSize = 12.sp, color = ReceiptDashed, fontFamily = FontFamily.Monospace)
+                                Text("[QR CODE VERIFIED]", color = ReceiptDashed, fontFamily = FontFamily.Monospace, style = KadeText.caption)
                             }
                         }
                     }
@@ -1022,7 +1019,7 @@ fun SettingsConfigurationScreen(
                     Button(
                         onClick = { showTestPrintDialog = false },
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = Shapes.xs,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Looks good", fontWeight = FontWeight.Bold)
@@ -1143,7 +1140,7 @@ private fun CloudAndBackupCard(
 
     Card(
         colors = CardDefaults.cardColors(containerColor = LightSurface),
-        shape = RoundedCornerShape(12.dp),
+        shape = Shapes.chip,
         border = CardDefaults.outlinedCardBorder(),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -1157,8 +1154,8 @@ private fun CloudAndBackupCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Cloud & Backup", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TextPrimary)
-                    Text(settings.statusLine(), fontSize = 12.sp, color = TextSecondary)
+                    Text("Cloud & Backup", color = TextPrimary, style = KadeText.rowSubtitleStrong)
+                    Text(settings.statusLine(), color = TextSecondary, style = KadeText.caption)
                 }
             }
 
@@ -1170,12 +1167,11 @@ private fun CloudAndBackupCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Last backup", fontSize = 12.sp, color = TextSecondary)
+                    Text("Last backup", color = TextSecondary, style = KadeText.caption)
                     Text(
                         lastBackup ?: "Not yet",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (lastBackup == null) StatusAmber else TextPrimary
+                        color = if (lastBackup == null) StatusAmber else TextPrimary,
+                        style = KadeText.captionStrong,
                     )
                 }
                 Switch(
@@ -1205,27 +1201,27 @@ private fun CloudAndBackupCard(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = { viewModel.backupNow { } },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = Shapes.xs,
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Back up now", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Back up now", style = KadeText.captionStrong)
                 }
                 Button(
                     onClick = { viewModel.setOwnerGmail(mail.trim()) },
                     enabled = mail.trim().isNotBlank() && !mail.trim().equals(settings.ownerGmail, true),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = Shapes.xs,
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Save mail", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Save mail", style = KadeText.captionStrong)
                 }
             }
 
             if (settings.lastError.isNotBlank()) {
                 Spacer(modifier = Modifier.height(6.dp))
-                Text(settings.lastError, fontSize = 12.sp, color = StatusAmber)
+                Text(settings.lastError, color = StatusAmber, style = KadeText.caption)
             }
         }
     }
@@ -1242,13 +1238,13 @@ private fun SettingsCard(
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = LightSurface),
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(title, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = BrandPrimary)
-            Text(subtitle, fontSize = 12.sp, color = TextSecondary)
+            Text(title, color = BrandPrimary, style = KadeText.rowSubtitleStrong)
+            Text(subtitle, color = TextSecondary, style = KadeText.caption)
             Spacer(modifier = Modifier.height(14.dp))
             content()
         }
@@ -1281,9 +1277,9 @@ private fun ReceiptToggle(
             .padding(vertical = 2.dp)
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = TextPrimary)
+            Text(title, color = TextPrimary, style = KadeText.rowSubtitle)
             if (subtitle != null) {
-                Text(subtitle, fontSize = 12.sp, color = TextSecondary)
+                Text(subtitle, color = TextSecondary, style = KadeText.caption)
             }
         }
         Switch(checked = checked, onCheckedChange = onChange)

@@ -83,12 +83,12 @@ fun NotificationsScreen(
                 Tab(
                     selected = selectedTab == 0,
                     onClick = { selectedTab = 0 },
-                    text = { Text("What happened", fontSize = 13.sp) }
+                    text = { Text("What happened", style = KadeText.rowSubtitle) }
                 )
                 Tab(
                     selected = selectedTab == 1,
                     onClick = { selectedTab = 1 },
-                    text = { Text("Tell me about", fontSize = 13.sp) }
+                    text = { Text("Tell me about", style = KadeText.rowSubtitle) }
                 )
             }
 
@@ -165,7 +165,7 @@ private fun NotificationRow(
     }
 
     Card(
-        shape = RoundedCornerShape(12.dp),
+        shape = Shapes.chip,
         colors = CardDefaults.cardColors(
             containerColor = if (isRead) LightSurface else BrandSurface
         ),
@@ -193,13 +193,13 @@ private fun NotificationRow(
             }
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
-                Text(body, fontSize = 12.sp, color = TextSecondary)
+                Text(title, color = TextPrimary, style = KadeText.buttonSmall)
+                Text(body, color = TextSecondary, style = KadeText.caption)
                 Text(
                     CurrencyUtils.formatDateTime(timestamp),
-                    fontSize = 12.sp,
                     color = TextMuted,
-                    modifier = Modifier.padding(top = 3.dp)
+                    modifier = Modifier.padding(top = 3.dp),
+                    style = KadeText.caption,
                 )
             }
         }
@@ -229,7 +229,7 @@ private fun NotificationPreferences(
     ) {
         item {
             Card(
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.sm,
                 colors = CardDefaults.cardColors(
                     containerColor = if (settings.enabled) BrandSurface else LightSurfaceVariant
                 ),
@@ -243,9 +243,8 @@ private fun NotificationPreferences(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "Tell me what is happening",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            color = TextPrimary
+                            color = TextPrimary,
+                            style = KadeText.rowTitle,
                         )
                         Text(
                             if (settings.enabled) {
@@ -253,8 +252,8 @@ private fun NotificationPreferences(
                             } else {
                                 "All alerts are off. Nothing will be recorded."
                             },
-                            fontSize = 12.sp,
-                            color = TextSecondary
+                            color = TextSecondary,
+                            style = KadeText.caption,
                         )
                     }
                     Switch(checked = settings.enabled, onCheckedChange = onMaster)
@@ -275,10 +274,9 @@ private fun NotificationPreferences(
         item {
             Text(
                 "Amounts worth telling me about",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.ExtraBold,
                 color = TextSecondary,
-                modifier = Modifier.padding(top = 8.dp)
+                modifier = Modifier.padding(top = 8.dp),
+                style = KadeText.badge,
             )
         }
         item {
@@ -286,20 +284,20 @@ private fun NotificationPreferences(
                 OutlinedTextField(
                     value = saleText,
                     onValueChange = { saleText = it.filter(Char::isDigit) },
-                    label = { Text("Big sale over", fontSize = 12.sp) },
-                    prefix = { Text("Rs. ", fontSize = 12.sp) },
+                    label = { Text("Big sale over", style = KadeText.caption) },
+                    prefix = { Text("Rs. ", style = KadeText.caption) },
                     singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = Shapes.xs,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
                 )
                 OutlinedTextField(
                     value = discountText,
                     onValueChange = { discountText = it.filter(Char::isDigit) },
-                    label = { Text("Discount over", fontSize = 12.sp) },
-                    prefix = { Text("Rs. ", fontSize = 12.sp) },
+                    label = { Text("Discount over", style = KadeText.caption) },
+                    prefix = { Text("Rs. ", style = KadeText.caption) },
                     singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = Shapes.xs,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.weight(1f)
                 )
@@ -311,7 +309,7 @@ private fun NotificationPreferences(
                     onThresholds(saleText.toDoubleOrNull(), discountText.toDoubleOrNull())
                 }
             ) {
-                Text("Save amounts", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("Save amounts", style = KadeText.badge)
             }
         }
 
@@ -321,12 +319,12 @@ private fun NotificationPreferences(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Stay silent at night", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("Stay silent at night", style = KadeText.rowSubtitleStrong)
                     Text(
                         "Between 9pm and 7am alerts are still recorded, " +
                             "but your phone will not buzz.",
-                        fontSize = 12.sp,
-                        color = TextSecondary
+                        color = TextSecondary,
+                        style = KadeText.caption,
                     )
                 }
                 Switch(checked = settings.quietHoursEnabled, onCheckedChange = onQuietHours)
@@ -336,10 +334,9 @@ private fun NotificationPreferences(
         item {
             Text(
                 "WHAT TO TELL ME ABOUT",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.ExtraBold,
                 color = TextSecondary,
-                modifier = Modifier.padding(top = 12.dp)
+                modifier = Modifier.padding(top = 12.dp),
+                style = KadeText.badge,
             )
         }
 
@@ -354,9 +351,8 @@ private fun NotificationPreferences(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             type.title,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
+                            color = TextPrimary,
+                            style = KadeText.rowSubtitleStrong,
                         )
                         if (type.importance == NotificationImportance.HIGH) {
                             Spacer(modifier = Modifier.width(5.dp))
@@ -368,7 +364,7 @@ private fun NotificationPreferences(
                             )
                         }
                     }
-                    Text(type.description, fontSize = 12.sp, color = TextSecondary)
+                    Text(type.description, color = TextSecondary, style = KadeText.caption)
                 }
                 Switch(
                     checked = settings.isOn(type),

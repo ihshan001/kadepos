@@ -69,13 +69,13 @@ fun MoneySheet(
                 .padding(bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(title, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+            Text(title, color = TextPrimary, style = KadeText.topBar)
             Text(
                 subtitle,
-                fontSize = 13.sp,
                 color = TextSecondary,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = 4.dp),
+                style = KadeText.rowSubtitle,
             )
 
             Spacer(modifier = Modifier.height(18.dp))
@@ -83,19 +83,17 @@ fun MoneySheet(
             // The running amount, large enough to double-check across a counter.
             Text(
                 CurrencyUtils.formatLkr(amount),
-                fontSize = 40.sp,
-                fontWeight = FontWeight.ExtraBold,
                 color = if (tooMuch) StatusRed else BrandPrimaryDark,
-                modifier = Modifier.testTag("money_amount")
+                modifier = Modifier.testTag("money_amount"),
+                style = KadeText.displayLarge,
             )
 
             if (tooMuch && maxAmount != null) {
                 Text(
                     "That is more than the ${CurrencyUtils.formatLkr(maxAmount)} owing",
-                    fontSize = 12.sp,
                     color = StatusRed,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(top = 4.dp)
+                    modifier = Modifier.padding(top = 4.dp),
+                    style = KadeText.caption,
                 )
             } else {
                 Spacer(modifier = Modifier.height(18.dp))
@@ -120,7 +118,7 @@ fun MoneySheet(
                 ) {
                     shortcuts.forEach { (label, value) ->
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = Shapes.panel,
                             color = BrandSurface,
                             modifier = Modifier
                                 .weight(1f)
@@ -128,12 +126,11 @@ fun MoneySheet(
                         ) {
                             Text(
                                 label,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
                                 color = BrandPrimaryDark,
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
-                                modifier = Modifier.padding(vertical = 9.dp, horizontal = 4.dp)
+                                modifier = Modifier.padding(vertical = 9.dp, horizontal = 4.dp),
+                                style = KadeText.badge,
                             )
                         }
                     }
@@ -176,14 +173,14 @@ fun MoneySheet(
             Button(
                 onClick = { onConfirm(amount) },
                 enabled = canConfirm,
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.sm,
                 colors = ButtonDefaults.buttonColors(containerColor = accent),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
                     .testTag("money_confirm")
             ) {
-                Text(confirmLabel, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(confirmLabel, style = KadeText.button)
             }
         }
     }
@@ -192,7 +189,7 @@ fun MoneySheet(
 @Composable
 private fun RowScope.MoneyKey(key: String, onClick: () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         color = LightSurfaceVariant,
         modifier = Modifier
             .weight(1f)
@@ -208,7 +205,7 @@ private fun RowScope.MoneyKey(key: String, onClick: () -> Unit) {
                     tint = TextSecondary
                 )
             } else {
-                Text(key, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text(key, color = TextPrimary, style = KadeText.screenTitle)
             }
         }
     }
@@ -232,7 +229,7 @@ fun MoneyPersonRow(
     trailingAction: (@Composable () -> Unit)? = null
 ) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         color = LightSurface,
         border = androidx.compose.foundation.BorderStroke(1.dp, LightBorder),
         modifier = modifier
@@ -252,9 +249,8 @@ fun MoneyPersonRow(
             ) {
                 Text(
                     name.trim().take(1).uppercase().ifBlank { "?" },
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isSettled) TextMuted else initialsColor
+                    color = if (isSettled) TextMuted else initialsColor,
+                    style = KadeText.section,
                 )
             }
 
@@ -263,25 +259,23 @@ fun MoneyPersonRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     name,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
                     color = TextPrimary,
-                    maxLines = 1
+                    maxLines = 1,
+                    style = KadeText.rowTitle,
                 )
-                Text(detail, fontSize = 12.sp, color = TextSecondary, maxLines = 1)
+                Text(detail, color = TextSecondary, maxLines = 1, style = KadeText.caption)
             }
 
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     if (isSettled) "Settled" else CurrencyUtils.formatLkr(amount),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = if (isSettled) StatusGreen else initialsColor
+                    color = if (isSettled) StatusGreen else initialsColor,
+                    style = KadeText.rowTitle,
                 )
                 Text(
                     if (isSettled) "nothing owing" else amountLabel,
-                    fontSize = 12.sp,
-                    color = TextMuted
+                    color = TextMuted,
+                    style = KadeText.caption,
                 )
             }
 
@@ -307,7 +301,7 @@ fun MoneyHeadline(
     action: (@Composable () -> Unit)? = null
 ) {
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = Shapes.md,
         color = accent,
         modifier = modifier.fillMaxWidth()
     ) {
@@ -318,17 +312,15 @@ fun MoneyHeadline(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     label,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = BrandOnPrimary.copy(alpha = 0.85f)
+                    color = BrandOnPrimary.copy(alpha = 0.85f),
+                    style = KadeText.badge,
                 )
                 Text(
                     CurrencyUtils.formatLkr(amount),
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = BrandOnPrimary
+                    color = BrandOnPrimary,
+                    style = KadeText.display,
                 )
-                Text(caption, fontSize = 12.sp, color = BrandOnPrimary.copy(alpha = 0.85f))
+                Text(caption, color = BrandOnPrimary.copy(alpha = 0.85f), style = KadeText.caption)
             }
             if (action != null) action()
         }

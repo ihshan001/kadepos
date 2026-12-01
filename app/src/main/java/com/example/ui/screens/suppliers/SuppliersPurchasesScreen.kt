@@ -149,7 +149,7 @@ fun SuppliersPurchasesScreen(
                         trailingAction = {
                             FilledTonalButton(
                                 onClick = { payingSupplier = supplier },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                                 colors = ButtonDefaults.filledTonalButtonColors(
                                     containerColor = StatusBlueBg,
@@ -157,7 +157,7 @@ fun SuppliersPurchasesScreen(
                                 ),
                                 modifier = Modifier.testTag("pay_${supplier.id}")
                             ) {
-                                Text("Pay", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("Pay", style = KadeText.rowSubtitleStrong)
                             }
                         }
                     )
@@ -270,7 +270,7 @@ fun SuppliersPurchasesScreen(
 private fun DeliveryRow(purchase: PurchaseEntity) {
     val unpaid = purchase.dueAmount > 0.0
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = Shapes.chip,
         color = LightSurface,
         border = androidx.compose.foundation.BorderStroke(1.dp, LightBorder),
         modifier = Modifier.fillMaxWidth()
@@ -289,27 +289,25 @@ private fun DeliveryRow(purchase: PurchaseEntity) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     purchase.supplierName,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.productName,
                 )
                 Text(
                     CurrencyUtils.formatDateOnly(purchase.timestamp),
-                    fontSize = 12.sp,
-                    color = TextMuted
+                    color = TextMuted,
+                    style = KadeText.caption,
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     CurrencyUtils.formatLkr(purchase.totalAmount),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.buttonSmall,
                 )
                 Text(
                     if (unpaid) "${CurrencyUtils.formatLkr(purchase.dueAmount)} still due" else "paid",
-                    fontSize = 12.sp,
-                    color = if (unpaid) StatusBlue else StatusGreen
+                    color = if (unpaid) StatusBlue else StatusGreen,
+                    style = KadeText.caption,
                 )
             }
         }
@@ -348,18 +346,17 @@ private fun SupplierSheet(
                 ) {
                     Text(
                         supplier.name.take(1).uppercase(),
-                        fontSize = 21.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = StatusBlue
+                        color = StatusBlue,
+                        style = KadeText.screenTitle,
                     )
                 }
                 Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(supplier.name, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+                    Text(supplier.name, color = TextPrimary, style = KadeText.topBar)
                     Text(
                         supplier.phone.ifBlank { "No phone saved" },
-                        fontSize = 13.sp,
-                        color = TextSecondary
+                        color = TextSecondary,
+                        style = KadeText.rowSubtitle,
                     )
                 }
                 if (supplier.phone.isNotBlank()) {
@@ -372,22 +369,20 @@ private fun SupplierSheet(
             Spacer(modifier = Modifier.height(18.dp))
 
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.sm,
                 color = if (supplier.outstandingBalance > 0) StatusBlueBg else StatusGreenBg,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         if (supplier.outstandingBalance > 0) "You owe" else "All settled",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (supplier.outstandingBalance > 0) StatusBlue else StatusGreen
+                        color = if (supplier.outstandingBalance > 0) StatusBlue else StatusGreen,
+                        style = KadeText.badge,
                     )
                     Text(
                         CurrencyUtils.formatLkr(supplier.outstandingBalance.coerceAtLeast(0.0)),
-                        fontSize = 30.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = if (supplier.outstandingBalance > 0) StatusBlue else StatusGreen
+                        color = if (supplier.outstandingBalance > 0) StatusBlue else StatusGreen,
+                        style = KadeText.display,
                     )
                 }
             }
@@ -398,7 +393,7 @@ private fun SupplierSheet(
                 if (supplier.outstandingBalance > 0) {
                     Button(
                         onClick = onPay,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary, contentColor = BrandOnPrimary),
                         modifier = Modifier
                             .weight(1f)
@@ -409,7 +404,7 @@ private fun SupplierSheet(
                 }
                 OutlinedButton(
                     onClick = onNewBill,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
@@ -422,7 +417,7 @@ private fun SupplierSheet(
             SectionLabel("Deliveries")
 
             if (deliveries.isEmpty()) {
-                Text("Nothing recorded yet.", fontSize = 13.sp, color = TextMuted)
+                Text("Nothing recorded yet.", color = TextMuted, style = KadeText.rowSubtitle)
             } else {
                 deliveries.sortedByDescending { it.timestamp }.take(10).forEach { d ->
                     Row(
@@ -434,25 +429,23 @@ private fun SupplierSheet(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 CurrencyUtils.formatDateOnly(d.timestamp),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = TextPrimary
+                                color = TextPrimary,
+                                style = KadeText.rowSubtitleStrong,
                             )
                             if (d.dueAmount > 0) {
                                 Text(
                                     "${CurrencyUtils.formatLkr(d.dueAmount)} still due",
-                                    fontSize = 12.sp,
-                                    color = StatusBlue
+                                    color = StatusBlue,
+                                    style = KadeText.caption,
                                 )
                             } else {
-                                Text("Paid in full", fontSize = 12.sp, color = StatusGreen)
+                                Text("Paid in full", color = StatusGreen, style = KadeText.caption)
                             }
                         }
                         Text(
                             CurrencyUtils.formatLkr(d.totalAmount),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
+                            color = TextPrimary,
+                            style = KadeText.buttonSmall,
                         )
                     }
                     HorizontalDivider(color = LightBorder)
@@ -462,25 +455,24 @@ private fun SupplierSheet(
             Spacer(modifier = Modifier.height(16.dp))
 
             if (confirmDelete) {
-                Surface(shape = RoundedCornerShape(12.dp), color = StatusRedBg, modifier = Modifier.fillMaxWidth()) {
+                Surface(shape = Shapes.chip, color = StatusRedBg, modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
                             "Remove ${supplier.name}?",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = StatusRed
+                            color = StatusRed,
+                            style = KadeText.buttonSmall,
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Button(
                                 onClick = onDelete,
                                 colors = ButtonDefaults.buttonColors(containerColor = StatusRed, contentColor = Color.White),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f)
                             ) { Text("Yes, remove") }
                             OutlinedButton(
                                 onClick = { confirmDelete = false },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f)
                             ) { Text("Keep") }
                         }
@@ -488,7 +480,7 @@ private fun SupplierSheet(
                 }
             } else {
                 TextButton(onClick = { confirmDelete = true }) {
-                    Text("Remove this supplier", color = StatusRed, fontSize = 13.sp)
+                    Text("Remove this supplier", color = StatusRed, style = KadeText.rowSubtitle)
                 }
             }
         }
@@ -520,15 +512,14 @@ private fun SupplierBillSheet(
         ) {
             Text(
                 "Delivery from ${supplier.name}",
-                fontSize = 19.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = TextPrimary
+                color = TextPrimary,
+                style = KadeText.topBar,
             )
             Text(
                 "Enter the invoice total and how much you paid today.",
-                fontSize = 13.sp,
                 color = TextSecondary,
-                modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
+                modifier = Modifier.padding(top = 4.dp, bottom = 18.dp),
+                style = KadeText.rowSubtitle,
             )
 
             OutlinedTextField(
@@ -536,7 +527,7 @@ private fun SupplierBillSheet(
                 onValueChange = { totalText = it.filter { c -> c.isDigit() || c == '.' } },
                 label = { Text("Bill total (Rs.)") },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -551,7 +542,7 @@ private fun SupplierBillSheet(
                 onValueChange = { paidText = it.filter { c -> c.isDigit() || c == '.' } },
                 label = { Text("Paid today (Rs.)") },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BrandPrimary)
@@ -567,7 +558,7 @@ private fun SupplierBillSheet(
             if (total > 0) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     color = if (due > 0) StatusBlueBg else StatusGreenBg,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -577,10 +568,9 @@ private fun SupplierBillSheet(
                         } else {
                             "Nothing left to pay"
                         },
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
                         color = if (due > 0) StatusBlue else StatusGreen,
-                        modifier = Modifier.padding(14.dp)
+                        modifier = Modifier.padding(14.dp),
+                        style = KadeText.rowSubtitleStrong,
                     )
                 }
             }
@@ -590,14 +580,14 @@ private fun SupplierBillSheet(
             Button(
                 onClick = { onSave(total, paid) },
                 enabled = total > 0,
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.sm,
                 colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp)
                     .testTag("save_bill")
             ) {
-                Text("Save delivery", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Save delivery", style = KadeText.button)
             }
         }
     }
@@ -621,12 +611,12 @@ private fun AddSupplierSheet(
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp)
         ) {
-            Text("New supplier", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+            Text("New supplier", color = TextPrimary, style = KadeText.topBar)
             Text(
                 "The company or person you buy stock from.",
-                fontSize = 13.sp,
                 color = TextSecondary,
-                modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
+                modifier = Modifier.padding(top = 4.dp, bottom = 18.dp),
+                style = KadeText.rowSubtitle,
             )
 
             OutlinedTextField(
@@ -634,7 +624,7 @@ private fun AddSupplierSheet(
                 onValueChange = { name = it },
                 label = { Text("Supplier name") },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("supplier_name_input"),
@@ -648,7 +638,7 @@ private fun AddSupplierSheet(
                 onValueChange = { phone = it.filter { c -> c.isDigit() || c == '+' }.take(15) },
                 label = { Text("Phone (optional)") },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BrandPrimary)
@@ -659,14 +649,14 @@ private fun AddSupplierSheet(
             Button(
                 onClick = { onSave(name.trim(), phone.trim()) },
                 enabled = name.isNotBlank(),
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.sm,
                 colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp)
                     .testTag("save_supplier")
             ) {
-                Text("Save supplier", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Save supplier", style = KadeText.button)
             }
         }
     }

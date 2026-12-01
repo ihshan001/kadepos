@@ -78,6 +78,8 @@ import com.example.ui.theme.LightBackground
 import com.example.ui.theme.LightSurface
 import com.example.ui.theme.StatusRed
 import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.KadeText
+import com.example.ui.theme.Shapes
 import com.example.ui.viewmodel.MoreDestination
 import com.example.ui.viewmodel.PosTab
 import com.example.ui.viewmodel.PosViewModel
@@ -311,7 +313,7 @@ fun ArroPosApp(viewModel: PosViewModel) {
                 modifier = Modifier.align(Alignment.TopCenter)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     color = StatusAmberBg,
                     shadowElevation = 6.dp,
                     modifier = Modifier
@@ -332,10 +334,9 @@ fun ArroPosApp(viewModel: PosViewModel) {
                         )
                         Text(
                             userMessage.orEmpty(),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
                             color = StatusAmber,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            style = KadeText.captionStrong,
                         )
                         IconButton(
                             onClick = { viewModel.clearMessage() },
@@ -362,7 +363,7 @@ fun ArroPosApp(viewModel: PosViewModel) {
                 modifier = Modifier.align(Alignment.Center)
             ) {
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = Shapes.panel,
                     color = BrandSurface,
                     shadowElevation = 6.dp,
                     modifier = Modifier.clickable { viewModel.clearMessage() }
@@ -380,9 +381,8 @@ fun ArroPosApp(viewModel: PosViewModel) {
                         )
                         Text(
                             userMessage.orEmpty(),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = BrandPrimaryDark
+                            color = BrandPrimaryDark,
+                            style = KadeText.rowSubtitleStrong,
                         )
                     }
                 }

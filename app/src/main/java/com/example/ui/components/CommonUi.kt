@@ -50,6 +50,8 @@ import com.example.ui.theme.StatusBlueBg
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.KadeText
+import com.example.ui.theme.Shapes
 
 /**
  * A big, obvious choice card. Used everywhere the app asks the shopkeeper a
@@ -65,7 +67,7 @@ fun ChoiceCard(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = Shapes.input,
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) BrandSurface else LightSurface
         ),
@@ -84,7 +86,7 @@ fun ChoiceCard(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(Shapes.chip)
                     .background(if (isSelected) BrandPrimary else BrandSurface),
                 contentAlignment = Alignment.Center
             ) {
@@ -99,16 +101,15 @@ fun ChoiceCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.button,
                 )
                 if (subtitle.isNotBlank()) {
                     Text(
                         text = subtitle,
-                        fontSize = 13.sp,
                         color = TextSecondary,
-                        modifier = Modifier.padding(top = 2.dp)
+                        modifier = Modifier.padding(top = 2.dp),
+                        style = KadeText.rowSubtitle,
                     )
                 }
             }
@@ -136,7 +137,7 @@ fun PrimaryActionButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(16.dp),
+        shape = Shapes.input,
         colors = ButtonDefaults.buttonColors(
             containerColor = BrandPrimary,
             disabledContainerColor = LightBorder,
@@ -147,7 +148,7 @@ fun PrimaryActionButton(
             .fillMaxWidth()
             .height(56.dp)
     ) {
-        Text(text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(text, style = KadeText.button)
         if (icon != null) {
             Spacer(modifier = Modifier.width(8.dp))
             Icon(icon, contentDescription = null)
@@ -169,7 +170,7 @@ fun HintCard(
         HintTone.BRAND -> BrandSurface to BrandPrimary
     }
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         colors = CardDefaults.cardColors(containerColor = bg),
         modifier = modifier.fillMaxWidth()
     ) {
@@ -179,7 +180,7 @@ fun HintCard(
         ) {
             Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(10.dp))
-            Text(text, fontSize = 13.sp, color = fg, lineHeight = 18.sp)
+            Text(text, color = fg, lineHeight = 18.sp, style = KadeText.rowSubtitle)
         }
     }
 }
@@ -223,13 +224,13 @@ fun LockedScreenNotice(
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             message,
-            fontSize = 14.sp,
             color = TextSecondary,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            style = KadeText.body,
         )
         if (onBack != null) {
             Spacer(modifier = Modifier.height(20.dp))
-            OutlinedButton(onClick = onBack, shape = RoundedCornerShape(12.dp)) {
+            OutlinedButton(onClick = onBack, shape = Shapes.chip) {
                 Text("Go back")
             }
         }
@@ -241,11 +242,10 @@ fun LockedScreenNotice(
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text.uppercase(),
-        fontSize = 12.sp,
-        fontWeight = FontWeight.Bold,
         letterSpacing = 0.8.sp,
         color = TextSecondary,
-        modifier = modifier.padding(bottom = 8.dp)
+        modifier = modifier.padding(bottom = 8.dp),
+        style = KadeText.badge,
     )
 }
 
@@ -275,14 +275,14 @@ fun EmptyState(
             Icon(icon, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(30.dp))
         }
         Spacer(modifier = Modifier.height(14.dp))
-        Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text(title, color = TextPrimary, style = KadeText.button)
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             message,
-            fontSize = 13.sp,
             color = TextSecondary,
             lineHeight = 19.sp,
-            modifier = Modifier.padding(horizontal = 8.dp)
+            modifier = Modifier.padding(horizontal = 8.dp),
+            style = KadeText.rowSubtitle,
         )
         if (actionText != null && onAction != null) {
             Spacer(modifier = Modifier.height(16.dp))

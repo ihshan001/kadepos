@@ -50,6 +50,8 @@ import com.example.ui.theme.StatusGreen
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.KadeText
+import com.example.ui.theme.Shapes
 import com.example.ui.util.Country
 import com.example.ui.util.CountryCodes
 import com.example.ui.util.PhoneValidator
@@ -95,7 +97,7 @@ fun PhoneField(
         ) {
             // The country button: pick from a list, never type a code.
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 color = BrandSurface,
                 border = BorderStroke(1.dp, LightBorder),
                 modifier = Modifier.clickable { showPicker = true }
@@ -106,9 +108,8 @@ fun PhoneField(
                 ) {
                     Text(
                         country.dialCode,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = BrandPrimary
+                        color = BrandPrimary,
+                        style = KadeText.rowTitle,
                     )
                     Icon(
                         Icons.Default.ArrowDropDown,
@@ -160,9 +161,8 @@ fun PhoneField(
                 Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     "Correct — saved as ${CountryCodes.join(country, localNumber)}",
-                    fontSize = 12.sp,
                     color = StatusGreen,
-                    fontWeight = FontWeight.SemiBold
+                    style = KadeText.captionStrong,
                 )
             }
         }
@@ -202,7 +202,7 @@ private fun CountryPickerDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier
                 .fillMaxWidth()
@@ -215,15 +215,14 @@ private fun CountryPickerDialog(
             ) {
                 Text(
                     "Choose your country",
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 17.sp,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.price,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     "Search by name or dial code.",
-                    fontSize = 12.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.caption,
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -266,14 +265,13 @@ private fun CountryPickerDialog(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         country.name,
-                                        fontSize = 14.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                        color = TextPrimary
+                                        color = TextPrimary,
+                                        style = KadeText.body,
                                     )
                                     Text(
                                         country.dialCode,
-                                        fontSize = 12.sp,
-                                        color = TextSecondary
+                                        color = TextSecondary,
+                                        style = KadeText.caption,
                                     )
                                 }
                                 if (isSelected) {
@@ -292,9 +290,9 @@ private fun CountryPickerDialog(
                         item {
                             Text(
                                 "No country matches that.",
-                                fontSize = 12.sp,
                                 color = TextMuted,
-                                modifier = Modifier.padding(12.dp)
+                                modifier = Modifier.padding(12.dp),
+                                style = KadeText.caption,
                             )
                         }
                     }

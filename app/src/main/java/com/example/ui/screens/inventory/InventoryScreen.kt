@@ -132,7 +132,7 @@ fun InventoryScreen(viewModel: PosViewModel) {
             // The one sentence that matters.
             item {
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = Shapes.md,
                     color = if (needsAttention == 0) StatusGreen else StatusAmber,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -154,9 +154,8 @@ fun InventoryScreen(viewModel: PosViewModel) {
                                     needsAttention == 1 -> "1 item needs buying"
                                     else -> "$needsAttention items need buying"
                                 },
-                                fontSize = 19.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White
+                                color = Color.White,
+                                style = KadeText.topBar,
                             )
                             Text(
                                 if (outOfStock.isEmpty()) {
@@ -164,8 +163,8 @@ fun InventoryScreen(viewModel: PosViewModel) {
                                 } else {
                                     "${outOfStock.size} finished completely"
                                 },
-                                fontSize = 13.sp,
-                                color = Color.White.copy(alpha = 0.9f)
+                                color = Color.White.copy(alpha = 0.9f),
+                                style = KadeText.rowSubtitle,
                             )
                         }
                     }
@@ -177,7 +176,7 @@ fun InventoryScreen(viewModel: PosViewModel) {
                     items(StockFilter.entries.toList(), key = { it.name }) { option ->
                         val selected = filter == option
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = Shapes.panel,
                             color = if (selected) BrandPrimary else LightSurface,
                             border = BorderStroke(1.dp, if (selected) BrandPrimary else LightBorder),
                             modifier = Modifier
@@ -190,11 +189,10 @@ fun InventoryScreen(viewModel: PosViewModel) {
                                 } else {
                                     option.label
                                 },
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
                                 color = if (selected) BrandOnPrimary else TextSecondary,
                                 maxLines = 1,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp)
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                                style = KadeText.rowSubtitleStrong,
                             )
                         }
                     }
@@ -204,31 +202,30 @@ fun InventoryScreen(viewModel: PosViewModel) {
             if (recentStock.isNotEmpty()) {
                 item {
                     Card(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = Shapes.sm,
                         colors = CardDefaults.cardColors(containerColor = LightSurface),
                         border = BorderStroke(1.dp, LightBorder),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
-                            Text("Recently stocked", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text("Recently stocked", color = TextPrimary, style = KadeText.rowSubtitleStrong)
                             Spacer(modifier = Modifier.height(6.dp))
                             recentStock.forEach { movement ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(movement.productName, fontSize = 12.sp, color = TextPrimary, maxLines = 1, modifier = Modifier.weight(1f))
+                                    Text(movement.productName, color = TextPrimary, maxLines = 1, modifier = Modifier.weight(1f), style = KadeText.caption)
                                     Text(
                                         CurrencyUtils.formatDateOnly(movement.timestamp),
-                                        fontSize = 12.sp,
                                         color = TextMuted,
-                                        modifier = Modifier.padding(end = 8.dp)
+                                        modifier = Modifier.padding(end = 8.dp),
+                                        style = KadeText.caption,
                                     )
                                     Text(
                                         "+${movement.changeQty.clean()}",
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = StatusGreen
+                                        color = StatusGreen,
+                                        style = KadeText.badge,
                                     )
                                 }
                             }
@@ -243,10 +240,10 @@ fun InventoryScreen(viewModel: PosViewModel) {
                         value = search,
                         onValueChange = { search = it },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Search an item", fontSize = 14.sp) },
+                        placeholder = { Text("Search an item", style = KadeText.body) },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextMuted) },
                         singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = Shapes.sm,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedContainerColor = LightSurface,
                             unfocusedContainerColor = LightSurface,
@@ -337,7 +334,7 @@ private fun StockRow(
     }
 
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         color = LightSurface,
         border = BorderStroke(1.dp, LightBorder),
         modifier = Modifier.fillMaxWidth()
@@ -353,21 +350,19 @@ private fun StockRow(
                 ) {
                     Text(
                         product.currentStock.clean(),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = tint
+                        color = tint,
+                        style = KadeText.buttonSmall,
                     )
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         product.name,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
                         color = TextPrimary,
-                        maxLines = 1
+                        maxLines = 1,
+                        style = KadeText.rowTitle,
                     )
-                    Text(word, fontSize = 12.sp, color = tint, fontWeight = FontWeight.Medium)
+                    Text(word, color = tint, style = KadeText.caption)
                 }
             }
 
@@ -376,7 +371,7 @@ private fun StockRow(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
                     onClick = onReceive,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = Shapes.xs,
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     contentPadding = PaddingValues(vertical = 8.dp),
                     modifier = Modifier
@@ -385,17 +380,17 @@ private fun StockRow(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Got more", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("Got more", style = KadeText.rowSubtitleStrong)
                 }
                 OutlinedButton(
                     onClick = onRecount,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = Shapes.xs,
                     contentPadding = PaddingValues(vertical = 8.dp),
                     modifier = Modifier
                         .weight(1f)
                         .testTag("recount_${product.id}")
                 ) {
-                    Text("Recount", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("Recount", style = KadeText.rowSubtitleStrong)
                 }
             }
         }
@@ -423,18 +418,18 @@ private fun ReceiveStockSheet(
                 .padding(bottom = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Got more stock", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+            Text("Got more stock", color = TextPrimary, style = KadeText.topBar)
             Text(
                 product.name,
-                fontSize = 14.sp,
                 color = TextSecondary,
-                modifier = Modifier.padding(top = 2.dp)
+                modifier = Modifier.padding(top = 2.dp),
+                style = KadeText.body,
             )
             Text(
                 "You have ${product.currentStock.clean()} ${product.unit} now",
-                fontSize = 12.sp,
                 color = TextMuted,
-                modifier = Modifier.padding(top = 2.dp, bottom = 20.dp)
+                modifier = Modifier.padding(top = 2.dp, bottom = 20.dp),
+                style = KadeText.caption,
             )
 
             Stepper(
@@ -448,16 +443,15 @@ private fun ReceiveStockSheet(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(6, 12, 24, 50).forEach { preset ->
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = Shapes.panel,
                         color = BrandSurface,
                         modifier = Modifier.clickable { qty = preset }
                     ) {
                         Text(
                             "+$preset",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
                             color = BrandPrimary,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            style = KadeText.rowSubtitleStrong,
                         )
                     }
                 }
@@ -470,7 +464,7 @@ private fun ReceiveStockSheet(
                 onValueChange = { costText = it.filter { c -> c.isDigit() || c == '.' } },
                 label = { Text("Cost for one (optional)") },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BrandPrimary)
@@ -479,16 +473,15 @@ private fun ReceiveStockSheet(
             if (qty > 0) {
                 Spacer(modifier = Modifier.height(14.dp))
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     color = BrandSurface,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         "You will have ${(product.currentStock + qty).clean()} ${product.unit}",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
                         color = BrandPrimary,
-                        modifier = Modifier.padding(14.dp)
+                        modifier = Modifier.padding(14.dp),
+                        style = KadeText.buttonSmall,
                     )
                 }
             }
@@ -498,14 +491,14 @@ private fun ReceiveStockSheet(
             Button(
                 onClick = { onConfirm(qty.toDouble(), costText.toDoubleOrNull() ?: product.costPrice) },
                 enabled = qty > 0,
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.sm,
                 colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp)
                     .testTag("confirm_receive")
             ) {
-                Text("Add to stock", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Add to stock", style = KadeText.button)
             }
         }
     }
@@ -532,13 +525,13 @@ private fun RecountSheet(
                 .padding(bottom = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Recount", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
-            Text(product.name, fontSize = 14.sp, color = TextSecondary, modifier = Modifier.padding(top = 2.dp))
+            Text("Recount", color = TextPrimary, style = KadeText.topBar)
+            Text(product.name, color = TextSecondary, modifier = Modifier.padding(top = 2.dp), style = KadeText.body)
             Text(
                 "Count what is actually on the shelf",
-                fontSize = 12.sp,
                 color = TextMuted,
-                modifier = Modifier.padding(top = 2.dp, bottom = 20.dp)
+                modifier = Modifier.padding(top = 2.dp, bottom = 20.dp),
+                style = KadeText.caption,
             )
 
             Stepper(value = actual, onChange = { actual = it.coerceAtLeast(0) }, testTag = "recount_qty")
@@ -547,7 +540,7 @@ private fun RecountSheet(
 
             if (diff != 0.0) {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     color = if (diff < 0) StatusRedBg else StatusGreenBg,
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -557,10 +550,9 @@ private fun RecountSheet(
                         } else {
                             "${diff.clean()} ${product.unit} more than the phone thought"
                         },
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
                         color = if (diff < 0) StatusRed else StatusGreen,
-                        modifier = Modifier.padding(14.dp)
+                        modifier = Modifier.padding(14.dp),
+                        style = KadeText.rowSubtitleStrong,
                     )
                 }
                 Spacer(modifier = Modifier.height(14.dp))
@@ -568,14 +560,14 @@ private fun RecountSheet(
 
             Button(
                 onClick = { onConfirm(actual.toDouble()) },
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.sm,
                 colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp)
                     .testTag("confirm_recount")
             ) {
-                Text("Save count", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Save count", style = KadeText.button)
             }
         }
     }
@@ -594,13 +586,12 @@ private fun Stepper(value: Int, onChange: (Int) -> Unit, testTag: String) {
         }
         Text(
             "$value",
-            fontSize = 40.sp,
-            fontWeight = FontWeight.ExtraBold,
             color = TextPrimary,
             modifier = Modifier
                 .widthIn(min = 110.dp)
                 .testTag(testTag),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            style = KadeText.displayLarge,
         )
         FilledTonalIconButton(
             onClick = { onChange(value + 1) },

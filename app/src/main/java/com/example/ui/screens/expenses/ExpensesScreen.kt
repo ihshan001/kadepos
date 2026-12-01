@@ -219,7 +219,7 @@ private fun ExpenseTile(
     onClick: () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = Shapes.input,
         color = LightSurface,
         border = BorderStroke(1.dp, LightBorder),
         modifier = modifier
@@ -244,12 +244,11 @@ private fun ExpenseTile(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 kind.label,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
                 color = TextPrimary,
                 textAlign = TextAlign.Center,
                 lineHeight = 13.sp,
-                maxLines = 2
+                maxLines = 2,
+                style = KadeText.captionStrong,
             )
         }
     }
@@ -259,7 +258,7 @@ private fun ExpenseTile(
 private fun ExpenseRow(expense: ExpenseEntity, onLongPress: () -> Unit) {
     val kind = expenseKinds.firstOrNull { it.label == expense.category }
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = Shapes.chip,
         color = LightSurface,
         border = BorderStroke(1.dp, LightBorder),
         modifier = Modifier
@@ -288,21 +287,19 @@ private fun ExpenseRow(expense: ExpenseEntity, onLongPress: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     expense.category,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.productName,
                 )
                 Text(
                     CurrencyUtils.formatDateTime(expense.timestamp),
-                    fontSize = 12.sp,
-                    color = TextMuted
+                    color = TextMuted,
+                    style = KadeText.caption,
                 )
             }
             Text(
                 CurrencyUtils.formatLkr(expense.amount),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = BrandPrimaryDark
+                color = BrandPrimaryDark,
+                style = KadeText.rowTitle,
             )
         }
     }

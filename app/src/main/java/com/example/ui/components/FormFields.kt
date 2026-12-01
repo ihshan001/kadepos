@@ -39,6 +39,8 @@ import com.example.ui.theme.StatusRed
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.KadeText
+import com.example.ui.theme.Shapes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -136,11 +138,11 @@ fun AppTextField(
             modifier = modifier
                 .then(focusModifier)
                 .then(if (testTag == null) Modifier else Modifier.testTag(testTag)),
-            label = { Text(label, fontSize = 13.sp) },
+            label = { Text(label, style = KadeText.rowSubtitle) },
             placeholder = if (placeholder.isBlank()) {
                 null
             } else {
-                { Text(placeholder, color = TextMuted, fontSize = 14.sp) }
+                { Text(placeholder, color = TextMuted, style = KadeText.body) }
             },
             leadingIcon = if (leadingIcon == null) {
                 null
@@ -169,13 +171,13 @@ fun AppTextField(
             },
             isError = error != null,
             supportingText = when {
-                error != null -> ({ Text(error, color = StatusRed, fontSize = 12.sp) })
-                helper != null -> ({ Text(helper, color = TextSecondary, fontSize = 12.sp) })
+                error != null -> ({ Text(error, color = StatusRed, style = KadeText.caption) })
+                helper != null -> ({ Text(helper, color = TextSecondary, style = KadeText.caption) })
                 else -> null
             },
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-            textStyle = TextStyle(color = TextPrimary, fontSize = 15.sp),
-            shape = RoundedCornerShape(12.dp),
+            textStyle = TextStyle(color = TextPrimary, style = KadeText.rowTitle),
+            shape = Shapes.chip,
             singleLine = singleLine,
             minLines = if (singleLine) 1 else minLines,
             enabled = enabled,

@@ -143,6 +143,65 @@ def call_body(text, open_paren):
     return None, None
 
 
+def split_args(body):
+    """Top-level arguments of an argument list, as raw strings."""
+    args, depth, current, i = [], 0, [], 0
+    while i < len(body):
+        c = body[i]
+        # A string literal is atomic: commas and brackets inside it mean nothing.
+        if c == '"':
+            current.append(c)
+            i += 1
+            while i < len(body):
+                ch = body[i]
+                current.append(ch)
+                if ch == "\\" and i + 1 < len(body):
+                    i += 1
+                    current.append(body[i])
+                elif ch == '"':
+                    break
+                i += 1
+            i += 1
+            continue
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        if c == "," and depth == 0:
+            args.append("".join(current))
+            current = []
+        else:
+            current.append(c)
+        i += 1
+    args.append("".join(current))
+    return args
+
+
+def is_type_arg(arg):
+    """True for the `fontSize = ...` / `fontWeight = ...` arguments."""
+    stripped = arg.strip()
+    return bool(re.match(r"^(fontSize|fontWeight)\s*=", stripped))
+
+
+def join_args(body, args):
+    """Re-join arguments, keeping the call's one-per-line layout."""
+    if "\n" not in body:
+        return ", ".join(a.strip() for a in args if a.strip())
+    # The arguments are indented one level deeper than the closing paren, which
+    # is the first thing that appears on its own line in the body.
+    closing = re.search(r"\n([ \t]*)$", body)
+    close_indent = closing.group(1) if closing else ""
+    inner = re.search(r"\n([ \t]*)\S", body)
+    arg_indent = inner.group(1) if inner else close_indent + "    "
+    out = ["\n"]
+    for a in args:
+        text = a.strip()
+        if text:
+            out.append(f"{arg_indent}{text},\n")
+    out.append(close_indent)
+    return "".join(out)
+
+
 def nearest_weight(body, pos):
     """The fontWeight governing a fontSize at pos: after it, else before it."""
     after = re.search(r"fontWeight\s*=\s*FontWeight\.(\w+)", body[pos:])
@@ -203,20 +262,14 @@ def migrate_file(path, write):
             idx = m.end()
             continue
 
-        # Remove the fontSize argument and its sibling fontWeight.
-        new_body = body
-        new_body = re.sub(r",?\s*fontSize\s*=\s*" + str(size) + r"\.sp", "", new_body)
-        new_body = re.sub(r",?\s*fontWeight\s*=\s*FontWeight\.\w+", "", new_body)
-        # Collapse a now-empty line left behind.
-        new_body = re.sub(r"\n\s*\n(\s*)$", r"\n\1", new_body)
-        # Add the style first if there is not one already.
-        if re.search(r"\bstyle\s*=", new_body):
-            report.setdefault("already-had-style", []).append(f"{path}: {size}sp {weight}")
-        else:
-            stripped = new_body.lstrip("\n ")
-            lead = new_body[: len(new_body) - len(stripped)]
-            new_body = f"{lead}style = KadeText.{token},{' ' if lead.strip()=='' else ''}{stripped}" \
-                if stripped else f" style = KadeText.{token} "
+        # Rebuild the argument list properly. Appending `style` at the end is
+        # the only order that always compiles: Kotlin forbids a positional
+        # argument after a named one, so `Text(style = KadeText.x, "Pay")` is
+        # an error while `Text("Pay", style = KadeText.x)` is fine.
+        args = split_args(body)
+        kept = [a for a in args if not is_type_arg(a)]
+        kept.append(f"style = KadeText.{token}")
+        new_body = join_args(body, kept)
         src = src[: open_paren + 1] + new_body + src[close:]
         report.setdefault("type", collections.Counter())[f"{size}/{weight}->{token}"] += 1
         idx = open_paren + 1 + len(new_body)

@@ -56,7 +56,7 @@ fun SignInScreen(
             Box(
                 modifier = Modifier
                     .size(64.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(Shapes.md)
                     .background(BrandPrimary),
                 contentAlignment = Alignment.Center
             ) {
@@ -67,16 +67,15 @@ fun SignInScreen(
 
             Text(
                 shopName.ifBlank { "Arro-POS" },
-                fontSize = 22.sp,
-                fontWeight = FontWeight.ExtraBold,
                 color = TextPrimary,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                style = KadeText.screenTitle,
             )
             Text(
                 "Enter your PIN to start",
-                fontSize = 14.sp,
                 color = TextSecondary,
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = 4.dp),
+                style = KadeText.body,
             )
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -99,11 +98,10 @@ fun SignInScreen(
 
             Text(
                 text = error ?: " ",
-                fontSize = 13.sp,
                 color = StatusRed,
-                fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.height(20.dp)
+                modifier = Modifier.height(20.dp),
+                style = KadeText.rowSubtitle,
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -144,7 +142,7 @@ fun SignInScreen(
                                     },
                                     testTag = "pin_key_$key"
                                 ) {
-                                    Text(key, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                                    Text(key, color = TextPrimary, style = KadeText.headline)
                                 }
                             }
                         }
@@ -157,10 +155,10 @@ fun SignInScreen(
             if (staff.isNotEmpty()) {
                 Text(
                     "Team: " + staff.filter { it.isActive }.joinToString(", ") { it.name },
-                    fontSize = 12.sp,
                     color = TextMuted,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(bottom = 24.dp)
+                    modifier = Modifier.padding(bottom = 24.dp),
+                    style = KadeText.caption,
                 )
             }
         }

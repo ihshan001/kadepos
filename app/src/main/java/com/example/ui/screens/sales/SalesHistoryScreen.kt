@@ -150,7 +150,7 @@ fun SalesHistoryScreen(
         ) {
             // 1. KPI Summary Cards Grid
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = Shapes.input,
                 colors = CardDefaults.cardColors(containerColor = BrandSurface),
                 border = CardDefaults.outlinedCardBorder(),
                 modifier = Modifier.fillMaxWidth().testTag("sales_history_kpi_card")
@@ -170,27 +170,24 @@ fun SalesHistoryScreen(
                                     "THIS_MONTH" -> "THIS MONTH'S NET REVENUE"
                                     else -> "TOTAL FILTERED REVENUE"
                                 },
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = BrandPrimaryDark
+                                color = BrandPrimaryDark,
+                                style = KadeText.badge,
                             )
                             Text(
                                 CurrencyUtils.formatLkr(totalRevenue),
-                                fontSize = 22.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = BrandPrimary
+                                color = BrandPrimary,
+                                style = KadeText.screenTitle,
                             )
                         }
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = Shapes.panel,
                             color = BrandPrimary
                         ) {
                             Text(
                                 text = "${validSales.size} Orders",
                                 color = BrandOnPrimary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                style = KadeText.badge,
                             )
                         }
                     }
@@ -204,25 +201,24 @@ fun SalesHistoryScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("Cash In Hand", fontSize = 12.sp, color = TextSecondary)
-                            Text(CurrencyUtils.formatLkr(cashRevenue), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text("Cash In Hand", color = TextSecondary, style = KadeText.caption)
+                            Text(CurrencyUtils.formatLkr(cashRevenue), color = TextPrimary, style = KadeText.badge)
                         }
                         Column {
-                            Text("Card / Digital", fontSize = 12.sp, color = TextSecondary)
-                            Text(CurrencyUtils.formatLkr(cardRevenue), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                            Text("Card / Digital", color = TextSecondary, style = KadeText.caption)
+                            Text(CurrencyUtils.formatLkr(cardRevenue), color = TextPrimary, style = KadeText.badge)
                         }
                         Column {
-                            Text("Credit / Due", fontSize = 12.sp, color = TextSecondary)
+                            Text("Credit / Due", color = TextSecondary, style = KadeText.caption)
                             Text(
                                 CurrencyUtils.formatLkr(creditDue),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (creditDue > 0) StatusAmber else TextPrimary
+                                color = if (creditDue > 0) StatusAmber else TextPrimary,
+                                style = KadeText.badge,
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("Avg. Bill", fontSize = 12.sp, color = TextSecondary)
-                            Text(CurrencyUtils.formatLkr(avgTicket), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = BrandPrimaryDark)
+                            Text("Avg. Bill", color = TextSecondary, style = KadeText.caption)
+                            Text(CurrencyUtils.formatLkr(avgTicket), color = BrandPrimaryDark, style = KadeText.badge)
                         }
                     }
                 }
@@ -234,7 +230,7 @@ fun SalesHistoryScreen(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search invoice #, customer name, cashier...", fontSize = 13.sp) },
+                placeholder = { Text("Search invoice #, customer name, cashier...", style = KadeText.rowSubtitle) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(20.dp)) },
                 trailingIcon = {
                     if (searchQuery.isNotBlank()) {
@@ -243,7 +239,7 @@ fun SalesHistoryScreen(
                         }
                     }
                 },
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("sales_history_search_input"),
@@ -275,17 +271,16 @@ fun SalesHistoryScreen(
                 items(periods) { (key, label) ->
                     val isSelected = selectedPeriod == key
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = Shapes.input,
                         color = if (isSelected) BrandPrimary else LightSurface,
                         border = if (isSelected) null else CardDefaults.outlinedCardBorder(),
                         modifier = Modifier.clickable { selectedPeriod = key }
                     ) {
                         Text(
                             text = label,
-                            fontSize = 12.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             color = if (isSelected) BrandOnPrimary else TextPrimary,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            style = KadeText.caption,
                         )
                     }
                 }
@@ -311,7 +306,7 @@ fun SalesHistoryScreen(
                     val isSelected = selectedPaymentFilter == key
                     val tint = if (isSelected) Color.White else TextSecondary
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = Shapes.input,
                         color = if (isSelected) BrandPrimaryDark else LightSurfaceVariant,
                         border = if (isSelected) null else CardDefaults.outlinedCardBorder(),
                         modifier = Modifier.clickable { selectedPaymentFilter = key }
@@ -331,9 +326,8 @@ fun SalesHistoryScreen(
                             }
                             Text(
                                 text = label,
-                                fontSize = 12.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = tint
+                                color = tint,
+                                style = KadeText.caption,
                             )
                         }
                     }
@@ -366,14 +360,13 @@ fun SalesHistoryScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             "No matching invoices found",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            color = TextPrimary
+                            color = TextPrimary,
+                            style = KadeText.rowTitle,
                         )
                         Text(
                             "Try clearing filters or search terms",
-                            fontSize = 12.sp,
-                            color = TextSecondary
+                            color = TextSecondary,
+                            style = KadeText.caption,
                         )
                         Spacer(modifier = Modifier.height(14.dp))
                         OutlinedButton(
@@ -382,9 +375,9 @@ fun SalesHistoryScreen(
                                 selectedPeriod = "ALL"
                                 selectedPaymentFilter = "ALL"
                             },
-                            shape = RoundedCornerShape(10.dp)
+                            shape = Shapes.xs
                         ) {
-                            Text("Reset All Filters", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Reset All Filters", style = KadeText.captionStrong)
                         }
                     }
                 }
@@ -441,7 +434,7 @@ fun SaleHistoryCard(
 ) {
     val isRefunded = sale.status.contains("REFUND", ignoreCase = true)
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         colors = CardDefaults.cardColors(containerColor = LightSurface),
         border = CardDefaults.outlinedCardBorder(),
         modifier = Modifier
@@ -498,24 +491,22 @@ fun SaleHistoryCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = sale.invoiceNumber,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 13.sp,
-                            color = TextPrimary
+                            color = TextPrimary,
+                            style = KadeText.rowSubtitleStrong,
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         PaymentBadge(method = sale.paymentMethod)
                         if (sale.discountAmount > 0) {
                             Spacer(modifier = Modifier.width(4.dp))
                             Surface(
-                                shape = RoundedCornerShape(4.dp),
+                                shape = Shapes.hairline,
                                 color = BrandSurface
                             ) {
                                 Text(
                                     "-${CurrencyUtils.formatLkr(sale.discountAmount)}",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
                                     color = BrandPrimary,
-                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                                    style = KadeText.badge,
                                 )
                             }
                         }
@@ -525,10 +516,10 @@ fun SaleHistoryCard(
 
                     Text(
                         text = "${CurrencyUtils.formatDateTime(sale.timestamp)} • ${sale.customerName}",
-                        fontSize = 12.sp,
                         color = TextSecondary,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        style = KadeText.caption,
                     )
                 }
             }
@@ -538,13 +529,12 @@ fun SaleHistoryCard(
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = CurrencyUtils.formatLkr(sale.totalAmount),
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.sp,
-                    color = if (isRefunded) StatusRed else BrandPrimary
+                    color = if (isRefunded) StatusRed else BrandPrimary,
+                    style = KadeText.buttonSmall,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = Shapes.badge,
                     color = when {
                         isRefunded -> StatusRedBg
                         sale.status == "COMPLETED" -> StatusGreenBg
@@ -553,14 +543,13 @@ fun SaleHistoryCard(
                 ) {
                     Text(
                         text = if (isRefunded) "REFUNDED" else sale.status,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
                         color = when {
                             isRefunded -> StatusRed
                             sale.status == "COMPLETED" -> StatusGreen
                             else -> StatusAmber
                         },
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        style = KadeText.badge,
                     )
                 }
             }
@@ -577,15 +566,14 @@ fun PaymentBadge(method: String) {
         else -> LightSurfaceVariant to TextSecondary
     }
     Surface(
-        shape = RoundedCornerShape(6.dp),
+        shape = Shapes.badge,
         color = bg
     ) {
         Text(
             text = method,
             color = fg,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            style = KadeText.badge,
         )
     }
 }

@@ -91,6 +91,7 @@ import com.example.ui.theme.StatusRed
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.Shapes
 import com.example.ui.util.CurrencyUtils
 
 /**
@@ -206,7 +207,7 @@ fun ProductEditScreen(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier
                 .fillMaxWidth()
@@ -352,14 +353,13 @@ private fun ScreenHeader(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     if (isEdit) "Edit item" else "Add a new item",
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 17.sp,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.price,
                 )
                 Text(
                     "Both modes save the same item — pick whichever you prefer.",
-                    fontSize = 12.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.caption,
                 )
             }
             IconButton(onClick = onDismiss) {
@@ -373,7 +373,7 @@ private fun ScreenHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
+                .clip(Shapes.chip)
                 .background(LightSurfaceVariant)
                 .padding(4.dp)
         ) {
@@ -382,10 +382,10 @@ private fun ScreenHeader(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(Shapes.xs)
                         .clickable { onModeChange(entry) },
                     color = if (selected) BrandPrimary else Color.Transparent,
-                    shape = RoundedCornerShape(10.dp)
+                    shape = Shapes.xs
                 ) {
                     Row(
                         modifier = Modifier.padding(vertical = 10.dp),
@@ -403,9 +403,8 @@ private fun ScreenHeader(
                         }
                         Text(
                             entry.label,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp,
-                            color = if (selected) BrandOnPrimary else TextSecondary
+                            color = if (selected) BrandOnPrimary else TextSecondary,
+                            style = KadeText.rowSubtitleStrong,
                         )
                     }
                 }
@@ -418,20 +417,18 @@ private fun ScreenHeader(
 private fun StepHeader(step: Int, title: String, subtitle: String) {
     Text(
         "Step $step of $TOTAL_EASY_STEPS",
-        fontSize = 12.sp,
-        fontWeight = FontWeight.Bold,
-        color = BrandPrimary
+        color = BrandPrimary,
+        style = KadeText.badge,
     )
     Spacer(modifier = Modifier.height(4.dp))
     Text(
         title,
-        fontSize = 19.sp,
-        fontWeight = FontWeight.ExtraBold,
         color = TextPrimary,
-        lineHeight = 24.sp
+        lineHeight = 24.sp,
+        style = KadeText.topBar,
     )
     Spacer(modifier = Modifier.height(3.dp))
-    Text(subtitle, fontSize = 12.sp, color = TextSecondary, lineHeight = 17.sp)
+    Text(subtitle, color = TextSecondary, lineHeight = 17.sp, style = KadeText.caption)
     Spacer(modifier = Modifier.height(12.dp))
 }
 
@@ -459,7 +456,7 @@ private fun WizardButtons(
                     modifier = Modifier.size(14.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(blockedReason, fontSize = 12.sp, color = TextSecondary)
+                Text(blockedReason, color = TextSecondary, style = KadeText.caption)
             }
             Spacer(modifier = Modifier.height(6.dp))
         }
@@ -471,7 +468,7 @@ private fun WizardButtons(
             if (canGoBack) {
                 OutlinedButton(
                     onClick = onBack,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.height(50.dp)
                 ) {
                     Icon(
@@ -620,11 +617,11 @@ private fun NameAndUnitStep(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            Text("How do you sell it?", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text("How do you sell it?", color = TextPrimary, style = KadeText.rowTitle)
             Text(
                 "Tap one. It shows next to every price and stock figure.",
-                fontSize = 12.sp,
-                color = TextSecondary
+                color = TextSecondary,
+                style = KadeText.caption,
             )
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -737,9 +734,8 @@ private fun FirstOptionsStep(
 
                 Text(
                     "What do you call this set of options?",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.rowTitle,
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
@@ -770,11 +766,11 @@ private fun FirstOptionsStep(
 
                 Spacer(modifier = Modifier.height(18.dp))
 
-                Text("Add the options", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text("Add the options", color = TextPrimary, style = KadeText.rowTitle)
                 Text(
                     "Tap + Add option for each one, then set its price.",
-                    fontSize = 12.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.caption,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -835,15 +831,15 @@ private fun FirstOptionsStep(
                 if (draft.options.isEmpty()) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         color = LightSurfaceVariant,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             "No options yet. Add at least two so your customers can choose.",
-                            fontSize = 12.sp,
                             color = TextSecondary,
-                            modifier = Modifier.padding(12.dp)
+                            modifier = Modifier.padding(12.dp),
+                            style = KadeText.caption,
                         )
                     }
                 }
@@ -947,9 +943,8 @@ private fun SplitAgainStep(
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     "What do you call this second set?",
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.rowTitle,
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
@@ -1022,15 +1017,14 @@ private fun SplitAgainStep(
 
             Text(
                 "Set the price and the count you have",
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary
+                color = TextPrimary,
+                style = KadeText.rowTitle,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 "Every line below becomes its own stock line, so selling one never touches another.",
-                fontSize = 12.sp,
-                color = TextSecondary
+                color = TextSecondary,
+                style = KadeText.caption,
             )
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -1080,7 +1074,7 @@ private fun ReviewStep(
 
             // Live preview, drawn like the selling screen's product card.
             Card(
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.sm,
                 colors = CardDefaults.cardColors(containerColor = LightSurface),
                 border = CardDefaults.outlinedCardBorder(),
                 modifier = Modifier.fillMaxWidth()
@@ -1094,17 +1088,16 @@ private fun ReviewStep(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 form.name.trim().ifBlank { "New item" },
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp,
-                                color = TextPrimary
+                                color = TextPrimary,
+                                style = KadeText.button,
                             )
                             Text(
                                 listOf(form.category, form.subCategory)
                                     .filter { it.isNotBlank() }
                                     .joinToString(" > ")
                                     .ifBlank { DEFAULT_CATEGORY },
-                                fontSize = 12.sp,
-                                color = TextSecondary
+                                color = TextSecondary,
+                                style = KadeText.caption,
                             )
                         }
                         if (form.favourite) {
@@ -1127,22 +1120,20 @@ private fun ReviewStep(
                         ) {
                             Text(
                                 CurrencyUtils.formatLkr(form.priceValue) + " / " + form.unit,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 18.sp,
-                                color = BrandPrimary
+                                color = BrandPrimary,
+                                style = KadeText.topBar,
                             )
                             if (form.tracked) {
                                 Text(
                                     "${form.stockValue.toInt()} ${form.unit} on hand",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (form.stockValue <= 0.0) StatusRed else StatusGreen
+                                    color = if (form.stockValue <= 0.0) StatusRed else StatusGreen,
+                                    style = KadeText.captionStrong,
                                 )
                             }
                         }
                     } else {
                         Surface(
-                            shape = RoundedCornerShape(8.dp),
+                            shape = Shapes.tiny,
                             color = BrandSurface,
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -1159,9 +1150,8 @@ private fun ReviewStep(
                                 Spacer(modifier = Modifier.width(5.dp))
                                 Text(
                                     "Tap to choose: " + combos.size + " options",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = BrandPrimary
+                                    color = BrandPrimary,
+                                    style = KadeText.badge,
                                 )
                             }
                         }
@@ -1179,11 +1169,10 @@ private fun ReviewStep(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         combo.displayName.replace("/", " · "),
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
                                         color = TextPrimary,
                                         maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = KadeText.rowSubtitleStrong,
                                     )
                                     Text(
                                         if (form.tracked) {
@@ -1191,15 +1180,14 @@ private fun ReviewStep(
                                         } else {
                                             "Not counted"
                                         },
-                                        fontSize = 12.sp,
-                                        color = TextSecondary
+                                        color = TextSecondary,
+                                        style = KadeText.caption,
                                     )
                                 }
                                 Text(
                                     CurrencyUtils.formatLkr(combo.price),
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 14.sp,
-                                    color = BrandPrimary
+                                    color = BrandPrimary,
+                                    style = KadeText.buttonSmall,
                                 )
                             }
                             HorizontalDivider(color = LightBorder)
@@ -1209,16 +1197,15 @@ private fun ReviewStep(
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 "Total on hand: ${totalStock.toInt()} ${form.unit}",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary
+                                color = TextPrimary,
+                                style = KadeText.badge,
                             )
                         }
                     }
 
                     if (form.barcode.isNotBlank()) {
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("Barcode ${form.barcode}", fontSize = 12.sp, color = TextMuted)
+                        Text("Barcode ${form.barcode}", color = TextMuted, style = KadeText.caption)
                     }
                 }
             }
@@ -1365,7 +1352,7 @@ private fun NormalMode(
                 if (form.priceValue > 0 && form.costValue > 0) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = Shapes.xs,
                         color = BrandSurface,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1377,15 +1364,13 @@ private fun NormalMode(
                         ) {
                             Text(
                                 "Profit ${CurrencyUtils.formatLkr(profit)} / ${form.unit}",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = StatusGreen
+                                color = StatusGreen,
+                                style = KadeText.badge,
                             )
                             Text(
                                 "Margin $margin%",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = BrandPrimaryDark
+                                color = BrandPrimaryDark,
+                                style = KadeText.badge,
                             )
                         }
                     }
@@ -1398,11 +1383,11 @@ private fun NormalMode(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("This item has options", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Text("This item has options", color = TextPrimary, style = KadeText.buttonSmall)
                         Text(
                             "e.g. Regular/Full, Keeri/Basmati, Green/Black",
-                            fontSize = 12.sp,
-                            color = TextSecondary
+                            color = TextSecondary,
+                            style = KadeText.caption,
                         )
                     }
                     Switch(
@@ -1563,9 +1548,8 @@ private fun NormalMode(
                     Spacer(modifier = Modifier.height(14.dp))
                     Text(
                         "Every combination",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = TextPrimary,
+                        style = KadeText.rowSubtitleStrong,
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     CombinationTable(form = form, onChange = onChange, scrollState = scrollState)
@@ -1578,8 +1562,8 @@ private fun NormalMode(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Count this item", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                        Text("Stock drops automatically on every bill", fontSize = 12.sp, color = TextSecondary)
+                        Text("Count this item", color = TextPrimary, style = KadeText.buttonSmall)
+                        Text("Stock drops automatically on every bill", color = TextSecondary, style = KadeText.caption)
                     }
                     Switch(
                         checked = form.tracked,
@@ -1620,8 +1604,8 @@ private fun NormalMode(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Pin to favourites", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                        Text("Shows first on the selling screen", fontSize = 12.sp, color = TextSecondary)
+                        Text("Pin to favourites", color = TextPrimary, style = KadeText.buttonSmall)
+                        Text("Shows first on the selling screen", color = TextSecondary, style = KadeText.caption)
                     }
                     Switch(
                         checked = form.favourite,
@@ -1649,7 +1633,7 @@ private fun NormalMode(
             )
             if (onDelete != null) {
                 TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
-                    Text("Remove this item", color = StatusRed, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Remove this item", color = StatusRed, style = KadeText.captionStrong)
                 }
             }
         }
@@ -1690,7 +1674,7 @@ private fun FormCard(
 @Composable
 private fun HintCardText(text: String) {
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = Shapes.chip,
         color = BrandSurface,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -1702,7 +1686,7 @@ private fun HintCardText(text: String) {
                 modifier = Modifier.size(15.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Text(text, fontSize = 12.sp, color = BrandPrimaryDark, lineHeight = 16.sp)
+            Text(text, color = BrandPrimaryDark, lineHeight = 16.sp, style = KadeText.caption)
         }
     }
 }
@@ -1745,9 +1729,9 @@ private fun BigChoiceButton(
     val tint = if (selected) BrandPrimary else TextSecondary
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(Shapes.sm)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         color = if (selected) BrandSurface else LightSurface,
         border = BorderStroke(
             width = if (selected) 2.dp else 1.dp,
@@ -1758,14 +1742,14 @@ private fun BigChoiceButton(
             modifier = Modifier.padding(vertical = 14.dp, horizontal = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(label, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = tint)
+            Text(label, color = tint, style = KadeText.price)
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 detail,
-                fontSize = 12.sp,
                 color = TextSecondary,
                 textAlign = TextAlign.Center,
-                lineHeight = 13.sp
+                lineHeight = 13.sp,
+                style = KadeText.caption,
             )
         }
     }
@@ -1779,17 +1763,16 @@ private fun SuggestionChip(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = Shapes.panel,
         color = if (selected) BrandPrimary else LightSurface,
         border = BorderStroke(1.dp, if (selected) BrandPrimary else LightBorder),
         modifier = modifier.clickable(onClick = onClick)
     ) {
         Text(
             label,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
             color = if (selected) BrandOnPrimary else TextPrimary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+            style = KadeText.captionStrong,
         )
     }
 }
@@ -1800,7 +1783,7 @@ private fun RemovableChip(
     onRemove: () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = Shapes.panel,
         color = BrandSurface,
         border = BorderStroke(1.dp, BrandPrimary)
     ) {
@@ -1810,9 +1793,8 @@ private fun RemovableChip(
         ) {
             Text(
                 label,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = BrandPrimaryDark
+                color = BrandPrimaryDark,
+                style = KadeText.captionStrong,
             )
             Spacer(modifier = Modifier.width(4.dp))
             Icon(
@@ -1834,7 +1816,7 @@ private fun AddChip(
     onClick: () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = Shapes.panel,
         color = if (active) BrandSurface else LightSurface,
         border = BorderStroke(1.dp, if (active) BrandPrimary else LightBorder),
         modifier = Modifier.clickable(onClick = onClick)
@@ -1852,9 +1834,8 @@ private fun AddChip(
             Spacer(modifier = Modifier.width(4.dp))
             Text(
                 label,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = BrandPrimary
+                color = BrandPrimary,
+                style = KadeText.captionStrong,
             )
         }
     }
@@ -1882,7 +1863,7 @@ private fun UnitChipRow(
             ) {
                 row.forEach { unit ->
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = Shapes.xs,
                         color = if (unit.equals(selected, ignoreCase = true)) BrandPrimary else LightSurfaceVariant,
                         border = if (unit.equals(selected, ignoreCase = true)) {
                             null
@@ -1895,13 +1876,12 @@ private fun UnitChipRow(
                     ) {
                         Text(
                             unit,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
                             color = if (unit.equals(selected, ignoreCase = true)) BrandOnPrimary else TextPrimary,
                             textAlign = TextAlign.Center,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(vertical = 9.dp, horizontal = 4.dp)
+                            modifier = Modifier.padding(vertical = 9.dp, horizontal = 4.dp),
+                            style = KadeText.captionStrong,
                         )
                     }
                 }
@@ -1918,7 +1898,7 @@ private fun UnitChipRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Surface(
-                shape = RoundedCornerShape(10.dp),
+                shape = Shapes.xs,
                 color = if (addingUnit) BrandSurface else LightSurfaceVariant,
                 border = BorderStroke(1.dp, if (addingUnit) BrandPrimary else LightBorder),
                 modifier = Modifier.clickable { onAddingUnitChange(!addingUnit) }
@@ -1936,9 +1916,8 @@ private fun UnitChipRow(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         "Add",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = BrandPrimary
+                        color = BrandPrimary,
+                        style = KadeText.captionStrong,
                     )
                 }
             }
@@ -2008,7 +1987,7 @@ private fun AddNameRow(
         ) {
             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text(buttonText, fontSize = 12.sp)
+            Text(buttonText, style = KadeText.caption)
         }
     }
 }
@@ -2042,15 +2021,15 @@ private fun QuickVariantPresets(
     val draft = form.options
 
     if (showChoices && presets.choices.isNotEmpty()) {
-        Text("Quick choices", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text("Quick choices", color = TextPrimary, style = KadeText.rowSubtitleStrong)
         Text(
             "Tap a choice to add it as an option. Tap again to remove it.",
-            fontSize = 12.sp,
-            color = TextSecondary
+            color = TextSecondary,
+            style = KadeText.caption,
         )
         Spacer(modifier = Modifier.height(6.dp))
         presets.choices.forEach { set ->
-            Text(set.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
+            Text(set.label, color = TextSecondary, style = KadeText.captionStrong)
             Spacer(modifier = Modifier.height(4.dp))
             set.choices.chunked(4).forEach { row ->
                 Row(
@@ -2081,11 +2060,11 @@ private fun QuickVariantPresets(
         if (showChoices && presets.choices.isNotEmpty()) {
             Spacer(modifier = Modifier.height(4.dp))
         }
-        Text("Quick sets", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text("Quick sets", color = TextPrimary, style = KadeText.rowSubtitleStrong)
         Text(
             "Open a set, tick what you need, and set a price for each one.",
-            fontSize = 12.sp,
-            color = TextSecondary
+            color = TextSecondary,
+            style = KadeText.caption,
         )
         Spacer(modifier = Modifier.height(6.dp))
 
@@ -2094,7 +2073,7 @@ private fun QuickVariantPresets(
         presets.runs.forEach { run ->
             val expanded = expandedKey == run.key
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 color = if (expanded) BrandSurface else LightSurfaceVariant,
                 border = BorderStroke(1.dp, if (expanded) BrandPrimary else LightBorder),
                 modifier = Modifier
@@ -2112,14 +2091,13 @@ private fun QuickVariantPresets(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 run.label,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary
+                                color = TextPrimary,
+                                style = KadeText.rowSubtitleStrong,
                             )
                             Text(
                                 "applies to every option · ${run.values.size} values",
-                                fontSize = 12.sp,
-                                color = TextSecondary
+                                color = TextSecondary,
+                                style = KadeText.caption,
                             )
                         }
                         Icon(
@@ -2177,11 +2155,11 @@ private fun QuickVariantPresets(
 
     if (showModels && presets.modelPacks.isNotEmpty()) {
         Spacer(modifier = Modifier.height(10.dp))
-        Text("Quick models", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text("Quick models", color = TextPrimary, style = KadeText.rowSubtitleStrong)
         Text(
             "Open a brand, tick the models, and set a price for each one.",
-            fontSize = 12.sp,
-            color = TextSecondary
+            color = TextSecondary,
+            style = KadeText.caption,
         )
         Spacer(modifier = Modifier.height(6.dp))
 
@@ -2194,7 +2172,7 @@ private fun QuickVariantPresets(
             val expanded = expandedModel == pack.key
 
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 color = if (expanded) BrandSurface else LightSurfaceVariant,
                 border = BorderStroke(1.dp, if (expanded) BrandPrimary else LightBorder),
                 modifier = Modifier
@@ -2212,14 +2190,13 @@ private fun QuickVariantPresets(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 pack.brand,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary
+                                color = TextPrimary,
+                                style = KadeText.rowSubtitleStrong,
                             )
                             Text(
                                 "$chosenCount of ${pack.models.size} models chosen",
-                                fontSize = 12.sp,
-                                color = TextSecondary
+                                color = TextSecondary,
+                                style = KadeText.caption,
                             )
                         }
                         Icon(
@@ -2487,7 +2464,7 @@ private fun OptionPriceCard(
     var renaming by remember { mutableStateOf(false) }
 
     Card(
-        shape = RoundedCornerShape(12.dp),
+        shape = Shapes.chip,
         colors = CardDefaults.cardColors(containerColor = LightSurface),
         border = CardDefaults.outlinedCardBorder(),
         modifier = Modifier.fillMaxWidth()
@@ -2497,11 +2474,10 @@ private fun OptionPriceCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         "$groupName: $title",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextPrimary
+                        color = TextPrimary,
+                        style = KadeText.rowSubtitleStrong,
                     )
-                    Text("Price per $unit", fontSize = 12.sp, color = TextSecondary)
+                    Text("Price per $unit", color = TextSecondary, style = KadeText.caption)
                 }
                 IconButton(onClick = { renaming = !renaming }) {
                     Icon(
@@ -2553,7 +2529,7 @@ private fun SubOptionEditor(
     scrollState: ScrollState
 ) {
     Card(
-        shape = RoundedCornerShape(12.dp),
+        shape = Shapes.chip,
         colors = CardDefaults.cardColors(containerColor = LightSurface),
         border = CardDefaults.outlinedCardBorder(),
         modifier = Modifier.fillMaxWidth()
@@ -2569,15 +2545,14 @@ private fun SubOptionEditor(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     option.name.ifBlank { "Option" },
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
                     color = TextPrimary,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    style = KadeText.rowSubtitleStrong,
                 )
                 Text(
                     "${option.subOptions.size} size(s)",
-                    fontSize = 12.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.caption,
                 )
             }
 
@@ -2595,8 +2570,8 @@ private fun SubOptionEditor(
             if (option.subOptions.isEmpty()) {
                 Text(
                     "No sizes yet. Add the ones this option actually comes in.",
-                    fontSize = 12.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.caption,
                 )
             } else {
                 option.subOptions.withIndex().chunked(3).forEach { row ->
@@ -2608,7 +2583,7 @@ private fun SubOptionEditor(
                     ) {
                         row.forEach { (index, sub) ->
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 color = LightSurfaceVariant,
                                 modifier = Modifier.weight(1f)
                             ) {
@@ -2618,12 +2593,11 @@ private fun SubOptionEditor(
                                 ) {
                                     Text(
                                         sub.name,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold,
                                         color = TextPrimary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f)
+                                        modifier = Modifier.weight(1f),
+                                        style = KadeText.captionStrong,
                                     )
                                     IconButton(
                                         onClick = { onRemoveSubOption(index) },
@@ -2656,8 +2630,8 @@ private fun SubOptionEditor(
             )
             Text(
                 "Prices and counts for every combination are set just below, per $unit.",
-                fontSize = 12.sp,
-                color = TextMuted
+                color = TextMuted,
+                style = KadeText.caption,
             )
         }
     }
@@ -2682,7 +2656,7 @@ private fun NormalOptionRow(
     var expanded by remember { mutableStateOf(false) }
 
     Card(
-        shape = RoundedCornerShape(12.dp),
+        shape = Shapes.chip,
         colors = CardDefaults.cardColors(containerColor = LightSurface),
         border = CardDefaults.outlinedCardBorder(),
         modifier = Modifier.fillMaxWidth()
@@ -2691,9 +2665,8 @@ private fun NormalOptionRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "$groupName ${index + 1}",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextMuted
+                    color = TextMuted,
+                    style = KadeText.badge,
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 TextButton(onClick = { expanded = !expanded }) {
@@ -2706,9 +2679,8 @@ private fun NormalOptionRow(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         if (expanded) "Hide sizes" else "Sub-options (${option.subOptions.size})",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = BrandPrimary
+                        color = BrandPrimary,
+                        style = KadeText.badge,
                     )
                 }
                 IconButton(onClick = onRemove, modifier = Modifier.size(28.dp)) {
@@ -2756,7 +2728,7 @@ private fun NormalOptionRow(
                 Spacer(modifier = Modifier.height(10.dp))
                 HorizontalDivider(color = LightBorder)
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("Sizes for ${option.name.ifBlank { "this option" }}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                Text("Sizes for ${option.name.ifBlank { "this option" }}", color = TextPrimary, style = KadeText.badge)
                 Spacer(modifier = Modifier.height(6.dp))
                 option.subOptions.forEachIndexed { subIndex, sub ->
                     Row(
@@ -2768,10 +2740,9 @@ private fun NormalOptionRow(
                     ) {
                         Text(
                             sub.name,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
                             color = TextPrimary,
-                            modifier = Modifier.weight(0.8f)
+                            modifier = Modifier.weight(0.8f),
+                            style = KadeText.captionStrong,
                         )
                         Box(modifier = Modifier.weight(1f)) {
                             SyncedNumberField(
@@ -2831,22 +2802,22 @@ private fun CombinationTable(
     val combos = form.combinations()
     if (combos.isEmpty()) {
         Surface(
-            shape = RoundedCornerShape(12.dp),
+            shape = Shapes.chip,
             color = LightSurfaceVariant,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
                 "Add an option first — every combination of your options shows up here.",
-                fontSize = 12.sp,
                 color = TextSecondary,
-                modifier = Modifier.padding(12.dp)
+                modifier = Modifier.padding(12.dp),
+                style = KadeText.caption,
             )
         }
         return
     }
 
     Card(
-        shape = RoundedCornerShape(12.dp),
+        shape = Shapes.chip,
         colors = CardDefaults.cardColors(containerColor = LightSurface),
         border = CardDefaults.outlinedCardBorder(),
         modifier = Modifier.fillMaxWidth()
@@ -2858,24 +2829,21 @@ private fun CombinationTable(
             ) {
                 Text(
                     "Combination",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
                     color = TextMuted,
-                    modifier = Modifier.weight(1.1f)
+                    modifier = Modifier.weight(1.1f),
+                    style = KadeText.badge,
                 )
                 Text(
                     "Price (Rs.)",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
                     color = TextMuted,
-                    modifier = Modifier.weight(0.9f)
+                    modifier = Modifier.weight(0.9f),
+                    style = KadeText.badge,
                 )
                 Text(
                     "Stock (${form.unit})",
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
                     color = TextMuted,
-                    modifier = Modifier.weight(0.9f)
+                    modifier = Modifier.weight(0.9f),
+                    style = KadeText.badge,
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))
@@ -2890,12 +2858,11 @@ private fun CombinationTable(
                 ) {
                     Text(
                         combo.displayName.replace("/", " · "),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
                         color = TextPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1.1f)
+                        modifier = Modifier.weight(1.1f),
+                        style = KadeText.captionStrong,
                     )
                     Box(modifier = Modifier.weight(0.9f)) {
                         SyncedNumberField(
@@ -2927,9 +2894,8 @@ private fun CombinationTable(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 "${combos.size} stock lines · ${total.toInt()} ${form.unit} in total",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (total > 0.0) StatusGreen else StatusAmber
+                color = if (total > 0.0) StatusGreen else StatusAmber,
+                style = KadeText.badge,
             )
         }
     }

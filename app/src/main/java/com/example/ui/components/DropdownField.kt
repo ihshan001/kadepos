@@ -39,6 +39,8 @@ import com.example.ui.theme.LightSurface
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
+import com.example.ui.theme.KadeText
+import com.example.ui.theme.Shapes
 
 private const val ADD_NEW = "＋ Add new…"
 
@@ -68,10 +70,9 @@ fun DropdownField(
     Column(modifier = modifier) {
         Text(
             text = label,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
             color = TextSecondary,
-            modifier = Modifier.padding(start = 2.dp, bottom = 3.dp)
+            modifier = Modifier.padding(start = 2.dp, bottom = 3.dp),
+            style = KadeText.captionStrong,
         )
 
         if (customMode) {
@@ -87,9 +88,9 @@ fun DropdownField(
                         Icon(Icons.Default.Done, contentDescription = "Done", tint = BrandPrimary)
                     }
                 },
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 modifier = Modifier.fillMaxWidth(),
-                textStyle = TextStyle(color = TextPrimary, fontSize = 13.sp),
+                textStyle = TextStyle(color = TextPrimary, style = KadeText.rowSubtitle),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = TextPrimary,
                     unfocusedTextColor = TextPrimary,
@@ -103,7 +104,7 @@ fun DropdownField(
             Box {
                 Surface(
                     onClick = { expanded = true },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     color = LightSurface,
                     border = BorderStroke(1.dp, LightBorder),
                     modifier = Modifier.fillMaxWidth()
@@ -116,12 +117,11 @@ fun DropdownField(
                     ) {
                         Text(
                             text = value.ifBlank { placeholder },
-                            fontSize = 13.sp,
-                            fontWeight = if (value.isBlank()) FontWeight.Normal else FontWeight.SemiBold,
                             color = if (value.isBlank()) TextMuted else TextPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            style = KadeText.rowSubtitle,
                         )
                         Icon(
                             Icons.Default.ArrowDropDown,
@@ -144,9 +144,8 @@ fun DropdownField(
                                 text = {
                                     Text(
                                         option,
-                                        fontSize = 13.sp,
-                                        fontWeight = if (option == value) FontWeight.Bold else FontWeight.Normal,
-                                        color = TextPrimary
+                                        color = TextPrimary,
+                                        style = KadeText.rowSubtitle,
                                     )
                                 },
                                 onClick = {
@@ -162,7 +161,7 @@ fun DropdownField(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Default.Add, contentDescription = null, tint = BrandPrimary, modifier = Modifier.width(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(ADD_NEW, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = BrandPrimary)
+                                    Text(ADD_NEW, color = BrandPrimary, style = KadeText.rowSubtitleStrong)
                                 }
                             },
                             onClick = {
