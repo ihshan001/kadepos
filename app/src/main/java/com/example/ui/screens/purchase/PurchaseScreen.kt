@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.billing.Entitlement
 import com.example.ui.theme.*
+import com.example.ui.design.pressable
 
 /**
  * The paywall.
@@ -196,7 +197,7 @@ fun PurchaseScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(50))
-                    .clickable(enabled = !busy) { onRestore() }
+                    .pressable(enabled = !busy) { onRestore() }
                     .padding(vertical = 14.dp)
                     .testTag("restore_purchase"),
                 textAlign = TextAlign.Center,
@@ -262,7 +263,7 @@ private fun OptionCard(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(if (primary) BrandPrimary else LightSurface)
-            .clickable(enabled = enabled, onClick = onClick)
+            .pressable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -305,7 +306,7 @@ private fun PrimaryPill(label: String, enabled: Boolean, onClick: () -> Unit) {
         Modifier.fillMaxWidth().height(52.dp)
             .clip(RoundedCornerShape(50))
             .background(if (enabled) BrandPrimary else BrandPrimary.copy(alpha = 0.38f))
-            .clickable(enabled = enabled, onClick = onClick),
+            .pressable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = BrandOnPrimary)

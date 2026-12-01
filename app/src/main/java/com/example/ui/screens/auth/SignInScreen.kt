@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.StaffEntity
 import com.example.ui.theme.*
+import com.example.ui.design.pressable
 
 /**
  * Shown when the shop has staff. Big number pad, no keyboard, no usernames —
@@ -178,7 +179,7 @@ private fun PadKey(
         modifier = Modifier
             .size(72.dp)
             .clip(CircleShape)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .testTag(testTag)
     ) {
         Box(contentAlignment = Alignment.Center) { content() }

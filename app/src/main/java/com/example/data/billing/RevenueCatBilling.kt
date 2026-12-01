@@ -10,6 +10,7 @@ import com.revenuecat.purchases.models.StoreProduct
 import com.revenuecat.purchases.models.StoreTransaction
 import com.revenuecat.purchases.PurchaseParams
 import com.revenuecat.purchases.purchaseWith
+import com.example.config.AppConfig
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -28,8 +29,8 @@ import kotlin.coroutines.resume
  *   2. Paste the Google Play service-account JSON (Play Console → Setup → API
  *      access) so RevenueCat can verify receipts.
  *   3. Create an entitlement with the identifier **pro**.
- *   4. In Play Console create a one-time product `arro_pos_lifetime`, then attach
- *      it to the `pro` entitlement and to an Offering.
+ *   4. In Play Console create a one-time product, then attach it to the
+ *      entitlement and to an Offering. Put both ids in `.env`.
  *   5. Copy the **public SDK key** into `.env` as `REVENUECAT_PUBLIC_KEY`.
  *
  * The SDK key is public by design and ships in every APK. The *secret* key stays
@@ -37,11 +38,10 @@ import kotlin.coroutines.resume
  */
 object RevenueCatBilling {
 
-    /** Must match the entitlement identifier in the RevenueCat dashboard. */
-    const val ENTITLEMENT_ID = "pro"
-
-    /** One-time (non-consumable) licence. Not a subscription. */
-    const val LIFETIME_PRODUCT_ID = "arro_pos_lifetime"
+    // Both ids come from .env via AppConfig — the dashboard is the source of
+    // truth, so changing an identifier must not require a code change.
+    private val ENTITLEMENT_ID get() = AppConfig.entitlementId
+    private val LIFETIME_PRODUCT_ID get() = AppConfig.lifetimeProductId
 
     private var configured = false
 

@@ -53,6 +53,7 @@ import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.KadeText
 import com.example.ui.theme.Shapes
 import com.example.ui.theme.Spacing
+import com.example.ui.design.pressable
 
 /**
  * A big, obvious choice card. Used everywhere the app asks the shopkeeper a
@@ -78,7 +79,7 @@ fun ChoiceCard(
         ),
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -238,15 +239,23 @@ fun LockedScreenNotice(
     }
 }
 
-/** Section heading used across settings and management screens. */
+/**
+ * Section heading used across settings and management screens.
+ *
+ * v2 measured values: 11sp, BOLD, uppercase, `TextMuted` grey, 1.1sp tracking.
+ * The old version was 0.8sp tracking in `TextSecondary`, which is too close to
+ * body colour — the headings vanished into the list. Grey + wider tracking is
+ * what makes the grouped cards read as separate groups.
+ */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text.uppercase(),
-        letterSpacing = 0.8.sp,
-        color = TextSecondary,
-        modifier = modifier.padding(bottom = 8.dp),
-        style = KadeText.badge,
+        letterSpacing = 1.1.sp,
+        color = TextMuted,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = modifier.padding(start = 4.dp, bottom = 8.dp),
     )
 }
 

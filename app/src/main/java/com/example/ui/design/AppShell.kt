@@ -42,6 +42,7 @@ import com.example.ui.theme.LocalKadeColors
 import com.example.ui.theme.Shapes
 import com.example.ui.theme.Sizes
 import com.example.ui.theme.Spacing
+import com.example.ui.design.pressable
 
 /**
  * The one page frame every screen uses.
@@ -175,7 +176,7 @@ fun ShopHeader(
             tint = colors.textPrimary,
             modifier = Modifier
                 .size(Sizes.minTouchTarget)
-                .clickable(onClick = onMenu)
+                .pressable(onClick = onMenu)
                 .padding(Spacing.sm)
         )
         Spacer(Modifier.width(Spacing.xs))
@@ -259,7 +260,7 @@ fun ShopHeader(
                 .size(40.dp)
                 .clip(Shapes.pill)
                 .background(colors.brand)
-                .clickable(onClick = onProfile),
+                .pressable(onClick = onProfile),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -297,7 +298,7 @@ fun FloatingCartBar(
             .shadow(Elevation.floating, Shapes.pill, ambientColor = colors.floatingShadow, spotColor = colors.floatingShadow)
             .clip(Shapes.pill)
             .background(Brush.horizontalGradient(listOf(colors.gradientStart, colors.gradientEnd)))
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .padding(start = Spacing.md, end = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -378,7 +379,7 @@ fun KadeNavItem(
                     .shadow(Elevation.floating, Shapes.pill, ambientColor = colors.floatingShadow, spotColor = colors.floatingShadow)
                     .clip(Shapes.pill)
                     .background(Brush.verticalGradient(listOf(colors.gradientStart, colors.gradientEnd)))
-                    .clickable(onClick = onClick),
+                    .pressable(onClick = onClick),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(28.dp))
@@ -396,7 +397,7 @@ fun KadeNavItem(
     Column(
         modifier = modifier
             .clip(Shapes.sm)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

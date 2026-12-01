@@ -43,6 +43,7 @@ import com.example.ui.theme.Spacing
 import com.example.ui.util.CurrencyUtils
 import com.example.data.model.Permission
 import com.example.ui.viewmodel.PosViewModel
+import com.example.ui.design.pressable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** Parent rows only. Child variant lines are edited through the parent, so
@@ -587,7 +588,7 @@ fun ProductFilterChip(
             else -> LightSurface
         },
         border = if (isSelected) null else CardDefaults.outlinedCardBorder(),
-        modifier = Modifier.clickable(onClick = onClick)
+        modifier = Modifier.pressable(onClick = onClick)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

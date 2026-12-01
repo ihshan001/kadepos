@@ -33,6 +33,7 @@ import com.example.ui.theme.LocalKadeColors
 import com.example.ui.theme.Shapes
 import com.example.ui.theme.Sizes
 import com.example.ui.theme.Spacing
+import com.example.ui.design.pressable
 
 /**
  * The card every screen uses.
@@ -68,7 +69,7 @@ fun KadeCard(
         .background(containerColor)
     if (border != null) m = m.border(border, shape)
     if (onClick != null) {
-        m = m.clickable(onClick = onClick)
+        m = m.pressable(onClick = onClick)
     }
     Column(modifier = m, content = content)
 }
@@ -109,7 +110,7 @@ fun KadeTextLink(
     Row(
         modifier = modifier
             .clip(Shapes.pill)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .height(Sizes.minTouchTarget)
             .padding(horizontal = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically
@@ -152,7 +153,7 @@ fun IconDisc(
         .clip(Shapes.pill)
         .background(background)
     Box(
-        modifier = if (onClick != null) base.clickable(onClick = onClick) else base,
+        modifier = if (onClick != null) base.pressable(onClick = onClick) else base,
         contentAlignment = Alignment.Center
     ) {
         Icon(

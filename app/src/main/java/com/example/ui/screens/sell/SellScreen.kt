@@ -144,6 +144,7 @@ import com.example.ui.theme.Spacing
 import com.example.ui.theme.tileColorFor
 import com.example.ui.viewmodel.PosTab
 import com.example.ui.viewmodel.MoreDestination
+import com.example.ui.design.pressable
 
 /** Horizontal breathing room used by the sell canvas. */
 private val SCREEN_PADDING = 14.dp
@@ -988,7 +989,7 @@ fun ProductGridCard(
                     .size(30.dp)
                     .clip(Shapes.pill)
                     .background(Color.White.copy(alpha = 0.92f))
-                    .clickable(onClick = onFavourite)
+                    .pressable(onClick = onFavourite)
                     .testTag("favourite_${product.id}"),
                 contentAlignment = Alignment.Center
             ) {
@@ -1008,7 +1009,7 @@ fun ProductGridCard(
                     .size(30.dp)
                     .clip(Shapes.pill)
                     .background(Color.White.copy(alpha = 0.92f))
-                    .clickable(onClick = onMore),
+                    .pressable(onClick = onMore),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -1032,7 +1033,7 @@ fun ProductGridCard(
                     // is exactly one.
                     .clip(Shapes.pill)
                     .background(if (inCart) colors.green else colors.brand)
-                    .clickable(onClick = onClick)
+                    .pressable(onClick = onClick)
                     .testTag("add_${product.id}"),
                 contentAlignment = Alignment.Center
             ) {
@@ -1178,7 +1179,7 @@ private fun ParkedBillsBanner(count: Int, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(Shapes.md)
             .background(colors.blueBg)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .padding(Spacing.md),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1214,7 +1215,7 @@ fun ProductQuickCard(
         border = if (cartQty > 0) CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(StatusGreen)) else CardDefaults.outlinedCardBorder(),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onAdd)
+            .pressable(onClick = onAdd)
             .testTag("product_card_${product.id}")
     ) {
         Column(
@@ -1676,7 +1677,7 @@ private fun OptionTile(
         color = container,
         border = BorderStroke(width = if (selected) 2.dp else 1.dp, color = border),
         modifier = modifier.then(
-            if (outOfStock) Modifier else Modifier.clickable(onClick = onClick)
+            if (outOfStock) Modifier else Modifier.pressable(onClick = onClick)
         )
     ) {
         Column(
@@ -2529,7 +2530,7 @@ private fun QuickModeButton(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.clip(Shapes.xs).clickable(onClick = onClick),
+        modifier = modifier.clip(Shapes.xs).pressable(onClick = onClick),
         shape = Shapes.xs,
         color = if (selected) BrandPrimary else LightSurfaceVariant,
         border = if (selected) null else CardDefaults.outlinedCardBorder()
@@ -3352,7 +3353,7 @@ fun PaymentModeButton(
     Surface(
         modifier = modifier
             .clip(Shapes.chip)
-            .clickable(onClick = onClick),
+            .pressable(onClick = onClick),
         shape = Shapes.chip,
         color = if (isSelected) BrandPrimary else LightSurfaceVariant,
         border = if (isSelected) null else CardDefaults.outlinedCardBorder()

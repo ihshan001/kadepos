@@ -43,6 +43,7 @@ import com.example.ui.theme.*
 import com.example.ui.viewmodel.PosViewModel
 import com.example.ui.design.KadeTopBar
 import com.example.ui.design.PageScreen
+import com.example.ui.design.pressable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
@@ -509,7 +510,7 @@ private fun PrinterRow(
         border = BorderStroke(1.dp, if (isConnected) BrandPrimary else LightBorder),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = !isConnected, onClick = onConnect)
+            .pressable(enabled = !isConnected, onClick = onConnect)
     ) {
         Row(
             modifier = Modifier.padding(14.dp),

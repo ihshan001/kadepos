@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.model.SaleEntity
 import com.example.ui.theme.*
 import com.example.ui.util.CurrencyUtils
+import com.example.ui.design.pressable
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -504,7 +505,7 @@ private fun PeriodToggleButton(
         modifier = Modifier
             .clip(Shapes.tiny)
             .background(if (isSelected) BrandPrimary else Color.Transparent)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .padding(horizontal = Spacing.mdMinus, vertical = Spacing.xs),
         contentAlignment = Alignment.Center
     ) {

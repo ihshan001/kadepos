@@ -2,6 +2,7 @@ package com.example.data.cloud
 
 import android.accounts.AccountManager
 import android.content.Context
+import com.example.config.AppConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -52,12 +53,12 @@ class GoogleDriveCloudTransport(private val context: Context) {
     suspend fun accessToken(accountEmail: String): String? = withContext(Dispatchers.IO) {
         runCatching {
             val manager = AccountManager.get(context)
-            val account = manager.getAccountsByType("com.google")
+            val account = manager.getAccountsByType(AppConfig.googleAccountType)
                 .firstOrNull { it.name.equals(accountEmail, ignoreCase = true) }
                 ?: return@withContext null
             manager.blockingGetAuthToken(
                 account,
-                "oauth2:https://www.googleapis.com/auth/drive.file",
+                "oauth2:${AppConfig.driveScope}",
                 true
             )
         }.getOrNull()
@@ -66,7 +67,7 @@ class GoogleDriveCloudTransport(private val context: Context) {
     /** True when the phone has this Google account at all. */
     @Suppress("DEPRECATION")
     fun hasAccount(accountEmail: String): Boolean = runCatching {
-        AccountManager.get(context).getAccountsByType("com.google")
+        AccountManager.get(context).getAccountsByType(AppConfig.googleAccountType)
             .any { it.name.equals(accountEmail, ignoreCase = true) }
     }.getOrDefault(false)
 

@@ -1,6 +1,7 @@
 package com.example.data.cloud
 
 import android.accounts.Account
+import com.example.config.AppConfig
 import android.content.Context
 import android.content.Intent
 import com.google.android.gms.auth.GoogleAuthUtil
@@ -37,7 +38,8 @@ import kotlinx.coroutines.withContext
 class DriveAuthorizer(private val context: Context) {
 
     companion object {
-        const val SCOPE_DRIVE_FILE = "https://www.googleapis.com/auth/drive.file"
+        /** From .env, so the scope is never buried in a string literal. */
+        val SCOPE_DRIVE_FILE: String get() = AppConfig.driveScope
     }
 
     sealed interface Result {
@@ -48,7 +50,7 @@ class DriveAuthorizer(private val context: Context) {
         data class Failed(val message: String) : Result
     }
 
-    private val scope = Scope(SCOPE_DRIVE_FILE)
+    private private val scope: Scope get() = Scope(SCOPE_DRIVE_FILE)
 
     private fun clientFor(email: String): GoogleSignInClient {
         val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
@@ -82,7 +84,7 @@ class DriveAuthorizer(private val context: Context) {
      * call this again.
      */
     suspend fun token(email: String): Result = withContext(Dispatchers.IO) {
-        val account = Account(email, "com.google")
+        val account = Account(email, AppConfig.googleAccountType)
         try {
             val token = GoogleAuthUtil.getToken(
                 context, account, "oauth2:$SCOPE_DRIVE_FILE"

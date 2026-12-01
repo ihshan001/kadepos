@@ -35,6 +35,7 @@ import com.example.ui.viewmodel.PosViewModel
 import java.util.Calendar
 import com.example.ui.design.KadeTopBar
 import com.example.ui.design.PageScreen
+import com.example.ui.design.pressable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
@@ -224,7 +225,7 @@ private fun ExpenseTile(
         border = BorderStroke(1.dp, LightBorder),
         modifier = modifier
             .height(96.dp)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .testTag("expense_${kind.label}")
     ) {
         Column(
@@ -263,7 +264,7 @@ private fun ExpenseRow(expense: ExpenseEntity, onLongPress: () -> Unit) {
         border = BorderStroke(1.dp, LightBorder),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onLongPress)
+            .pressable(onClick = onLongPress)
     ) {
         Row(
             modifier = Modifier.padding(14.dp),

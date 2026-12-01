@@ -47,6 +47,7 @@ import com.example.ui.theme.Sizes
 import com.example.ui.theme.Spacing
 import com.example.ui.viewmodel.MoreDestination
 import com.example.ui.viewmodel.PosViewModel
+import com.example.ui.design.pressable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -564,7 +565,7 @@ fun HubActionCard(
         border = CardDefaults.outlinedCardBorder(),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
     ) {
         Row(
             modifier = Modifier.padding(16.dp).fillMaxWidth(),

@@ -52,6 +52,7 @@ import com.example.ui.theme.Sizes
 import com.example.ui.theme.Spacing
 import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.CartItem
+import com.example.ui.design.pressable
 import java.util.Locale
 
 /**
@@ -328,7 +329,7 @@ private fun BillAction(
         modifier = modifier
             .clip(Shapes.sm)
             .background(if (active) colors.brandSurface else colors.surface)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .padding(vertical = Spacing.sm),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -364,7 +365,7 @@ private fun CartLine(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onEdit)
+            .pressable(onClick = onEdit)
             .padding(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -1,6 +1,7 @@
 package com.example.data.billing
 
 import android.content.Context
+import com.example.config.AppConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -91,7 +92,7 @@ class PrefsEntitlementStore(context: Context) : EntitlementStore {
  */
 class EntitlementRepository(
     private val store: EntitlementStore,
-    private val trialDays: Int = 14,
+    private val trialDays: Int = AppConfig.trialDays,
 ) {
     private val _state = MutableStateFlow(store.read().let { existing ->
         if (existing.source == EntitlementSource.NONE) {

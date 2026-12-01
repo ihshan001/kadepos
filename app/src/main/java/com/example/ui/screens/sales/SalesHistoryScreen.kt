@@ -37,6 +37,7 @@ import com.example.ui.theme.Spacing
 import com.example.ui.util.CurrencyUtils
 import com.example.data.model.Permission
 import com.example.ui.viewmodel.PosViewModel
+import com.example.ui.design.pressable
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -439,7 +440,7 @@ fun SaleHistoryCard(
         border = CardDefaults.outlinedCardBorder(),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .testTag("sale_card_${sale.invoiceNumber}")
     ) {
         Row(

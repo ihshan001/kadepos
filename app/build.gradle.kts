@@ -22,22 +22,43 @@ android {
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-    // Keys read from .env by the Secrets plugin. buildConfigField needs them at
-    // configuration time, so fall back to empty rather than failing the build —
-    // the app degrades to "not configured" and says so in the UI.
-    val googleWebClientId = (project.findProperty("GOOGLE_WEB_CLIENT_ID") as String?)
-        ?: System.getenv("GOOGLE_WEB_CLIENT_ID") ?: ""
-    val revenueCatKey = (project.findProperty("REVENUECAT_PUBLIC_KEY") as String?)
-        ?: System.getenv("REVENUECAT_PUBLIC_KEY") ?: ""
-    val bankSecret = (project.findProperty("BANK_LICENSE_SECRET") as String?)
-        ?: System.getenv("BANK_LICENSE_SECRET") ?: ""
-    buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
-    buildConfigField("String", "REVENUECAT_PUBLIC_KEY", "\"$revenueCatKey\"")
-    buildConfigField("String", "BANK_LICENSE_SECRET", "\"$bankSecret\"")
-    buildConfigField("String", "BANK_ACCOUNT_NAME", "\"Arro POS (Pvt) Ltd\"")
-    buildConfigField("String", "BANK_ACCOUNT_NUMBER", "\"0000000000\"")
-    buildConfigField("String", "BANK_NAME", "\"Commercial Bank of Ceylon\"")
-    buildConfigField("String", "BANK_BRANCH", "\"Kalmunai\"")
+    // Every configurable value in the app resolves from here. Nothing is
+    // hardcoded in Kotlin: this block reads .env (loaded by the Secrets plugin
+    // into project properties) and bakes the values into BuildConfig, which
+    // AppConfig reads exactly once.
+    //
+    // A blank value never fails the build. The app compiles and the matching
+    // feature reports "not configured in this build" instead of pretending.
+    fun env(name: String, fallback: String = ""): String =
+        (project.findProperty(name) as String?)
+            ?: System.getenv(name)
+            ?: (if (fallback.isEmpty()) "" else fallback)
+
+    buildConfigField("String", "APP_NAME", "\"" + env("APP_NAME", "Arro-POS") + "\"")
+    buildConfigField("String", "APP_ID", "\"" + env("APP_ID", "com.aistudio.lkpos.wkyvbc") + "\"")
+
+    // Google sign-in: the WEB client id (the Android one is matched by
+    // package + SHA-1 in the console and is not pasted anywhere).
+    buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"" + env("GOOGLE_WEB_CLIENT_ID") + "\"")
+
+    // RevenueCat. The public SDK key ships in the APK by design.
+    buildConfigField("String", "REVENUECAT_PUBLIC_KEY", "\"" + env("REVENUECAT_PUBLIC_KEY") + "\"")
+    buildConfigField("String", "REVENUECAT_ENTITLEMENT_ID", "\"" + env("REVENUECAT_ENTITLEMENT_ID", "pro") + "\"")
+    buildConfigField("String", "REVENUECAT_PRODUCT_ID", "\"" + env("REVENUECAT_PRODUCT_ID", "arro_pos_lifetime") + "\"")
+    buildConfigField("String", "REVENUECAT_OFFERING_ID", "\"" + env("REVENUECAT_OFFERING_ID") + "\"")
+
+    // Licensing
+    buildConfigField("String", "BANK_LICENSE_SECRET", "\"" + env("BANK_LICENSE_SECRET") + "\"")
+    buildConfigField("int", "TRIAL_DAYS", env("TRIAL_DAYS", "14"))
+    buildConfigField("String", "BANK_ACCOUNT_NAME", "\"" + env("BANK_ACCOUNT_NAME") + "\"")
+    buildConfigField("String", "BANK_ACCOUNT_NUMBER", "\"" + env("BANK_ACCOUNT_NUMBER") + "\"")
+    buildConfigField("String", "BANK_NAME", "\"" + env("BANK_NAME") + "\"")
+    buildConfigField("String", "BANK_BRANCH", "\"" + env("BANK_BRANCH") + "\"")
+
+    // Cloud
+    buildConfigField("String", "DRIVE_SCOPE", "\"" + env("DRIVE_SCOPE", "https://www.googleapis.com/auth/drive.file") + "\"")
+    buildConfigField("String", "DRIVE_FOLDER_PREFIX", "\"" + env("DRIVE_FOLDER_PREFIX", "arro-pos-") + "\"")
+    buildConfigField("String", "GOOGLE_ACCOUNT_TYPE", "\"" + env("GOOGLE_ACCOUNT_TYPE", "com.google") + "\"")
   }
 
 
