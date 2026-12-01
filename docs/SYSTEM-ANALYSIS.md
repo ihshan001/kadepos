@@ -304,7 +304,7 @@ What is left, in the order it is worth doing:
 | # | Item | Why it is still open |
 |---|---|---|
 | 1 | Nothing has been compiled | This sandbox has no JDK or Android SDK. `tools/check_sources.py` and `tools/check_calls.py` are clean, but CI on the PR is the first real build. |
-| 2 | **No restore path** | Backups zip the database and nothing can apply them. Product photos are not in the zip either. The worst gap in the app: a shopkeeper believes they have a backup. |
+| 2 | **No restore path** | Backups are created, listed and uploaded hourly, and `GoogleDriveCloudTransport.downloadLatest` already exists — but nothing calls it. There is no code that unzips a backup over the live database, and the backup zip does not contain product photos. The screen now says what it copies, but the gap is real: a shopkeeper believes they have a backup and cannot use it. |
 | 3 | N+1 inside `completeSaleTransaction` | One `getProductById` and one `sumStockMovements` per line item. A 20-line bill is 60 statements. |
 | 4 | `SimpleDateFormat` allocated per receipt | Cheap to fix, shows up on a slow printer. |
 | 5 | R8 and a baseline profile | The APK still ships unshrunk. |
