@@ -288,3 +288,26 @@ Two smaller ones I'll assume unless you say otherwise:
   I'd render card prices compact and totals/tender with decimals.
 - Keep the existing bottom tabs (Sell / Bills / Items / Stock / More), just
   restyled, rather than introducing a new IA.
+
+---
+
+## 9. Where this stands now
+
+Everything in Phases 0–3 is implemented on `arena/f296c09d-kadepos`. The four
+open questions above were answered by the work itself: all screens were
+redesigned (Q1), camera + gallery + installable packs (Q2), light with a dark
+palette in `KadeTheme` (Q3), and the bill moved into a sheet behind a floating
+cart bar (Q4).
+
+What is left, in the order it is worth doing:
+
+| # | Item | Why it is still open |
+|---|---|---|
+| 1 | Nothing has been compiled | This sandbox has no JDK or Android SDK. `tools/check_sources.py` and `tools/check_calls.py` are clean, but CI on the PR is the first real build. |
+| 2 | **No restore path** | Backups zip the database and nothing can apply them. Product photos are not in the zip either. The worst gap in the app: a shopkeeper believes they have a backup. |
+| 3 | N+1 inside `completeSaleTransaction` | One `getProductById` and one `sumStockMovements` per line item. A 20-line bill is 60 statements. |
+| 4 | `SimpleDateFormat` allocated per receipt | Cheap to fix, shows up on a slow printer. |
+| 5 | R8 and a baseline profile | The APK still ships unshrunk. |
+| 6 | `material-icons-extended` | Unverified on the classpath; `KadeIcons` is the only guard. |
+| 7 | Onboarding restyle | Uses the tokens but still its own step layout. |
+| 8 | **Image pack content** | The mechanism, the screen, the builder and the tests are done. Nobody has drawn the 650 photos yet — that is an asset job, not a code job, and `tools/build_image_pack.py --check` says exactly which SKUs are missing. |
