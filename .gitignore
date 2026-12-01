@@ -23,3 +23,8 @@ app/src/test/screenshots/
 # Roborazzi writes baselines here. They are build output; compare them in CI
 # and attach the diff, do not commit machine-specific renders.
 app/src/test/screenshots/
+.env
+.env.local
+*.jks
+*.keystore
+app/google-services.json

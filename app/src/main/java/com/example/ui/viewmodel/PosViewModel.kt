@@ -34,6 +34,7 @@ import com.example.data.model.VariantCatalog
 import com.example.data.model.PermissionSet
 import com.example.data.model.StaffRole
 import com.example.data.repository.PosRepository
+import com.example.data.security.PinHasher
 import com.example.data.service.PrinterDevice
 import com.example.data.service.PrinterService
 import com.example.data.service.PrinterStatus
@@ -552,35 +553,59 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Sign in with a 4 digit PIN. Returns null on success or an error text. */
     fun signInWithPin(pin: String): String? {
-        val match = staffList.value.firstOrNull { it.isActive && it.pin == pin && pin.isNotBlank() }
-        return if (match == null) {
-            "That PIN did not match. Please try again."
-        } else {
-            _signedInStaffId.value = match.id
-            viewModelScope.launch {
-                repository.saveProfile(
-                    (repository.getProfileSync() ?: BusinessProfileEntity()).copy(
-                        activeStaffId = match.id,
-                        activeStaffName = match.name,
-                        activeStaffRole = match.role
-                    )
-                )
-                repository.recordAudit(
-                    staffId = match.id,
-                    staffName = match.name,
-                    action = "LOGIN",
-                    description = "${match.name} signed in as ${match.role}"
-                )
-                repository.notify(
-                    type = NotificationType.STAFF_SIGN_IN,
-                    title = "${match.name} signed in",
-                    body = "Signed in as ${match.role} at the counter",
-                    actorName = match.name
-                )
-            }
-            showMessage("Welcome back, ${match.name}")
-            null
+        if (pin.isBlank()) return "Enter your PIN."
+        // A 4-digit PIN has only 10,000 values, so unlimited attempts is the same
+        // as having no PIN at all. Locks the whole till for a short window after
+        // repeated failures; the counter lives in memory deliberately, so
+        // force-stopping the app clears it but a scripted brute force cannot.
+        val lockedFor = pinLockedUntil - System.currentTimeMillis()
+        if (lockedFor > 0) {
+            return "Too many wrong PINs. Try again in ${(lockedFor / 1000) + 1} seconds."
         }
+        val match = staffList.value.firstOrNull {
+            it.isActive && it.pin.isNotBlank() && PinHasher.verify(pin, it.pin)
+        }
+        if (match == null) {
+            pinAttempts++
+            if (pinAttempts >= PIN_MAX_ATTEMPTS) {
+                pinAttempts = 0
+                pinLockedUntil = System.currentTimeMillis() + PIN_LOCKOUT_MS
+                return "Too many wrong PINs. The till is locked for 30 seconds."
+            }
+            return "That PIN did not match. Please try again."
+        }
+        // Success. If this person still had a legacy plaintext PIN, upgrade it now
+        // — the one moment we hold the plaintext and can hash it.
+        pinAttempts = 0
+        if (!PinHasher.isHashed(match.pin)) {
+            viewModelScope.launch {
+                repository.updateStaff(match.copy(pin = PinHasher.hash(pin)))
+            }
+        }
+        _signedInStaffId.value = match.id
+        viewModelScope.launch {
+            repository.saveProfile(
+                (repository.getProfileSync() ?: BusinessProfileEntity()).copy(
+                    activeStaffId = match.id,
+                    activeStaffName = match.name,
+                    activeStaffRole = match.role
+                )
+            )
+            repository.recordAudit(
+                staffId = match.id,
+                staffName = match.name,
+                action = "LOGIN",
+                description = "${match.name} signed in as ${match.role}"
+            )
+            repository.notify(
+                type = NotificationType.STAFF_SIGN_IN,
+                title = "${match.name} signed in",
+                body = "Signed in as ${match.role} at the counter",
+                actorName = match.name
+            )
+        }
+        showMessage("Welcome back, ${match.name}")
+        return null
     }
 
     fun signOut() {
@@ -1696,9 +1721,10 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         viewModelScope.launch {
-            // Two people with the same PIN would make sign-in ambiguous.
+            // Two people with the same PIN would make sign-in ambiguous. Compare
+            // via the hasher, since stored PINs are salted and never equal as text.
             val clash = staffList.value.firstOrNull {
-                it.id != id && it.pin.isNotBlank() && it.pin == pin
+                it.id != id && it.pin.isNotBlank() && PinHasher.verify(pin, it.pin)
             }
             if (pin.isNotBlank() && clash != null) {
                 showMessage("${clash.name} already uses that PIN. Please pick another.")
@@ -1724,7 +1750,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
                         name = cleanName,
                         phone = phone.trim(),
                         role = role,
-                        pin = pin.ifBlank { existing.pin },
+                        pin = if (pin.isBlank()) existing.pin else PinHasher.hash(pin),
                         isActive = isActive,
                         email = email.trim(),
                         extraPermissions = encoded?.first ?: existing.extraPermissions,
@@ -1739,7 +1765,9 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
                         name = cleanName,
                         phone = phone.trim(),
                         role = role,
-                        pin = pin,
+                        // Stored hashed (see PinHasher). Never write a raw PIN to
+                        // the database: it is backed up to the shop's Drive.
+                        pin = PinHasher.hash(pin),
                         isActive = isActive,
                         email = email.trim(),
                         extraPermissions = encoded?.first.orEmpty(),
@@ -2064,7 +2092,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
                     StaffEntity(
                         name = ownerName,
                         role = "Owner",
-                        pin = ownerPin,
+                        pin = PinHasher.hash(ownerPin),
                         isActive = true
                     )
                 )
@@ -2413,6 +2441,9 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
             audit("SETTINGS", "Turned cloud backup ${if (enabled) "on" else "off"}", 0.0)
         }
     }
+
+    private var pinAttempts = 0
+    private var pinLockedUntil = 0L
 
     /** Unlocks the provider screen with the company access code + Gmail. */
     fun unlockProvider(email: String, code: String): Boolean {

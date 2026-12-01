@@ -93,6 +93,7 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.Shapes
 import com.example.ui.util.CurrencyUtils
+import com.example.ui.design.pressable
 
 /**
  * The Add/Edit product screen.
@@ -1730,7 +1731,7 @@ private fun BigChoiceButton(
     Surface(
         modifier = modifier
             .clip(Shapes.sm)
-            .clickable(onClick = onClick),
+            .pressable(onClick = onClick),
         shape = Shapes.sm,
         color = if (selected) BrandSurface else LightSurface,
         border = BorderStroke(
@@ -1766,7 +1767,7 @@ private fun SuggestionChip(
         shape = Shapes.panel,
         color = if (selected) BrandPrimary else LightSurface,
         border = BorderStroke(1.dp, if (selected) BrandPrimary else LightBorder),
-        modifier = modifier.clickable(onClick = onClick)
+        modifier = modifier.pressable(onClick = onClick)
     ) {
         Text(
             label,
@@ -1803,7 +1804,7 @@ private fun RemovableChip(
                 tint = BrandPrimary,
                 modifier = Modifier
                     .size(14.dp)
-                    .clickable(onClick = onRemove)
+                    .pressable(onClick = onRemove)
             )
         }
     }
@@ -1819,7 +1820,7 @@ private fun AddChip(
         shape = Shapes.panel,
         color = if (active) BrandSurface else LightSurface,
         border = BorderStroke(1.dp, if (active) BrandPrimary else LightBorder),
-        modifier = Modifier.clickable(onClick = onClick)
+        modifier = Modifier.pressable(onClick = onClick)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.smMinusMinus),

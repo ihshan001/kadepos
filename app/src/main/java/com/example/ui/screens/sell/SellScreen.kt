@@ -91,7 +91,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
@@ -145,6 +144,7 @@ import com.example.ui.theme.Spacing
 import com.example.ui.theme.tileColorFor
 import com.example.ui.viewmodel.PosTab
 import com.example.ui.viewmodel.MoreDestination
+import com.example.ui.design.pressable
 
 /** Horizontal breathing room used by the sell canvas. */
 private val SCREEN_PADDING = 14.dp
@@ -159,18 +159,31 @@ private fun catalogParentRows(products: List<ProductEntity>): List<ProductEntity
     products.filter { !it.isVariant }
 
 /** Child lines created from a parent's [ProductEntity.variants] by [saveProduct]. */
-private fun variantChildrenOf(products: List<ProductEntity>, parent: ProductEntity): List<ProductEntity> =
-    products.filter { it.parentProductId == parent.id && it.isVariant }
+/**
+ * Parent id -> its variant children, built once per catalogue.
+ *
+ * This used to be `products.filter { ... }` called from inside every grid card,
+ * which made the grid O(rows x catalogue) *per frame* — and because this happens
+ * inside composition it re-ran on scroll. On a 650-product catalogue that is the
+ * difference between a smooth list and one that stutters while you drag.
+ */
+private fun variantChildIndex(products: List<ProductEntity>): Map<Long, List<ProductEntity>> {
+    val byParent = HashMap<Long, MutableList<ProductEntity>>()
+    for (p in products) {
+        if (!p.isVariant) continue
+        val parentId = p.parentProductId ?: continue
+        byParent.getOrPut(parentId) { ArrayList() }.add(p)
+    }
+    return byParent
+}
 
 /** A product only opens the variant chooser when it actually has options. */
-private fun hasVariantOptions(products: List<ProductEntity>, product: ProductEntity): Boolean =
-    product.variants.isNotBlank() || variantChildrenOf(products, product).isNotEmpty()
+private fun hasVariantOptions(children: Map<Long, List<ProductEntity>>, product: ProductEntity): Boolean =
+    product.variants.isNotBlank() || children[product.id].orEmpty().isNotEmpty()
 
 /** When a search matches a variant line, show its parent card instead. */
-private fun parentOfVariant(products: List<ProductEntity>, child: ProductEntity): ProductEntity? =
-    child.takeIf { it.isVariant }?.let { c ->
-        products.firstOrNull { !it.isVariant && it.id == c.parentProductId }
-    }
+private fun parentOfVariant(rootProducts: Map<Long, ProductEntity>, child: ProductEntity): ProductEntity? =
+    child.takeIf { it.isVariant }?.let { c -> c.parentProductId?.let { rootProducts[it] } }
 
 /** Parses parent "Name|price" definitions into quick-pick options. */
 private fun parseVariantOptions(product: ProductEntity): List<Pair<String, Double>> =
@@ -236,13 +249,16 @@ fun SellScreen(
     var unknownBarcode by remember { mutableStateOf<String?>(null) }
     var variantPickerProduct by remember { mutableStateOf<ProductEntity?>(null) }
 
+    val variantChildren = remember(products) { variantChildIndex(products) }
+    val rootProductsById = remember(parentProducts) { parentProducts.associateBy { it.id } }
+
     // The Items tab sends an item with options here rather than leaving the
     // owner to find it again; open its picker as soon as we arrive.
     val pendingVariantProductId by viewModel.pendingVariantProductId.collectAsStateWithLifecycle()
     LaunchedEffect(pendingVariantProductId, products) {
         val wanted = pendingVariantProductId ?: return@LaunchedEffect
         val product = products.firstOrNull { it.id == wanted }
-        if (product != null && hasVariantOptions(products, product)) {
+        if (product != null && hasVariantOptions(variantChildren, product)) {
             variantPickerProduct = product
         }
         viewModel.consumePendingVariantProduct()
@@ -300,6 +316,8 @@ fun SellScreen(
 
     val parentProducts = remember(products) { catalogParentRows(products) }
 
+    // Both indexes are derived once per catalogue change, never per frame.
+
     val filteredProducts = remember(parentProducts, products, searchQuery, selectedCategory) {
         val base = parentProducts
         fun ProductEntity.matches(q: String) =
@@ -312,7 +330,7 @@ fun SellScreen(
             val q = searchQuery.trim()
             val parentsOfMatchedVariants = products
                 .filter { it.isVariant && it.matches(q) }
-                .mapNotNull { parentOfVariant(products, it) }
+                .mapNotNull { parentOfVariant(rootProductsById, it) }
             (base.filter { it.matches(q) } + parentsOfMatchedVariants)
                 .distinctBy { it.id }
                 .sortedBy { it.name }
@@ -335,7 +353,7 @@ fun SellScreen(
     // A function so both the grid and the cart sheet add items the same way.
     val addProduct: (ProductEntity) -> Unit = remember(products) {
         { product ->
-            if (hasVariantOptions(products, product)) {
+            if (hasVariantOptions(variantChildren, product)) {
                 variantPickerProduct = product
             } else {
                 viewModel.addToCart(product)
@@ -499,7 +517,7 @@ fun SellScreen(
                 ProductGridCard(
                     product = product,
                     cartQty = cartQtyById[product.id] ?: 0.0,
-                    hasVariants = hasVariantOptions(products, product),
+                    hasVariants = hasVariantOptions(variantChildren, product),
                     onClick = { addProduct(product) },
                     onFavourite = {
                         viewModel.saveProduct(
@@ -971,7 +989,7 @@ fun ProductGridCard(
                     .size(30.dp)
                     .clip(Shapes.pill)
                     .background(Color.White.copy(alpha = 0.92f))
-                    .clickable(onClick = onFavourite)
+                    .pressable(onClick = onFavourite)
                     .testTag("favourite_${product.id}"),
                 contentAlignment = Alignment.Center
             ) {
@@ -991,7 +1009,7 @@ fun ProductGridCard(
                     .size(30.dp)
                     .clip(Shapes.pill)
                     .background(Color.White.copy(alpha = 0.92f))
-                    .clickable(onClick = onMore),
+                    .pressable(onClick = onMore),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -1008,10 +1026,14 @@ fun ProductGridCard(
                     .align(Alignment.BottomEnd)
                     .offset(x = 4.dp, y = 18.dp)
                     .size(42.dp)
-                    .shadow(6.dp, Shapes.pill, ambientColor = colors.floatingShadow, spotColor = colors.floatingShadow)
+                    // No Modifier.shadow here on purpose: it allocates a
+                    // RenderNode and forces a separate layer per card, which is
+                    // a real cost across a scrolling grid. The disc reads fine
+                    // flat, and the shadow is kept for the cart bar where there
+                    // is exactly one.
                     .clip(Shapes.pill)
                     .background(if (inCart) colors.green else colors.brand)
-                    .clickable(onClick = onClick)
+                    .pressable(onClick = onClick)
                     .testTag("add_${product.id}"),
                 contentAlignment = Alignment.Center
             ) {
@@ -1157,7 +1179,7 @@ private fun ParkedBillsBanner(count: Int, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(Shapes.md)
             .background(colors.blueBg)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .padding(Spacing.md),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1193,7 +1215,7 @@ fun ProductQuickCard(
         border = if (cartQty > 0) CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(StatusGreen)) else CardDefaults.outlinedCardBorder(),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onAdd)
+            .pressable(onClick = onAdd)
             .testTag("product_card_${product.id}")
     ) {
         Column(
@@ -1655,7 +1677,7 @@ private fun OptionTile(
         color = container,
         border = BorderStroke(width = if (selected) 2.dp else 1.dp, color = border),
         modifier = modifier.then(
-            if (outOfStock) Modifier else Modifier.clickable(onClick = onClick)
+            if (outOfStock) Modifier else Modifier.pressable(onClick = onClick)
         )
     ) {
         Column(
@@ -1893,7 +1915,9 @@ fun HeldSalesPickerDialog(
                     modifier = Modifier.heightIn(max = 280.dp),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
-                    items(heldSales.size) { idx ->
+                    // Keyed, so a row that changes does not re-compose its
+                    // neighbours. Index keys defeat LazyList's item reuse.
+                    items(heldSales.size, key = { heldSales[it].id }) { idx ->
                         val held = heldSales[idx]
                         Surface(
                             shape = Shapes.chip,
@@ -2506,7 +2530,7 @@ private fun QuickModeButton(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.clip(Shapes.xs).clickable(onClick = onClick),
+        modifier = modifier.clip(Shapes.xs).pressable(onClick = onClick),
         shape = Shapes.xs,
         color = if (selected) BrandPrimary else LightSurfaceVariant,
         border = if (selected) null else CardDefaults.outlinedCardBorder()
@@ -2594,7 +2618,7 @@ fun CustomerPickerDialog(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
-                        items(filtered.size) { idx ->
+                        items(filtered.size, key = { filtered[it].id }) { idx ->
                             val c = filtered[idx]
                             Surface(
                                 shape = Shapes.xs,
@@ -3329,7 +3353,7 @@ fun PaymentModeButton(
     Surface(
         modifier = modifier
             .clip(Shapes.chip)
-            .clickable(onClick = onClick),
+            .pressable(onClick = onClick),
         shape = Shapes.chip,
         color = if (isSelected) BrandPrimary else LightSurfaceVariant,
         border = if (isSelected) null else CardDefaults.outlinedCardBorder()

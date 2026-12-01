@@ -21,6 +21,44 @@ android {
     versionName = "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    // Every configurable value in the app resolves from here. Nothing is
+    // hardcoded in Kotlin: this block reads .env (loaded by the Secrets plugin
+    // into project properties) and bakes the values into BuildConfig, which
+    // AppConfig reads exactly once.
+    //
+    // A blank value never fails the build. The app compiles and the matching
+    // feature reports "not configured in this build" instead of pretending.
+    fun env(name: String, fallback: String = ""): String =
+        (project.findProperty(name) as String?)
+            ?: System.getenv(name)
+            ?: (if (fallback.isEmpty()) "" else fallback)
+
+    buildConfigField("String", "APP_NAME", "\"" + env("APP_NAME", "Arro-POS") + "\"")
+    buildConfigField("String", "APP_ID", "\"" + env("APP_ID", "com.aistudio.lkpos.wkyvbc") + "\"")
+
+    // Google sign-in: the WEB client id (the Android one is matched by
+    // package + SHA-1 in the console and is not pasted anywhere).
+    buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"" + env("GOOGLE_WEB_CLIENT_ID") + "\"")
+
+    // RevenueCat. The public SDK key ships in the APK by design.
+    buildConfigField("String", "REVENUECAT_PUBLIC_KEY", "\"" + env("REVENUECAT_PUBLIC_KEY") + "\"")
+    buildConfigField("String", "REVENUECAT_ENTITLEMENT_ID", "\"" + env("REVENUECAT_ENTITLEMENT_ID", "pro") + "\"")
+    buildConfigField("String", "REVENUECAT_PRODUCT_ID", "\"" + env("REVENUECAT_PRODUCT_ID", "arro_pos_lifetime") + "\"")
+    buildConfigField("String", "REVENUECAT_OFFERING_ID", "\"" + env("REVENUECAT_OFFERING_ID") + "\"")
+
+    // Licensing
+    buildConfigField("String", "BANK_LICENSE_SECRET", "\"" + env("BANK_LICENSE_SECRET") + "\"")
+    buildConfigField("int", "TRIAL_DAYS", env("TRIAL_DAYS", "14"))
+    buildConfigField("String", "BANK_ACCOUNT_NAME", "\"" + env("BANK_ACCOUNT_NAME") + "\"")
+    buildConfigField("String", "BANK_ACCOUNT_NUMBER", "\"" + env("BANK_ACCOUNT_NUMBER") + "\"")
+    buildConfigField("String", "BANK_NAME", "\"" + env("BANK_NAME") + "\"")
+    buildConfigField("String", "BANK_BRANCH", "\"" + env("BANK_BRANCH") + "\"")
+
+    // Cloud
+    buildConfigField("String", "DRIVE_SCOPE", "\"" + env("DRIVE_SCOPE", "https://www.googleapis.com/auth/drive.file") + "\"")
+    buildConfigField("String", "DRIVE_FOLDER_PREFIX", "\"" + env("DRIVE_FOLDER_PREFIX", "arro-pos-") + "\"")
+    buildConfigField("String", "GOOGLE_ACCOUNT_TYPE", "\"" + env("GOOGLE_ACCOUNT_TYPE", "com.google") + "\"")
   }
 
 
@@ -43,7 +81,11 @@ android {
   buildTypes {
     release {
       isCrunchPngs = false
-      isMinifyEnabled = false
+      // R8 matters for scroll performance: the debug build ships unminified and
+      // the 60/90fps target is measured on release. Shrinking also strips the
+      // unused parts of Play Services and RevenueCat.
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       signingConfig = signingConfigs.getByName("release")
     }
@@ -115,12 +157,16 @@ dependencies {
   // Uncomment to use Firestore:
   // implementation(libs.firebase.firestore)
 
-  // Uncomment ALL FOUR of the following dependencies together to use Firebase Auth and Google
-  // Sign-In via Credential Manager:
-  // implementation(libs.firebase.auth)
-  // implementation(libs.androidx.credentials)
-  // implementation(libs.androidx.credentials.play.services)
-  // implementation(libs.googleid)
+  // Google Sign-In through Credential Manager. These four go together — the
+  // Credential Manager core, its Play Services backend, the Google ID helper, and
+  // the Play Services Authorization API the Drive consent screen needs.
+  implementation(libs.androidx.credentials)
+  implementation(libs.androidx.credentials.play.services)
+  implementation(libs.googleid)
+  implementation(libs.play.services.auth)
+
+  // RevenueCat — Play Store purchases and entitlement verification.
+  implementation(libs.revenuecat)
   implementation(libs.firebase.appcheck.recaptcha)
   implementation(libs.firebase.appcheck.debug)
   implementation(libs.kotlinx.coroutines.android)

@@ -37,6 +37,7 @@ import com.example.ui.theme.Spacing
 import com.example.ui.util.CurrencyUtils
 import com.example.data.model.Permission
 import com.example.ui.viewmodel.PosViewModel
+import com.example.ui.design.pressable
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -268,7 +269,7 @@ fun SalesHistoryScreen(
                     "THIS_WEEK" to "This Week",
                     "THIS_MONTH" to "This Month"
                 )
-                items(periods) { (key, label) ->
+                items(periods, key = { it.first }) { (key, label) ->
                     val isSelected = selectedPeriod == key
                     Surface(
                         shape = Shapes.input,
@@ -302,7 +303,7 @@ fun SalesHistoryScreen(
                     Triple("CREDIT", "Credit", Icons.Default.Book),
                     Triple("REFUNDED", "Refunded", Icons.AutoMirrored.Filled.Undo)
                 )
-                items(filters) { (key, label, icon) ->
+                items(filters, key = { it.first }) { (key, label, icon) ->
                     val isSelected = selectedPaymentFilter == key
                     val tint = if (isSelected) Color.White else TextSecondary
                     Surface(
@@ -439,7 +440,7 @@ fun SaleHistoryCard(
         border = CardDefaults.outlinedCardBorder(),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .testTag("sale_card_${sale.invoiceNumber}")
     ) {
         Row(

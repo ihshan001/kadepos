@@ -43,6 +43,7 @@ import com.example.ui.theme.Spacing
 import com.example.ui.util.CurrencyUtils
 import com.example.data.model.Permission
 import com.example.ui.viewmodel.PosViewModel
+import com.example.ui.design.pressable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** Parent rows only. Child variant lines are edited through the parent, so
@@ -509,10 +510,12 @@ fun ProductsScreen(
             product = edited,
             // The stock lines already created for this item, so opening the
             // editor shows the counts the shop is actually working with.
-            children = if (edited == null) {
-                emptyList()
-            } else {
-                products.filter { it.isVariant && it.parentProductId == edited.id }
+            // Remembered against the catalogue and the edited row: this sits in a
+            // composable that recomposes on every keystroke in the editor, and a
+            // full catalogue scan per keystroke is avoidable work.
+            children = remember(products, edited) {
+                if (edited == null) emptyList()
+                else products.filter { it.isVariant && it.parentProductId == edited.id }
             },
             categoryOptions = categoryOptions,
             subCategoryOptions = subCategoryOptionsByCategory,
@@ -587,7 +590,7 @@ fun ProductFilterChip(
             else -> LightSurface
         },
         border = if (isSelected) null else CardDefaults.outlinedCardBorder(),
-        modifier = Modifier.clickable(onClick = onClick)
+        modifier = Modifier.pressable(onClick = onClick)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -33,6 +34,7 @@ import com.example.ui.theme.LocalKadeColors
 import com.example.ui.theme.Shapes
 import com.example.ui.theme.Sizes
 import com.example.ui.theme.Spacing
+import com.example.ui.design.pressable
 
 /**
  * The card every screen uses.
@@ -58,17 +60,22 @@ fun KadeCard(
     val colors = LocalKadeColors.current
     val shadow = if (border != null) 0.dp else elevation
     var m = modifier
-        .shadow(
-            elevation = shadow,
-            shape = shape,
-            ambientColor = colors.cardShadow,
-            spotColor = colors.cardShadow
-        )
-        .clip(shape)
+        .graphicsLayer {
+            // `Modifier.shadow` reads the elevation and colour inside a layer
+            // block but also invalidates on every recomposition of the call site,
+            // which is a real cost when it sits on 60 cards in a scrolling grid.
+            // Folding the shadow into a single graphicsLayer keeps it a draw-time
+            // property: it is promoted once and never re-measured on scroll.
+            this.shadowElevation = shadow.toPx()
+            this.shape = shape
+            this.clip = true
+            this.ambientShadowColor = colors.cardShadow
+            this.spotShadowColor = colors.cardShadow
+        }
         .background(containerColor)
     if (border != null) m = m.border(border, shape)
     if (onClick != null) {
-        m = m.clickable(onClick = onClick)
+        m = m.pressable(onClick = onClick)
     }
     Column(modifier = m, content = content)
 }
@@ -109,7 +116,7 @@ fun KadeTextLink(
     Row(
         modifier = modifier
             .clip(Shapes.pill)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .height(Sizes.minTouchTarget)
             .padding(horizontal = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically
@@ -152,7 +159,7 @@ fun IconDisc(
         .clip(Shapes.pill)
         .background(background)
     Box(
-        modifier = if (onClick != null) base.clickable(onClick = onClick) else base,
+        modifier = if (onClick != null) base.pressable(onClick = onClick) else base,
         contentAlignment = Alignment.Center
     ) {
         Icon(

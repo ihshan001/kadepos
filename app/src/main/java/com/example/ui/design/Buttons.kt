@@ -35,6 +35,7 @@ import com.example.ui.theme.LocalKadeColors
 import com.example.ui.theme.Shapes
 import com.example.ui.theme.Sizes
 import com.example.ui.theme.Spacing
+import com.example.ui.design.pressable
 
 /**
  * The primary action button: a blue gradient pill, 56dp tall, bold label.
@@ -69,7 +70,7 @@ fun KadePrimaryButton(
             .height(height)
             .clip(Shapes.pill)
             .background(brush)
-            .then(if (active) Modifier.clickable(onClick = onClick) else Modifier),
+            .then(if (active) Modifier.pressable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -129,7 +130,7 @@ fun KadeSecondaryButton(
             .clip(Shapes.pill)
             .background(colors.surface)
             .border(BorderStroke(1.dp, colors.border), Shapes.pill)
-            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (enabled) Modifier.pressable(onClick = onClick) else Modifier)
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
@@ -163,7 +164,7 @@ fun HeroActionCard(
             .height(height)
             .clip(Shapes.md)
             .background(Brush.horizontalGradient(listOf(colors.gradientStart, colors.gradientEnd)))
-            .clickable(role = Role.Button, onClick = onClick)
+            .pressable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.lg),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -207,7 +208,7 @@ fun KadeFilterChip(
                 BorderStroke(1.dp, if (selected) Color.Transparent else colors.border),
                 Shapes.pill
             )
-            .clickable(role = Role.Tab, onClick = onClick)
+            .pressable(role = Role.Tab, onClick = onClick)
             .padding(horizontal = Spacing.lg),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
@@ -281,7 +282,7 @@ fun QuickTile(
         modifier = modifier
             .clip(Shapes.sm)
             .background(colors.brandSurface)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .padding(vertical = Spacing.sm),
         contentAlignment = Alignment.Center
     ) {

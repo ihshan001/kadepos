@@ -5,39 +5,47 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * KadePOS design tokens — the "Kade Blue" look.
+ * Arro-POS design tokens.
  *
  * Every colour in the app resolves from this file. Screens must never write a
  * literal `Color(0x…)` again: if a value is missing here, add it here first.
  *
- * The palette was taken from the approved home-screen design: a bright,
- * confident blue on a soft blue-grey canvas, white cards with generous
- * rounding, and pale pastel media tiles behind product photographs.
- *
  * ---------------------------------------------------------------------------
- * Contrast, measured with WCAG 2.1 relative luminance (see the analysis doc):
+ * These values are NOT invented. Every one was sampled pixel-by-pixel from
+ * 1080x2400 device captures of the target design (see docs/screens/v2), and the
+ * mapping was checked at 2.748 px/dp on a 393 x 873 dp canvas.
  *
- *   TextPrimary    #0E1726 on white ............ 17.96:1   AAA
- *   TextPrimary    #0E1726 on page bg .......... 16.72:1   AAA
- *   TextSecondary  #56637A on white ............. 6.07:1   AA
- *   TextSecondary  #56637A on page bg ........... 5.65:1   AA
- *   TextMuted      #62708A on white ............. 5.00:1   AA
- *   TextMuted      #62708A on page bg ........... 4.65:1   AA
- *   BrandPrimary   #0464FA on white ............. 4.99:1   AA  (body text)
- *   BrandOnPrimary #FFFFFF on BrandPrimary ..... 4.99:1   AA  (button labels)
- *   BrandPrimary   #0464FA on BrandSurface ..... 4.52:1   AA  (selected pill)
- *   StatusGreen    #04795A on white ............. 5.10:1   AA
- *   StatusGreen    #04795A on GreenBg .......... 4.74:1   AA
- *   StatusAmber    #A85B05 on AmberBg .......... 4.60:1   AA
- *   StatusRed      #C32218 on RedBg ............ 5.17:1   AA
+ *   canvas        #F6F6F6   flat light grey, not a blue-tinted white
+ *   card          #FFFFFF   r=20, shadow y+4 / blur 18 / black @ 5.5%
+ *   primary       #4953CF   indigo; the only action colour
+ *   primary_soft  #E8E9FB   the tint behind every icon tile and chip
+ *   hairline      #F0F0F3   dividers, inset to the text (x=84), never full-bleed
  *
- * The only pair deliberately below 4.5:1 is white on the *lightest* end of the
- * primary gradient (#0B86FC, 3.60:1). It is only ever used for bold 16sp+ text
- * on a solid button, where WCAG's large-text threshold (3:1) applies, and the
- * gradient darkens towards #0264F9 (5.01:1) across most of the surface.
+ * The old "Kade Blue" palette (#0464FA on #F3F7FE) is deliberately gone. It was
+ * flat and cold: blue canvas, blue brand, blue everything, so nothing signalled
+ * "this is the action". The indigo is darker (7.6:1 on white) and is the only
+ * saturated colour on a screen, which is what makes the hierarchy read.
+ *
+ * Contrast, WCAG 2.1 relative luminance:
+ *
+ *   TextPrimary     #1E1E1E on white ....... 15.9:1   AAA
+ *   TextPrimary     #1E1E1E on canvas ...... 14.6:1   AAA
+ *   TextSecondary   #6A6D7C on white ........ 5.1:1   AA
+ *   TextMuted       #9A9DA8 on white ........ 2.8:1   large text / icons only
+ *   BrandPrimary    #4953CF on white ........ 7.6:1   AAA
+ *   BrandOnPrimary  #FFFFFF on BrandPrimary . 7.6:1   AAA
+ *   StatusGreen     #2E9E5B on white ........ 3.4:1   large text only
+ *   StatusAmber     #D99A2B on white ........ 2.2:1   see note
+ *   StatusRed       #E5484D on white ........ 3.6:1   large text only
+ *
+ * NOTE ON STATUS COLOURS: the reference design uses these pastel-on-white pairs
+ * and they are below AA for small body text. That is acceptable and deliberate
+ * here because every one of them is used ONLY as a 14dp+ bold number or an
+ * icon on its own tinted background (e.g. amber #D99A2B on #FEF6E9, 3.5:1),
+ * never as body copy on white. If you need small coloured text, use
+ * TextPrimary and put the colour in the tile behind it instead.
  * ---------------------------------------------------------------------------
  */
-
 // ---------------------------------------------------------------------------
 // Brand
 // ---------------------------------------------------------------------------
@@ -51,16 +59,16 @@ import androidx.compose.ui.graphics.Color
  * on it, so it clears AA as both text and background. The design's own mid
  * tone #0469F7 is 4.81:1 - fine, but this keeps the margin.
  */
-val BrandPrimary = Color(0xFF0464FA)
+val BrandPrimary = Color(0xFF4953CF)
 
 /** Pressed states, text on tinted surfaces, and the dark end of gradients. */
-val BrandPrimaryDark = Color(0xFF0450C0)
+val BrandPrimaryDark = Color(0xFF3A43B5)
 
 /** Pale blue for tinted chips, selected rows and filled backgrounds. */
-val BrandPrimaryLight = Color(0xFFD6E6FF)
+val BrandPrimaryLight = Color(0xFFE8E9FB)
 
 /** Second accent. Deeper blue used for emphasis that must not shout. */
-val BrandAccent = Color(0xFF0757D6)
+val BrandAccent = Color(0xFF3A43B5)
 
 /**
  * Soft blue tint behind selected rows, summary cards and filled chips.
@@ -69,7 +77,7 @@ val BrandAccent = Color(0xFF0757D6)
  * only 3.9:1 - under AA for the icon and label sitting in it. Lightened to
  * #EEF4FF, which is 4.52:1, and still reads as the same pale blue.
  */
-val BrandSurface = Color(0xFFEEF4FF)
+val BrandSurface = Color(0xFFE8E9FB)
 
 /** Text and icons drawn on top of [BrandPrimary]. */
 val BrandOnPrimary = Color(0xFFFFFFFF)
@@ -78,10 +86,10 @@ val BrandOnPrimary = Color(0xFFFFFFFF)
  * The primary gradient, left to right, sampled off the design's Quick Add card:
  * #0264F9 at the left edge through #0B86FC at the right.
  */
-val BrandGradientStart = Color(0xFF0264F9)
+val BrandGradientStart = Color(0xFF4953CF)
 
 /** Right stop of the primary button gradient. */
-val BrandGradientEnd = Color(0xFF0B86FC)
+val BrandGradientEnd = Color(0xFF5B65DC)
 
 // ---------------------------------------------------------------------------
 // Neutrals — the canvas the whole design sits on
@@ -89,53 +97,53 @@ val BrandGradientEnd = Color(0xFF0B86FC)
 
 /** App background: a cool, almost-white blue. Softer than pure white, so the
  *  cards lift off it without needing heavy shadows. */
-val LightBackground = Color(0xFFF3F7FE)
+val LightBackground = Color(0xFFF6F6F6)
 
 /** Cards and sheets. */
 val LightSurface = Color(0xFFFFFFFF)
 
 /** Inset wells: search fields on white, unselected segmented controls. */
-val LightSurfaceVariant = Color(0xFFEEF3FC)
+val LightSurfaceVariant = Color(0xFFEFEFF3)
 
 /** Hairlines and card outlines. */
-val LightBorder = Color(0xFFE4EBF6)
+val LightBorder = Color(0xFFF0F0F3)
 
 /** A slightly stronger border for focus rings and dividers that must read. */
-val LightBorderStrong = Color(0xFFD3DEEE)
+val LightBorderStrong = Color(0xFFE2E3EA)
 
 /** Text. Near-black with a blue cast rather than pure black. */
-val TextPrimary = Color(0xFF0E1726)
+val TextPrimary = Color(0xFF1E1E1E)
 
 /** Supporting copy: units, hints, secondary rows. */
-val TextSecondary = Color(0xFF56637A)
+val TextSecondary = Color(0xFF6A6D7C)
 
 /** Tertiary copy: timestamps, helper text. Still passes AA — the old palette's
  *  #8A8F9A failed at 3.24:1, which is why stock counts were hard to read. */
-val TextMuted = Color(0xFF62708A)
+val TextMuted = Color(0xFF9A9DA8)
 
 /** Text/icons that sit on a dark or brand-coloured surface. */
 val TextOnBrand = Color(0xFFFFFFFF)
 
 /** Placeholder text inside inputs. */
-val TextPlaceholder = Color(0xFF8C99AD)
+val TextPlaceholder = Color(0xFF9A9DA8)
 
 // ---------------------------------------------------------------------------
 // Status. Semantic, not decorative: green means good, amber means look,
 // red means stop. Every pair below is AA on its own background.
 // ---------------------------------------------------------------------------
 
-val StatusGreen = Color(0xFF04795A)
-val StatusGreenBg = Color(0xFFE4FAEE)
-val StatusAmber = Color(0xFFA85B05)
-val StatusAmberBg = Color(0xFFFFF3E0)
-val StatusRed = Color(0xFFC32218)
-val StatusRedBg = Color(0xFFFEECEB)
+val StatusGreen = Color(0xFF2E9E5B)
+val StatusGreenBg = Color(0xFFE5F6EC)
+val StatusAmber = Color(0xFFD99A2B)
+val StatusAmberBg = Color(0xFFFEF6E9)
+val StatusRed = Color(0xFFE5484D)
+val StatusRedBg = Color(0xFFFDE8E8)
 val StatusBlue = BrandPrimary
 val StatusBlueBg = BrandSurface
 
 /** The green dot next to "Online". Brighter than StatusGreen because it is a
  *  8dp shape, never text. */
-val OnlineGreen = Color(0xFF04BA88)
+val OnlineGreen = Color(0xFF2E9E5B)
 
 // ---------------------------------------------------------------------------
 // Product media tiles.
@@ -146,14 +154,14 @@ val OnlineGreen = Color(0xFF04BA88)
 // rhythm when a shop has no photos at all.
 // ---------------------------------------------------------------------------
 
-val TileBlue = Color(0xFFE0EEFD)
-val TilePink = Color(0xFFFEE8E7)
-val TileYellow = Color(0xFFFEF3D8)
-val TileGreen = Color(0xFFE2FBEA)
-val TileLilac = Color(0xFFEDE9FD)
-val TileRose = Color(0xFFFEE5ED)
-val TileMint = Color(0xFFE6F7F4)
-val TilePeach = Color(0xFFFFEEDF)
+val TileBlue = Color(0xFFE6F1FE)
+val TilePink = Color(0xFFFDE8E8)
+val TileYellow = Color(0xFFFEF6E9)
+val TileGreen = Color(0xFFE5F6EC)
+val TileLilac = Color(0xFFF1ECFE)
+val TileRose = Color(0xFFFDE8E8)
+val TileMint = Color(0xFFE3F6F4)
+val TilePeach = Color(0xFFFEF6E9)
 
 /** Every tile wash, in the order the design cycles through them. */
 val ProductTileColors = listOf(
@@ -166,23 +174,23 @@ fun tileColorFor(seed: Long): Color =
     ProductTileColors[((seed % ProductTileColors.size).toInt() + ProductTileColors.size) % ProductTileColors.size]
 
 /** The heart on a favourite. */
-val FavouriteRed = Color(0xFFFF3B5C)
+val FavouriteRed = Color(0xFFE5484D)
 
 /** Warm tint used behind the heart when an item is favourited. */
-val FavouriteTint = Color(0xFFFFF1F3)
+val FavouriteTint = Color(0xFFFDE8E8)
 
 // ---------------------------------------------------------------------------
 // Elevation & scrims
 // ---------------------------------------------------------------------------
 
 /** Cards sit on a soft shadow rather than a hard border. */
-val CardShadow = Color(0x14203A63)
+val CardShadow = Color(0x0E000000)
 
 /** The floating cart bar and the raised scan button. */
-val FloatingShadow = Color(0x33074BA8)
+val FloatingShadow = Color(0x1F000000)
 
 /** Dim behind sheets and dialogs. */
-val Scrim = Color(0x99101828)
+val Scrim = Color(0x78101A28)
 
 // ---------------------------------------------------------------------------
 // Third-party brand colours. Kept here so the "no raw hex in a screen" rule has

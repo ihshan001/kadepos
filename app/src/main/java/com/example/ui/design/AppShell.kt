@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -42,6 +43,7 @@ import com.example.ui.theme.LocalKadeColors
 import com.example.ui.theme.Shapes
 import com.example.ui.theme.Sizes
 import com.example.ui.theme.Spacing
+import com.example.ui.design.pressable
 
 /**
  * The one page frame every screen uses.
@@ -175,7 +177,7 @@ fun ShopHeader(
             tint = colors.textPrimary,
             modifier = Modifier
                 .size(Sizes.minTouchTarget)
-                .clickable(onClick = onMenu)
+                .pressable(onClick = onMenu)
                 .padding(Spacing.sm)
         )
         Spacer(Modifier.width(Spacing.xs))
@@ -259,7 +261,7 @@ fun ShopHeader(
                 .size(40.dp)
                 .clip(Shapes.pill)
                 .background(colors.brand)
-                .clickable(onClick = onProfile),
+                .pressable(onClick = onProfile),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -294,10 +296,18 @@ fun FloatingCartBar(
             .padding(horizontal = Spacing.lg)
             .padding(bottom = navInset + Spacing.sm)
             .height(Sizes.cartBar)
-            .shadow(Elevation.floating, Shapes.pill, ambientColor = colors.floatingShadow, spotColor = colors.floatingShadow)
-            .clip(Shapes.pill)
+            .graphicsLayer {
+                // The cart bar floats over the scrolling product grid. Drawing the
+                // shadow into the same layer keeps the bar a single cached layer
+                // instead of re-shadowing on every scroll frame.
+                shadowElevation = Elevation.floating.toPx()
+                shape = Shapes.pill
+                clip = true
+                ambientShadowColor = colors.floatingShadow
+                spotShadowColor = colors.floatingShadow
+            }
             .background(Brush.horizontalGradient(listOf(colors.gradientStart, colors.gradientEnd)))
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .padding(start = Spacing.md, end = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -375,10 +385,15 @@ fun KadeNavItem(
                 modifier = Modifier
                     .offset(y = (-14).dp)
                     .size(Sizes.scanButton)
-                    .shadow(Elevation.floating, Shapes.pill, ambientColor = colors.floatingShadow, spotColor = colors.floatingShadow)
-                    .clip(Shapes.pill)
+                    .graphicsLayer {
+                        shadowElevation = Elevation.floating.toPx()
+                        shape = Shapes.pill
+                        clip = true
+                        ambientShadowColor = colors.floatingShadow
+                        spotShadowColor = colors.floatingShadow
+                    }
                     .background(Brush.verticalGradient(listOf(colors.gradientStart, colors.gradientEnd)))
-                    .clickable(onClick = onClick),
+                    .pressable(onClick = onClick),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(icon, contentDescription = label, tint = Color.White, modifier = Modifier.size(28.dp))
@@ -396,7 +411,7 @@ fun KadeNavItem(
     Column(
         modifier = modifier
             .clip(Shapes.sm)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .padding(horizontal = Spacing.sm, vertical = Spacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

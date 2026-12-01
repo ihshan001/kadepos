@@ -2,6 +2,7 @@ package com.example.data.cloud
 
 import android.accounts.AccountManager
 import android.content.Context
+import com.example.config.AppConfig
 import android.os.Build
 import android.provider.Settings
 import org.json.JSONObject
@@ -152,7 +153,7 @@ class CloudSettingsRepository(context: Context) {
     @Suppress("DEPRECATION")
     fun googleAccounts(): List<String> = runCatching {
         AccountManager.get(appContext)
-            .getAccountsByType("com.google")
+            .getAccountsByType(AppConfig.googleAccountType)
             .map { it.name }
             .distinct()
             .sorted()

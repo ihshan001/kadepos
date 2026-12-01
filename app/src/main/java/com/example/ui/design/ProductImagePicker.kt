@@ -33,6 +33,7 @@ import com.example.ui.theme.LocalKadeColors
 import com.example.ui.theme.Shapes
 import com.example.ui.theme.Sizes
 import com.example.ui.theme.Spacing
+import com.example.ui.design.pressable
 import java.io.File
 
 /**
@@ -170,7 +171,7 @@ private fun PhotoSourceButton(
             .clip(Shapes.pill)
             .background(colors.surface)
             .border(1.dp, colors.border, Shapes.pill)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .padding(horizontal = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center

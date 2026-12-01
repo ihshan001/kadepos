@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.BrandPrimary
 import com.example.ui.theme.LightBorder
+import com.example.ui.theme.LightBorderStrong
 import com.example.ui.theme.LightSurface
 import com.example.ui.theme.StatusRed
 import com.example.ui.theme.TextMuted
@@ -177,7 +178,11 @@ fun AppTextField(
             },
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             textStyle = KadeText.rowTitle.copy(color = TextPrimary),
-            shape = Shapes.chip,
+            // v2 forms: a field is a 16dp-rounded white box with a 1.5dp hairline
+            // that turns indigo on focus. It is deliberately NOT the Material
+            // "outlined" look (4dp corners, 1dp border, label notched into the
+            // border) which reads as a form from 2018.
+            shape = Shapes.input,
             singleLine = singleLine,
             minLines = if (singleLine) 1 else minLines,
             enabled = enabled,
@@ -185,7 +190,8 @@ fun AppTextField(
                 focusedTextColor = TextPrimary,
                 unfocusedTextColor = TextPrimary,
                 focusedBorderColor = BrandPrimary,
-                unfocusedBorderColor = LightBorder,
+                unfocusedBorderColor = LightBorderStrong,
+                errorBorderColor = StatusRed,
                 focusedContainerColor = LightSurface,
                 unfocusedContainerColor = LightSurface,
                 errorBorderColor = StatusRed,

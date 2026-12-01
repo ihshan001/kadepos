@@ -92,6 +92,9 @@ object Screen {
  * anything chip-shaped.
  */
 object Shapes {
+    // Radii below are the measured v2 set: cards are 20dp (was 18), sheets 28dp,
+    // icon tiles 12-14dp, and everything that is a pill uses 50% height.
+
     /** 4dp — a hairline tag, the smallest rounding in the app. */
     val hairline = RoundedCornerShape(4.dp)
 
@@ -114,7 +117,7 @@ object Shapes {
     val input = RoundedCornerShape(16.dp)
 
     /** 18dp — buttons and the search field. */
-    val md = RoundedCornerShape(18.dp)
+    val md = RoundedCornerShape(20.dp)
 
     /** 20dp — an inner panel. */
     val panel = RoundedCornerShape(20.dp)
@@ -126,7 +129,7 @@ object Shapes {
     val sheet = RoundedCornerShape(24.dp)
 
     /** 26dp — a large panel. */
-    val lg = RoundedCornerShape(26.dp)
+    val lg = RoundedCornerShape(28.dp)
 
     /** 32dp — dialogs. */
     val xl = RoundedCornerShape(32.dp)

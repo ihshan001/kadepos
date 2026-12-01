@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.StaffEntity
 import com.example.ui.theme.*
+import com.example.ui.design.pressable
 
 /**
  * Shown when the shop has staff. Big number pad, no keyboard, no usernames —
@@ -154,7 +155,11 @@ fun SignInScreen(
 
             if (staff.isNotEmpty()) {
                 Text(
-                    "Team: " + staff.filter { it.isActive }.joinToString(", ") { it.name },
+                    // Remembered: the pin screen recomposes on every digit typed,
+                    // and this filtered the whole staff list each time.
+                    "Team: " + remember(staff) {
+                        staff.filter { it.isActive }.joinToString(", ") { it.name }
+                    },
                     color = TextMuted,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(bottom = 24.dp),
@@ -178,7 +183,7 @@ private fun PadKey(
         modifier = Modifier
             .size(72.dp)
             .clip(CircleShape)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .testTag(testTag)
     ) {
         Box(contentAlignment = Alignment.Center) { content() }

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.*
 import com.example.ui.util.CurrencyUtils
+import com.example.ui.design.pressable
 import kotlin.math.roundToLong
 
 /**
@@ -194,7 +195,7 @@ private fun RowScope.MoneyKey(key: String, onClick: () -> Unit) {
         modifier = Modifier
             .weight(1f)
             .height(58.dp)
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .testTag("money_key_$key")
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -234,7 +235,7 @@ fun MoneyPersonRow(
         border = androidx.compose.foundation.BorderStroke(1.dp, LightBorder),
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
     ) {
         Row(
             modifier = Modifier.padding(14.dp),
