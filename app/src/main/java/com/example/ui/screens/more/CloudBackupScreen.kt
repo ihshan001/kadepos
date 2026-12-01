@@ -201,6 +201,40 @@ fun CloudBackupScreen(
                     }
                 }
 
+                // --- What a backup actually contains ------------------------
+                // The honest statement matters more than the reassuring one: a
+                // shopkeeper who has spent an afternoon photographing their
+                // stock needs to know a restore would not bring those photos
+                // back, before they rely on it.
+                item {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = LightSurface),
+                        shape = RoundedCornerShape(22.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                "What is copied",
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                "Products, bills, customers, credit, stock movements " +
+                                    "and settings — the database itself.",
+                                fontSize = 12.sp,
+                                color = TextSecondary
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                "Product photos and image packs are not included yet.",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = StatusAmber
+                            )
+                        }
+                    }
+                }
+
                 // --- Linked staff Gmails -----------------------------------
                 item {
                     LinkedAccountsCard(
