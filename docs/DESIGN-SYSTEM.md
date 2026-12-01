@@ -107,28 +107,78 @@ Sizes.icon 22       Sizes.iconSm 16        Sizes.avatar 44
 
 ## 4. Type
 
-`KadeText` holds the named roles. Nothing outside `theme/Type.kt` should build a
-`TextStyle` from scratch.
+`KadeText` holds the named roles — 21 of them. Nothing outside `theme/Type.kt`
+should build a `TextStyle` from scratch.
 
 | Style | Size / weight | Role |
 |---|---|---|
-| `KadeText.shopName` | 20 / ExtraBold | Shop name in the Sell header |
-| `KadeText.screenTitle` | 22 / ExtraBold | Screen titles |
-| `KadeText.section` | 17 / Bold | "Products", section headers |
-| `KadeText.productName` | 14 / SemiBold | Product card name (2 lines) |
-| `KadeText.price` | 17 / ExtraBold | Product price on a card |
-| `KadeText.priceLarge` | 24 / ExtraBold | Cart total, checkout figure |
+| `KadeText.displayLarge` | 40 / ExtraBold | Splash and empty-state figures |
+| `KadeText.display` | 34 / ExtraBold | The largest running figure |
 | `KadeText.money` | 28 / Bold | Money entry |
+| `KadeText.headline` | 26 / ExtraBold | A screen's hero line |
+| `KadeText.priceLarge` | 24 / ExtraBold | Cart total, checkout figure |
+| `KadeText.screenTitle` | 22 / ExtraBold | Screen titles |
+| `KadeText.shopName` | 20 / ExtraBold | Shop name in the Sell header |
+| `KadeText.topBar` | 19 / ExtraBold | Top-bar title |
+| `KadeText.section` | 17 / Bold | "Products", section headers |
+| `KadeText.price` | 17 / ExtraBold | Product price on a card |
 | `KadeText.button` | 16 / Bold | Primary button label |
-| `KadeText.chip` | 14 / Medium | Filter chips |
 | `KadeText.rowTitle` | 15 / SemiBold | List row title |
+| `KadeText.body` | 14 | Body copy and unstyled `Text` |
+| `KadeText.productName` | 14 / SemiBold | Product card name (2 lines) |
+| `KadeText.buttonSmall` | 14 / Bold | Small button label |
 | `KadeText.rowSubtitle` | 13 | List row subtitle |
+| `KadeText.rowSubtitleStrong` | 13 / SemiBold | List row subtitle, emphasised |
 | `KadeText.caption` | 12 | Helper text — the floor |
+| `KadeText.captionStrong` | 12 / SemiBold | Emphasised helper text |
+| `KadeText.badge` | 12 / Bold | Status pill text |
 | `KadeText.label` | 11 / Bold, tracked | "TOTAL AMOUNT" style labels |
-| `KadeText.badge` | 11 / Bold | Status pill text |
 
-> `label` and `badge` are the only 11sp styles, and both are BOLD ALL-CAPS
-> markers rather than reading copy. Body copy never goes below 12sp.
+> Only `label` is 11sp, and it is a BOLD ALL-CAPS marker rather than reading
+> copy. Body copy never goes below 12sp.
+
+### The two tiers, and the trap between them
+
+There are two ways to get a style, and they are **not** interchangeable by
+accident — but they are now guaranteed to agree:
+
+1. `KadeText.<role>` — explicit, preferred.
+2. `MaterialTheme.typography.<slot>` — what a component uses when you pass it no
+   style, or what `Text()` resolves to when it has no `style` argument.
+
+Tier 2 is the trap. `Text("...")` with no `style` does **not** get a neutral
+default; it gets `MaterialTheme.typography.bodyLarge`. If that slot is not a
+design token, every unstyled `Text` in the app silently renders at a size nobody
+chose. So `Typography` is defined as a straight mapping of the roles above:
+
+| M3 slot | Role | Note |
+|---|---|---|
+| `displayLarge` | `displayLarge` | |
+| `displayMedium` | `display` | |
+| `displaySmall` | `money` | no 30sp role exists |
+| `headlineLarge` | `money` | |
+| `headlineMedium` | `priceLarge` | |
+| `headlineSmall` | `screenTitle` | |
+| `titleLarge` | `shopName` | |
+| `titleMedium` | `button` | 16sp Bold |
+| `titleSmall` | `productName` | |
+| `bodyLarge` | `body` | **14sp** — was Material's 16sp |
+| `bodyMedium` | `body` | |
+| `bodySmall` | `caption` | |
+| `labelLarge` | `buttonSmall` | **inside `Button`** — bold, 14sp |
+| `labelMedium` | `captionStrong` | |
+| `labelSmall` | `label` | |
+
+Two of these deliberately changed behaviour:
+
+- `bodyLarge` used to be Material's 16sp. Eight call sites inherit it and they
+  are all body copy, so they now sit on the 14sp role like everything else.
+- `labelLarge` is the slot Material styles `Button` content with. It is now
+  `buttonSmall` (14sp **Bold**), where Material's default was 14sp regular. M3
+  buttons read heavier than they did; that is the design image. Verify on a
+  device.
+
+If a slot needs a size no role has, **add a role** — do not add a size here.
 
 ---
 

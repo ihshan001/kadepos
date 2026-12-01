@@ -6,7 +6,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.KadeText
 
 /**
  * Type scale.
@@ -48,7 +47,7 @@ private fun kadeText(
  * raw `TextStyle(...)`.
  */
 object KadeText {
-    // The scale is the design image's, measured off it. Fourteen roles, and
+    // The scale is the design image's, measured off it. Twenty-one roles, and
     // every piece of text in the app is one of them. A screen that needs a
     // size that is not here needs a role that is not here, not a bigger
     // number: that is how the old app ended up with 41 distinct
@@ -122,27 +121,47 @@ object KadeText {
 }
 
 /**
- * Material 3 typography, mapped onto the scale above so any component that
- * reaches for `MaterialTheme.typography.*` automatically lands on a token.
+ * Material 3 typography — **derived from [KadeText], never a second scale.**
+ *
+ * Every slot names a role from [KadeText]. This is not cosmetic tidying. A
+ * `Text()` with no `style` argument does not fall back to a neutral default: it
+ * resolves to `MaterialTheme.typography.bodyLarge`. Screens rely on that, so the
+ * Material slot has to *be* a design token — otherwise those calls render at a
+ * size nobody chose and the system has a hole exactly where the code looks most
+ * compliant.
+ *
+ * Two mappings deliberately change what was there:
+ *
+ *  - `bodyLarge` was 16sp and is now [KadeText.body] (14sp). 16 was never a
+ *    design decision; it is Material's default that the old code inherited by
+ *    omission. Only eight call sites actually inherit it, and they are body copy.
+ *  - `labelLarge` is what Material puts inside `Button`, and it is now
+ *    [KadeText.buttonSmall] — the design's small-button role, which is BOLD.
+ *    Material's default is a regular weight, so M3 buttons will read heavier
+ *    than before. That is the design image, not a mistake; check it on a device.
+ *
+ * Where a slot has no matching role, it takes the nearest role rather than a new
+ * size. Every `titleMedium` user in the app already forces `fontWeight = Bold`,
+ * so [KadeText.button] (16sp bold) renders them identically.
  */
 val Typography = Typography(
-    displayLarge = kadeText(40, FontWeight.ExtraBold, line = 46, tracking = -0.8f),
-    displayMedium = kadeText(34, FontWeight.ExtraBold, line = 40, tracking = -0.6f),
-    displaySmall = kadeText(30, FontWeight.Bold, line = 36, tracking = -0.4f),
+    displayLarge = KadeText.displayLarge,   // 40 EB
+    displayMedium = KadeText.display,       // 34 EB
+    displaySmall = KadeText.money,          // 28 Bold — no 30sp role exists
 
-    headlineLarge = kadeText(28, FontWeight.Bold, line = 34, tracking = -0.4f),
-    headlineMedium = KadeText.priceLarge,
-    headlineSmall = kadeText(22, FontWeight.Bold, line = 28, tracking = -0.2f),
+    headlineLarge = KadeText.money,         // 28 Bold
+    headlineMedium = KadeText.priceLarge,   // 24 EB
+    headlineSmall = KadeText.screenTitle,   // 22 EB
 
-    titleLarge = kadeText(20, FontWeight.Bold, line = 26, tracking = -0.2f),
-    titleMedium = kadeText(16, FontWeight.SemiBold, line = 22),
-    titleSmall = kadeText(14, FontWeight.SemiBold, line = 18),
+    titleLarge = KadeText.shopName,         // 20 EB
+    titleMedium = KadeText.button,          // 16 Bold
+    titleSmall = KadeText.productName,      // 14 SemiBold — exact match
 
-    bodyLarge = kadeText(16, FontWeight.Normal, line = 23),
-    bodyMedium = kadeText(14, FontWeight.Normal, line = 20),
-    bodySmall = KadeText.caption,
+    bodyLarge = KadeText.body,              // 14 Normal (was 16 by inheritance)
+    bodyMedium = KadeText.body,             // 14 Normal
+    bodySmall = KadeText.caption,           // 12 Normal
 
-    labelLarge = kadeText(14, FontWeight.SemiBold, line = 18),
-    labelMedium = kadeText(12, FontWeight.SemiBold, line = 16, tracking = 0.2f),
-    labelSmall = KadeText.label
+    labelLarge = KadeText.buttonSmall,      // 14 Bold — design button label
+    labelMedium = KadeText.captionStrong,   // 12 SemiBold — exact match
+    labelSmall = KadeText.label             // 11 Bold caps
 )
