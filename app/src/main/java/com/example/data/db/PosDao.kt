@@ -86,6 +86,16 @@ interface PosDao {
     @Update
     suspend fun updateProduct(product: ProductEntity)
 
+    /**
+     * Writes many product rows in one transaction.
+     *
+     * An image pack assigns photos to fifty products at once. Updating them one
+     * call at a time would be fifty separate transactions, and the grid would
+     * redraw fifty times while it happened.
+     */
+    @Update
+    suspend fun updateProducts(products: List<ProductEntity>)
+
     @Query("UPDATE products SET isArchived = 1 WHERE id = :id")
     suspend fun archiveProduct(id: Long)
 
