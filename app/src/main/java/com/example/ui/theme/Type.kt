@@ -80,6 +80,16 @@ object KadeText {
     /** 14sp bold — a button inside a card or a dialog footer. */
     val buttonSmall = kadeText(14, FontWeight.Bold, line = 18)
 
+    /**
+     * 14sp medium — a filter chip label ("All", "Favourites").
+     *
+     * Medium, not Bold: a chip is a filter, not an action, and the design image
+     * sets these lighter than the buttons beside them. This role was documented
+     * as `KadeText.chip` and used in `Buttons.kt` before it existed here, which
+     * is a compile error — the docs describing a token are not the token.
+     */
+    val chip = kadeText(14, FontWeight.Medium, line = 18)
+
     /** 15sp — the title of a list row. */
     val rowTitle = kadeText(15, FontWeight.SemiBold, line = 19)
 

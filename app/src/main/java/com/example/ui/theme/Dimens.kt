@@ -20,8 +20,17 @@ object Spacing {
     /** 2dp — hairline separation. */
     val xxs = 2.dp
 
+    /** 3dp — a tight icon inset. */
+    val xxsPlus = 3.dp
+
     /** 4dp — icon-to-label. */
     val xs = 4.dp
+
+    /** 5dp — a compact stacked gap. */
+    val xsPlus = 5.dp
+
+    /** 6dp — a tight row gap. */
+    val smMinus = 6.dp
 
     /** 7dp — a compact row inset. */
     val smMinusMinus = 7.dp
@@ -29,8 +38,20 @@ object Spacing {
     /** 8dp — the default small gap. */
     val sm = 8.dp
 
+    /** 9dp — a chip's inner padding. */
+    val smPlus = 9.dp
+
+    /** 10dp — a field's inner gap. */
+    val mdMinus = 10.dp
+
     /** 12dp — gap between stacked cards. */
     val md = 12.dp
+
+    /** 13dp — a dense footer inset. */
+    val mdPlusMinus = 13.dp
+
+    /** 14dp — a roomy field gap. */
+    val mdPlus = 14.dp
 
     /** 15dp — a dialog footer inset. */
     val mdPlusPlus = 15.dp
@@ -38,7 +59,10 @@ object Spacing {
     /** 16dp — card padding, the most common value in the app. */
     val lg = 16.dp
 
-    /** 20dp — breathing room around a section. */
+    /** 18dp — a section's inner gap. */
+    val lgPlus = 18.dp
+
+    /** 20dp — around a screen section. */
     val xl = 20.dp
 
     /** 24dp — between major sections. */
