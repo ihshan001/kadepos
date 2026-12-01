@@ -16,8 +16,6 @@ import com.example.data.model.CreditTransactionEntity
 import com.example.data.model.CustomerEntity
 import com.example.data.model.ExpenseEntity
 import com.example.data.model.HeldSaleEntity
-import com.example.data.model.ProductStockTotal
-import com.example.data.model.CustomerCreditTotal
 import com.example.data.model.ProductEntity
 import com.example.data.model.PurchaseEntity
 import com.example.data.model.PurchaseItemEntity
@@ -88,6 +86,16 @@ interface PosDao {
     @Update
     suspend fun updateProduct(product: ProductEntity)
 
+    /**
+     * Writes many product rows in one transaction.
+     *
+     * An image pack assigns photos to fifty products at once. Updating them one
+     * call at a time would be fifty separate transactions, and the grid would
+     * redraw fifty times while it happened.
+     */
+    @Update
+    suspend fun updateProducts(products: List<ProductEntity>)
+
     @Query("UPDATE products SET isArchived = 1 WHERE id = :id")
     suspend fun archiveProduct(id: Long)
 
@@ -113,9 +121,42 @@ interface PosDao {
     @Query("SELECT COALESCE(SUM(changeQty), 0.0) FROM stock_movements WHERE productId = :productId")
     suspend fun sumStockMovements(productId: Long): Double
 
-    /** True stock for every product that has any movement history. */
-    @Query("SELECT productId, COALESCE(SUM(changeQty), 0.0) AS total FROM stock_movements GROUP BY productId")
-    suspend fun sumAllStockMovements(): List<ProductStockTotal>
+    /**
+     * Rebuilds every cached stock figure in one statement.
+     *
+     * A correlated subquery sums each product's ledger and writes it back to the
+     * cache column, so the whole repair is a single UPDATE instead of one per
+     * product. It runs inside a transaction so a half-repaired catalogue is never
+     * visible to the UI.
+     */
+    @Transaction
+    suspend fun rebuildAllStockCache() {
+        rebuildStockCache()
+    }
+
+    @Query(
+        "UPDATE products SET currentStock = MAX(0.0, COALESCE(" +
+            "(SELECT SUM(changeQty) FROM stock_movements WHERE stock_movements.productId = products.id), 0.0))"
+    )
+    suspend fun rebuildStockCache()
+
+    /**
+     * Rebuilds every cached credit balance in one statement, from the ledger.
+     */
+    @Transaction
+    suspend fun rebuildAllCreditCache() {
+        rebuildCreditCache()
+    }
+
+    // Payments are stored as positive amounts and mean the debt went *down*,
+    // so a plain SUM would charge every customer twice. The sign has to be
+    // applied here exactly as sumCreditTransactions applies it per customer.
+    @Query(
+        "UPDATE customers SET creditBalance = MAX(0.0, COALESCE(" +
+            "(SELECT SUM(CASE WHEN type = 'PAYMENT' THEN -amount ELSE amount END) " +
+            "FROM credit_transactions WHERE credit_transactions.customerId = customers.id), 0.0))"
+    )
+    suspend fun rebuildCreditCache()
 
     /** Overwrites the cached figure with a known-correct value. */
     @Query("UPDATE products SET currentStock = :stock, updatedAt = :time WHERE id = :id")
@@ -134,6 +175,41 @@ interface PosDao {
 
     @Query("SELECT * FROM sales WHERE timestamp >= :startTime ORDER BY timestamp DESC")
     fun getSalesSince(startTime: Long): Flow<List<SaleEntity>>
+
+    /**
+     * Today's takings, added up in SQLite rather than in Kotlin.
+     *
+     * The Sell screen used to pull every sale the shop had ever made into memory
+     * and filter it by a formatted date string on every recomposition. This is one
+     * indexed aggregate over a half-open range, so it costs the same whether the
+     * shop has made ten bills or a hundred thousand.
+     */
+    @Query(
+        "SELECT COALESCE(SUM(totalAmount), 0.0) FROM sales " +
+            "WHERE timestamp >= :start AND timestamp < :end AND status != 'VOID'"
+    )
+    fun observeTotalBetween(start: Long, end: Long): Flow<Double>
+
+    @Query(
+        "SELECT COUNT(*) FROM sales " +
+            "WHERE timestamp >= :start AND timestamp < :end AND status != 'VOID'"
+    )
+    fun observeCountBetween(start: Long, end: Long): Flow<Int>
+
+    @Query(
+        "SELECT COALESCE(SUM(totalAmount), 0.0) FROM sales " +
+            "WHERE timestamp >= :start AND timestamp < :end AND status != 'VOID' " +
+            "AND paymentMethod = :method"
+    )
+    fun observeTotalBetweenForMethod(start: Long, end: Long, method: String): Flow<Double>
+
+    /** The highest bill number already used for a given day stamp. */
+    @Query(
+        "SELECT invoiceNumber FROM sales WHERE invoiceNumber LIKE 'INV-' || :dateStamp || '-%' " +
+            "ORDER BY invoiceNumber DESC LIMIT 1"
+    )
+    suspend fun latestInvoiceNumberForDay(dateStamp: String): String?
+
 
     @Query("SELECT * FROM sales WHERE id = :id")
     suspend fun getSaleById(id: Long): SaleEntity?
@@ -194,19 +270,11 @@ interface PosDao {
     )
     suspend fun sumCreditTransactions(customerId: Long): Double
 
-    /** True balance for every customer with any credit history. */
-    @Query(
-        "SELECT customerId, COALESCE(SUM(CASE " +
-            "WHEN type = 'PAYMENT' THEN -amount " +
-            "ELSE amount END), 0.0) AS total " +
-            "FROM credit_transactions GROUP BY customerId"
-    )
-    suspend fun sumAllCreditTransactions(): List<CustomerCreditTotal>
-
-    /** Overwrites the cached balance with a known-correct value. */
+    /** Overwrites the cached balance with the value the ledger says is true. */
     @Query("UPDATE customers SET creditBalance = :balance WHERE id = :id")
     suspend fun setCustomerCredit(id: Long, balance: Double)
 
+    /** True balance for every customer with any credit history. */
     @Query("SELECT COUNT(*) FROM credit_transactions WHERE customerId = :customerId")
     suspend fun countCreditTransactions(customerId: Long): Int
 
@@ -353,19 +421,24 @@ interface PosDao {
             if (item.productId != null && item.productId > 0) {
                 val prod = getProductById(item.productId)
                 if (prod != null && prod.isTracked) {
-                    val newStock = (sumStockMovements(prod.id) - item.quantity).coerceAtLeast(0.0)
                     insertStockMovement(
                         StockMovementEntity(
                             productId = prod.id,
                             productName = prod.name,
                             changeQty = -item.quantity,
-                            stockAfter = newStock,
+                            // Corrected below from the ledger this row joins;
+                            // the same product can appear on more than one line
+                            // of the bill, and a sum taken before the insert
+                            // would make the second line overwrite the first.
+                            stockAfter = 0.0,
                             type = "SALE",
                             referenceId = sale.invoiceNumber,
                             reason = "Sold on bill ${sale.invoiceNumber}",
                             staffName = sale.cashierName
                         )
                     )
+                    // Refresh from the ledger after appending, never before.
+                    val newStock = sumStockMovements(prod.id).coerceAtLeast(0.0)
                     setProductStock(prod.id, newStock)
                 }
             }
@@ -377,18 +450,23 @@ interface PosDao {
             val cid = sale.customerId
             if (cid != null && cid > 0) {
                 val creditToAdd = if (sale.paymentMethod == "CREDIT") sale.totalAmount else sale.creditAmount
-                val newBalance = sumCreditTransactions(cid) + creditToAdd
                 insertCreditTransaction(
                     CreditTransactionEntity(
                         customerId = cid,
                         saleId = saleId,
                         type = "SALE_CREDIT",
                         amount = creditToAdd,
-                        balanceAfter = newBalance,
+                        // Filled in below, once this row is in the ledger:
+                        // summing first would record a balance the customer
+                        // never actually had, one row out of step.
+                        balanceAfter = 0.0,
                         paymentMethod = "CREDIT",
                         note = "Credit sale ${sale.invoiceNumber}"
                     )
                 )
+                // Read the balance back after the insert, so the cache and the
+                // ledger cannot disagree by one sale.
+                val newBalance = sumCreditTransactions(cid).coerceAtLeast(0.0)
                 setCustomerCredit(cid, newBalance)
             }
         }

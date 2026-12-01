@@ -32,9 +32,18 @@ import androidx.compose.ui.window.Dialog
 import com.example.data.model.ProductEntity
 import com.example.data.model.VariantCatalog
 import com.example.ui.theme.*
+import com.example.ui.design.IconDisc
+import com.example.ui.design.KadeIcons
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
+import com.example.ui.theme.LocalKadeColors
+import com.example.ui.theme.Screen
+import com.example.ui.theme.Sizes
+import com.example.ui.theme.Spacing
 import com.example.ui.util.CurrencyUtils
 import com.example.data.model.Permission
 import com.example.ui.viewmodel.PosViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** Parent rows only. Child variant lines are edited through the parent, so
  * they should never appear as standalone catalogue cards. */
@@ -56,7 +65,7 @@ fun ProductsScreen(
 ) {
     // The Items tab is hidden for people without this permission, but a
     // hidden tab is not a lock. This is the lock.
-    val screenPermissions by viewModel.permissions.collectAsState()
+    val screenPermissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (screenPermissions.cannot(Permission.MANAGE_PRODUCTS)) {
         com.example.ui.components.LockedScreenNotice(
             message = screenPermissions.denialMessage(Permission.MANAGE_PRODUCTS)
@@ -64,8 +73,8 @@ fun ProductsScreen(
         return
     }
 
-    val products by viewModel.products.collectAsState()
-    val profile by viewModel.profile.collectAsState()
+    val products by viewModel.products.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
 
     // Child variant lines are stock lines, not separate catalogue cards. The
     // Items grid is the catalogue, so it always starts from parent rows only.
@@ -163,46 +172,35 @@ fun ProductsScreen(
         parentRows.count { it.isTracked && it.currentStock <= it.lowStockThreshold }
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("Product Catalog & Items", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = TextPrimary)
-                        Text("${parentRows.size} catalogue items", fontSize = 11.sp, color = TextSecondary)
-                    }
-                },
+            KadeTopBar(
+                title = "Items",
+                subtitle = "${parentRows.size} catalogue ${if (parentRows.size == 1) "item" else "items"}",
                 actions = {
-                    IconButton(onClick = { showAddDialog = true }, modifier = Modifier.testTag("add_product_top_btn")) {
-                        Icon(Icons.Default.AddCircle, contentDescription = "Add Product", tint = BrandPrimary, modifier = Modifier.size(28.dp))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+                    IconDisc(
+                        icon = KadeIcons.Add,
+                        contentDescription = "Add an item",
+                        size = 44.dp,
+                        tint = BrandOnPrimary,
+                        background = LocalKadeColors.current.brand,
+                        onClick = { showAddDialog = true }
+                    )
+                }
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { showAddDialog = true },
-                containerColor = BrandPrimary,
-                contentColor = BrandOnPrimary,
-                icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("New Product", fontWeight = FontWeight.Bold) },
-                modifier = Modifier.testTag("add_product_fab")
-            )
-        },
-        containerColor = LightBackground
-    ) { padding ->
+        contentBottomPadding = Sizes.navBar
+    ) {
+        // The floating action button used to hover over the last row; the
+        // header's disc replaces it, so the list can end cleanly.
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 14.dp, vertical = 10.dp)
+                .padding(horizontal = Screen.gutter, vertical = Spacing.sm)
         ) {
             // 1. Inventory Valuation & Alert Strip
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = Shapes.input,
                 colors = CardDefaults.cardColors(containerColor = LightSurface),
                 border = CardDefaults.outlinedCardBorder(),
                 modifier = Modifier.fillMaxWidth().testTag("products_summary_card")
@@ -213,43 +211,41 @@ fun ProductsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("TOTAL STOCK VALUATION", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+                        Text("TOTAL STOCK VALUATION", color = TextSecondary, style = KadeText.badge)
                         Text(
                             CurrencyUtils.formatLkr(totalCatalogValuation),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = BrandPrimary
+                            color = BrandPrimary,
+                            style = KadeText.topBar,
                         )
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         if (lowStockCount > 0) {
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 color = StatusAmberBg,
                                 modifier = Modifier.clickable { selectedFilter = "LOW_STOCK" }
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(Icons.Default.Warning, contentDescription = null, tint = StatusAmber, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("$lowStockCount Low", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = StatusAmber)
+                                    Text("$lowStockCount Low", color = StatusAmber, style = KadeText.badge)
                                 }
                             }
                         }
 
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             color = BrandSurface
                         ) {
                             Text(
                                 "${parentRows.count { it.isFavourite }} Pinned",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
                                 color = BrandPrimaryDark,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+                                style = KadeText.badge,
                             )
                         }
                     }
@@ -298,9 +294,8 @@ fun ProductsScreen(
 
                     Text(
                         "${selectedIds.size} chosen",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = TextSecondary
+                        color = TextSecondary,
+                        style = KadeText.badge,
                     )
 
                     Row {
@@ -327,7 +322,7 @@ fun ProductsScreen(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search by name, category or barcode", fontSize = 13.sp) },
+                placeholder = { Text("Search by name, category or barcode", style = KadeText.rowSubtitle) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(20.dp)) },
                 trailingIcon = {
                     if (searchQuery.isNotBlank()) {
@@ -336,8 +331,8 @@ fun ProductsScreen(
                         }
                     }
                 },
-                shape = RoundedCornerShape(12.dp),
-                textStyle = TextStyle(color = TextPrimary, fontSize = 14.sp),
+                shape = Shapes.chip,
+                textStyle = TextStyle(color = TextPrimary, style = KadeText.body),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = TextPrimary,
                     unfocusedTextColor = TextPrimary,
@@ -354,7 +349,7 @@ fun ProductsScreen(
 
             // 3. Filter Carousel (All, Favourites, Low Stock, Out of Stock, Categories)
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 item {
@@ -410,11 +405,11 @@ fun ProductsScreen(
                         Icon(Icons.Default.Inventory2, contentDescription = null, tint = TextMuted, modifier = Modifier.size(48.dp))
                         Spacer(modifier = Modifier.height(10.dp))
                         Text("No products found", fontWeight = FontWeight.Bold, color = TextPrimary)
-                        Text("Try a different search or add a new item", fontSize = 12.sp, color = TextSecondary)
+                        Text("Try a different search or add a new item", color = TextSecondary, style = KadeText.caption)
                         Spacer(modifier = Modifier.height(12.dp))
                         Button(
                             onClick = { showAddDialog = true },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary)
                         ) {
                             Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -426,7 +421,7 @@ fun ProductsScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     items(filteredProducts, key = { it.id }) { product ->
                         ProductItemCard(
@@ -466,28 +461,27 @@ fun ProductsScreen(
         val count = selectedIds.size
         Dialog(onDismissRequest = { showRemoveConfirm = false }) {
             Card(
-                shape = RoundedCornerShape(18.dp),
+                shape = Shapes.md,
                 colors = CardDefaults.cardColors(containerColor = LightSurface),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
                     Text(
                         if (count == 1) "Remove this item?" else "Remove these $count items?",
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = TextPrimary
+                        color = TextPrimary,
+                        style = KadeText.price,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         "They stop showing in this list and on the Sell tab. " +
                             "Old bills that mention them stay exactly as they are.",
-                        fontSize = 13.sp,
-                        color = TextSecondary
+                        color = TextSecondary,
+                        style = KadeText.rowSubtitle,
                     )
                     Spacer(modifier = Modifier.height(18.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)
                     ) {
                         OutlinedButton(
                             onClick = { showRemoveConfirm = false },
@@ -539,6 +533,7 @@ fun ProductsScreen(
                     isFavourite = request.isFavourite,
                     subCategory = request.subCategory,
                     variants = request.variants,
+                    imageUrl = request.imageUrl,
                     comboStock = request.comboStock
                 )
                 showAddDialog = false
@@ -585,7 +580,7 @@ fun ProductFilterChip(
         else -> TextPrimary
     }
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         color = when {
             isSelected -> BrandPrimary
             highlightAmber -> StatusAmberBg
@@ -596,7 +591,7 @@ fun ProductFilterChip(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+            modifier = Modifier.padding(horizontal = Spacing.mdMinus, vertical = Spacing.smMinus)
         ) {
             if (icon != null) {
                 Icon(
@@ -609,9 +604,8 @@ fun ProductFilterChip(
             }
             Text(
                 text = label,
-                fontSize = 11.sp,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                color = contentColor
+                color = contentColor,
+                style = KadeText.caption,
             )
         }
     }
@@ -633,7 +627,7 @@ fun ProductItemCard(
     val isOutOfStock = product.isTracked && product.currentStock <= 0
 
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         colors = CardDefaults.cardColors(
             containerColor = if (selected) BrandPrimary.copy(alpha = 0.10f) else LightSurface
         ),
@@ -667,9 +661,8 @@ fun ProductItemCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = product.name,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 14.sp,
-                            color = TextPrimary
+                            color = TextPrimary,
+                            style = KadeText.buttonSmall,
                         )
                         if (product.isVariant) {
                             Spacer(modifier = Modifier.width(4.dp))
@@ -683,9 +676,9 @@ fun ProductItemCard(
 
                     Spacer(modifier = Modifier.height(3.dp))
 
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)) {
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = Shapes.badge,
                             color = LightSurfaceVariant
                         ) {
                             Text(
@@ -693,22 +686,21 @@ fun ProductItemCard(
                                     .filter { it.isNotBlank() }
                                     .joinToString(" > ")
                                     .ifBlank { "General" },
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold,
                                 color = TextSecondary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = Spacing.smMinus, vertical = Spacing.xxs),
+                                style = KadeText.captionStrong,
                             )
                         }
 
                         if (product.barcode.isNotBlank()) {
-                            Text("EAN: ${product.barcode}", fontSize = 10.sp, color = TextMuted)
+                            Text("EAN: ${product.barcode}", color = TextMuted, style = KadeText.caption)
                         }
                     }
 
                     if (product.variants.isNotBlank()) {
                         Spacer(modifier = Modifier.height(5.dp))
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = Shapes.badge,
                             color = BrandSurface,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -716,10 +708,9 @@ fun ProductItemCard(
                         ) {
                             Text(
                                 VariantCatalog.summary(product.variants),
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.SemiBold,
                                 color = BrandPrimary,
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                                modifier = Modifier.padding(horizontal = Spacing.xsPlus, vertical = Spacing.xxs),
+                                style = KadeText.captionStrong,
                             )
                         }
                     }
@@ -729,17 +720,15 @@ fun ProductItemCard(
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = CurrencyUtils.formatLkr(product.sellingPrice),
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 15.sp,
-                        color = BrandPrimary
+                        color = BrandPrimary,
+                        style = KadeText.rowTitle,
                     )
 
                     if (product.costPrice > 0) {
                         Text(
                             text = "Cost: ${CurrencyUtils.formatLkr(product.costPrice)} (+$marginPct%)",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = StatusGreen
+                            color = StatusGreen,
+                            style = KadeText.caption,
                         )
                     }
                 }
@@ -758,7 +747,7 @@ fun ProductItemCard(
                 // Stock Badge
                 if (product.isTracked) {
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = Shapes.badge,
                         color = when {
                             isOutOfStock -> StatusRedBg
                             isLowStock -> StatusAmberBg
@@ -766,7 +755,7 @@ fun ProductItemCard(
                         }
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                            modifier = Modifier.padding(horizontal = Spacing.smMinusMinus, vertical = Spacing.xxsPlus),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
@@ -788,44 +777,43 @@ fun ProductItemCard(
                                     isLowStock -> "Low: ${product.currentStock.toInt()} ${product.unit}"
                                     else -> "${product.currentStock.toInt()} ${product.unit} on-hand"
                                 },
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
                                 color = when {
                                     isOutOfStock -> StatusRed
                                     isLowStock -> StatusAmber
                                     else -> StatusGreen
-                                }
+                                },
+                                style = KadeText.badge,
                             )
                         }
                     }
                 } else {
-                    Text("Non-tracked", fontSize = 11.sp, color = TextMuted)
+                    Text("Non-tracked", color = TextMuted, style = KadeText.caption)
                 }
 
                 // Action buttons
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)) {
                     if (product.isTracked) {
                         OutlinedButton(
                             onClick = onRestock,
-                            shape = RoundedCornerShape(8.dp),
+                            shape = Shapes.tiny,
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                             modifier = Modifier.height(30.dp)
                         ) {
                             Icon(Icons.Default.AddBusiness, contentDescription = null, modifier = Modifier.size(13.dp), tint = BrandPrimary)
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("+ Stock", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = BrandPrimary)
+                            Text("+ Stock", color = BrandPrimary, style = KadeText.badge)
                         }
                     }
 
                     FilledTonalButton(
                         onClick = onAddToCart,
-                        shape = RoundedCornerShape(8.dp),
+                        shape = Shapes.tiny,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                         modifier = Modifier.height(30.dp)
                     ) {
                         Icon(Icons.Default.AddShoppingCart, contentDescription = null, modifier = Modifier.size(13.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Add to Cart", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Add to Cart", style = KadeText.badge)
                     }
                 }
             }
@@ -850,7 +838,7 @@ fun QuickRestockDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -861,8 +849,8 @@ fun QuickRestockDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("INTAKE & RESTOCK", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = BrandPrimary)
-                        Text(product.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                        Text("INTAKE & RESTOCK", color = BrandPrimary, style = KadeText.buttonSmall)
+                        Text(product.name, color = TextPrimary, style = KadeText.rowTitle)
                     }
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.Close, contentDescription = "Close")
@@ -873,7 +861,7 @@ fun QuickRestockDialog(
 
                 // Stock change preview banner
                 Card(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     colors = CardDefaults.cardColors(containerColor = BrandSurface)
                 ) {
                     Row(
@@ -882,13 +870,13 @@ fun QuickRestockDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("Current Stock", fontSize = 10.sp, color = TextSecondary)
-                            Text("${product.currentStock.toInt()} ${product.unit}", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
+                            Text("Current Stock", color = TextSecondary, style = KadeText.caption)
+                            Text("${product.currentStock.toInt()} ${product.unit}", color = TextPrimary, style = KadeText.buttonSmall)
                         }
                         Icon(Icons.Default.ArrowForward, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(16.dp))
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("New Stock Level", fontSize = 10.sp, color = TextSecondary)
-                            Text("${projectedStock.toInt()} ${product.unit}", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = StatusGreen)
+                            Text("New Stock Level", color = TextSecondary, style = KadeText.caption)
+                            Text("${projectedStock.toInt()} ${product.unit}", color = StatusGreen, style = KadeText.buttonSmall)
                         }
                     }
                 }
@@ -896,15 +884,15 @@ fun QuickRestockDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Quick Increment Presets
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)) {
                     listOf(5, 10, 25, 50, 100).forEach { amount ->
                         OutlinedButton(
                             onClick = { qtyText = amount.toString() },
-                            shape = RoundedCornerShape(8.dp),
+                            shape = Shapes.tiny,
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                             modifier = Modifier.weight(1f).height(32.dp)
                         ) {
-                            Text("+$amount", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("+$amount", style = KadeText.badge)
                         }
                     }
                 }
@@ -915,9 +903,9 @@ fun QuickRestockDialog(
                     value = qtyText,
                     onValueChange = { qtyText = it },
                     label = { Text("Quantity to Add (+)") },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth(),
-                    textStyle = TextStyle(color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp),
+                    textStyle = TextStyle(color = TextPrimary, style = KadeText.rowTitle),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = TextPrimary,
                         unfocusedTextColor = TextPrimary,
@@ -935,9 +923,9 @@ fun QuickRestockDialog(
                     value = costText,
                     onValueChange = { costText = it },
                     label = { Text("Purchase Unit Cost (Rs.)") },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth(),
-                    textStyle = TextStyle(color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp),
+                    textStyle = TextStyle(color = TextPrimary, style = KadeText.rowTitle),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = TextPrimary,
                         unfocusedTextColor = TextPrimary,
@@ -956,9 +944,9 @@ fun QuickRestockDialog(
                     onValueChange = { supplier = it },
                     label = { Text("Supplier / Distributor Name") },
                     placeholder = { Text("e.g. Local Distributor", color = TextMuted) },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth(),
-                    textStyle = TextStyle(color = TextPrimary, fontSize = 13.sp),
+                    textStyle = TextStyle(color = TextPrimary, style = KadeText.rowSubtitle),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = TextPrimary,
                         unfocusedTextColor = TextPrimary,
@@ -977,8 +965,8 @@ fun QuickRestockDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Total Intake Value:", fontSize = 12.sp, color = TextSecondary)
-                    Text(CurrencyUtils.formatLkr(totalExpense), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = BrandPrimary)
+                    Text("Total Intake Value:", color = TextSecondary, style = KadeText.caption)
+                    Text(CurrencyUtils.formatLkr(totalExpense), color = BrandPrimary, style = KadeText.rowTitle)
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -991,12 +979,12 @@ fun QuickRestockDialog(
                     },
                     enabled = qty > 0,
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth().height(48.dp)
                 ) {
                     Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("CONFIRM RESTOCK (+$qty)", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("CONFIRM RESTOCK (+$qty)", style = KadeText.buttonSmall)
                 }
             }
         }

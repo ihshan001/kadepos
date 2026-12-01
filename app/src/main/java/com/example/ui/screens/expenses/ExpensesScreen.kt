@@ -33,6 +33,9 @@ import com.example.ui.theme.*
 import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.PosViewModel
 import java.util.Calendar
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * Expenses — "what did the shop spend today".
@@ -65,7 +68,7 @@ fun ExpensesScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val permissions by viewModel.permissions.collectAsState()
+    val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (permissions.cannot(Permission.MANAGE_EXPENSES)) {
         LockedScreenNotice(
             message = permissions.denialMessage(Permission.MANAGE_EXPENSES),
@@ -74,7 +77,7 @@ fun ExpensesScreen(
         return
     }
 
-    val expenses by viewModel.expenses.collectAsState()
+    val expenses by viewModel.expenses.collectAsStateWithLifecycle()
     var adding by remember { mutableStateOf<ExpenseKind?>(null) }
     var confirmDelete by remember { mutableStateOf<ExpenseEntity?>(null) }
 
@@ -103,28 +106,20 @@ fun ExpensesScreen(
         expenses.filter { it.timestamp >= startOfMonth }.sumOf { it.amount }
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
-        containerColor = LightBackground,
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Expenses", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Go back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Expenses",
+                onBack = onBack
             )
         }
-    ) { padding ->
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus),
             contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp)
         ) {
             item {
@@ -143,9 +138,9 @@ fun ExpensesScreen(
 
             // A grid of taps. No form until an amount is needed.
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                     expenseKinds.chunked(3).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                             row.forEach { kind ->
                                 ExpenseTile(
                                     kind = kind,
@@ -224,7 +219,7 @@ private fun ExpenseTile(
     onClick: () -> Unit
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = Shapes.input,
         color = LightSurface,
         border = BorderStroke(1.dp, LightBorder),
         modifier = modifier
@@ -249,12 +244,11 @@ private fun ExpenseTile(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 kind.label,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold,
                 color = TextPrimary,
                 textAlign = TextAlign.Center,
                 lineHeight = 13.sp,
-                maxLines = 2
+                maxLines = 2,
+                style = KadeText.captionStrong,
             )
         }
     }
@@ -264,7 +258,7 @@ private fun ExpenseTile(
 private fun ExpenseRow(expense: ExpenseEntity, onLongPress: () -> Unit) {
     val kind = expenseKinds.firstOrNull { it.label == expense.category }
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = Shapes.chip,
         color = LightSurface,
         border = BorderStroke(1.dp, LightBorder),
         modifier = Modifier
@@ -293,21 +287,19 @@ private fun ExpenseRow(expense: ExpenseEntity, onLongPress: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     expense.category,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.productName,
                 )
                 Text(
                     CurrencyUtils.formatDateTime(expense.timestamp),
-                    fontSize = 11.sp,
-                    color = TextMuted
+                    color = TextMuted,
+                    style = KadeText.caption,
                 )
             }
             Text(
                 CurrencyUtils.formatLkr(expense.amount),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = BrandPrimaryDark
+                color = BrandPrimaryDark,
+                style = KadeText.rowTitle,
             )
         }
     }

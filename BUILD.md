@@ -12,7 +12,7 @@ already build it).
 |---|---|---|
 | Language | Kotlin + Jetpack Compose | `app/src/main/java/...` |
 | Android Gradle Plugin (AGP) | `9.1.1` | `gradle/libs.versions.toml` → `agp` |
-| Gradle | `9.3.1` | `gradle/wrapper/gradle-wrapper.properties` |
+| Gradle | `8.13` in CI; the wrapper properties name `9.3.1` | `gradle-wrapper.properties`, `.github/workflows/build-apk.yml` |
 | Kotlin | `2.2.10` | `libs.versions.toml` → `kotlin` |
 | KSP (annotation processor) | `2.3.5` | `libs.versions.toml` → `googleDevtoolsKsp` |
 | Compose BOM | `2024.09.00` | `libs.versions.toml` → `composeBom` |
@@ -21,8 +21,9 @@ already build it).
 | Java toolchain (CI) | JDK 17 | `.github/workflows/build-apk.yml` |
 | Application id | `com.aistudio.lkpos.wkyvbc` | `app/build.gradle.kts` |
 
-The database schema is version **7** (`CURRENT_DB_VERSION` in
-`data/db/PosDatabase.kt`).
+The database schema is version **9** (`CURRENT_DB_VERSION` in
+`data/db/PosDatabase.kt`). Version 9 added the indexes that make the catalogue,
+the sales history and the stock ledger fast, plus a unique index on bill numbers.
 
 ---
 
@@ -105,9 +106,22 @@ python3 tools/check_sources.py
 ```
 
 It is a heuristic, not a compiler — treat its output as hints, not verdicts.
-(At the time of writing it reports 2 known false positives: `SuggestionChip` in
-`LowStockRestockDialog.kt`, which is actually Material3's chip, and `timestamp`
-in `SetupValidationTest.kt`, which is a constructor argument.)
+(At the time of writing it reports 1 known false positive: `timestamp` in
+`SetupValidationTest.kt`, which is a constructor argument.)
+
+Then run the call checker, which catches the mistake a large refactor actually
+makes — an argument a function no longer has, or a required parameter left
+unfilled. Imports can all be correct while the call will not compile.
+
+```bash
+python3 tools/check_calls.py
+```
+
+It models every top-level function in the repository and checks each call site:
+unknown named arguments, too many arguments, unfilled required parameters, and a
+trailing lambda with no function-type slot. It skips what it cannot decide
+(overloads, extension functions, library calls) rather than guessing. Run both
+before pushing; CI still does the real compile.
 
 ---
 

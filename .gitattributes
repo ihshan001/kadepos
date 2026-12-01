@@ -1,0 +1,9 @@
+# Screenshot baselines are pixel data, not text. A baseline that went through a
+# text-mode transfer is silently unreadable: the committed greeting.png is
+# UTF-8 mangled (0xC2 0x89 instead of 0x89) and cannot be recovered, so its
+# comparisons could never have passed. This stops it happening again.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.zip binary

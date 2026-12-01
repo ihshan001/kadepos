@@ -1,6 +1,7 @@
 package com.example.data.model
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "business_profile")
@@ -53,7 +54,14 @@ data class BusinessProfileEntity(
     val language: String = "English"
 )
 
-@Entity(tableName = "products")
+@Entity(
+    tableName = "products",
+    indices = [
+        Index(value = ["shopType", "isArchived"], name = "index_products_shopType_isArchived"),
+        Index(value = ["barcode"], name = "index_products_barcode"),
+        Index(value = ["parentProductId"], name = "index_products_parentProductId")
+    ]
+)
 data class ProductEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -96,7 +104,14 @@ data class ProductEntity(
     val updatedAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "sales")
+@Entity(
+    tableName = "sales",
+    indices = [
+        Index(value = ["timestamp"], name = "index_sales_timestamp"),
+        Index(value = ["customerId"], name = "index_sales_customerId"),
+        Index(value = ["invoiceNumber"], name = "index_sales_invoiceNumber", unique = true)
+    ]
+)
 data class SaleEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val invoiceNumber: String,
@@ -120,7 +135,13 @@ data class SaleEntity(
     val isOfflineSynced: Boolean = true
 )
 
-@Entity(tableName = "sale_items")
+@Entity(
+    tableName = "sale_items",
+    indices = [
+        Index(value = ["saleId"], name = "index_sale_items_saleId"),
+        Index(value = ["productId"], name = "index_sale_items_productId")
+    ]
+)
 data class SaleItemEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val saleId: Long,
@@ -135,7 +156,10 @@ data class SaleItemEntity(
     val returnedQuantity: Double = 0.0
 )
 
-@Entity(tableName = "customers")
+@Entity(
+    tableName = "customers",
+    indices = [Index(value = ["name"], name = "index_customers_name")]
+)
 data class CustomerEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -151,7 +175,13 @@ data class CustomerEntity(
     val createdAt: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "credit_transactions")
+@Entity(
+    tableName = "credit_transactions",
+    indices = [
+        Index(value = ["customerId", "timestamp"], name = "index_credit_transactions_customerId_timestamp"),
+        Index(value = ["saleId"], name = "index_credit_transactions_saleId")
+    ]
+)
 data class CreditTransactionEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val customerId: Long,
@@ -178,7 +208,13 @@ data class SupplierEntity(
     val notes: String = ""
 )
 
-@Entity(tableName = "purchases")
+@Entity(
+    tableName = "purchases",
+    indices = [
+        Index(value = ["supplierId"], name = "index_purchases_supplierId"),
+        Index(value = ["timestamp"], name = "index_purchases_timestamp")
+    ]
+)
 data class PurchaseEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val supplierId: Long? = null,
@@ -193,7 +229,10 @@ data class PurchaseEntity(
     val notes: String = ""
 )
 
-@Entity(tableName = "purchase_items")
+@Entity(
+    tableName = "purchase_items",
+    indices = [Index(value = ["purchaseId"], name = "index_purchase_items_purchaseId")]
+)
 data class PurchaseItemEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val purchaseId: Long,
@@ -204,7 +243,13 @@ data class PurchaseItemEntity(
     val lineTotal: Double
 )
 
-@Entity(tableName = "stock_movements")
+@Entity(
+    tableName = "stock_movements",
+    indices = [
+        Index(value = ["productId", "timestamp"], name = "index_stock_movements_productId_timestamp"),
+        Index(value = ["timestamp"], name = "index_stock_movements_timestamp")
+    ]
+)
 data class StockMovementEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val productId: Long,
@@ -218,7 +263,10 @@ data class StockMovementEntity(
     val timestamp: Long = System.currentTimeMillis()
 )
 
-@Entity(tableName = "expenses")
+@Entity(
+    tableName = "expenses",
+    indices = [Index(value = ["timestamp"], name = "index_expenses_timestamp")]
+)
 data class ExpenseEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val category: String, // Rent, Electricity, Staff, Fuel, Transport, Packaging, Repairs, Internet, Other
@@ -259,7 +307,10 @@ data class StaffEntity(
  * Audit trail for sensitive actions (price changes, refunds, voids, cash movements,
  * staff logins). Financial history must never silently disappear.
  */
-@Entity(tableName = "audit_log")
+@Entity(
+    tableName = "audit_log",
+    indices = [Index(value = ["timestamp"], name = "index_audit_log_timestamp")]
+)
 data class AuditLogEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val staffId: Long = 0,
@@ -287,7 +338,10 @@ data class CashRegisterShiftEntity(
     val status: String = "OPEN" // OPEN, CLOSED
 )
 
-@Entity(tableName = "cash_movements")
+@Entity(
+    tableName = "cash_movements",
+    indices = [Index(value = ["shiftId"], name = "index_cash_movements_shiftId")]
+)
 data class CashMovementEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val shiftId: Long,
@@ -311,18 +365,16 @@ data class HeldSaleEntity(
 )
 
 // ---------------------------------------------------------------------------
-// Projections. Not tables - just the shapes the aggregate queries return when
-// rebuilding the cached balances from their ledgers.
-// ---------------------------------------------------------------------------
-
-/** One product's true stock, summed from `stock_movements`. */
-data class ProductStockTotal(
-    val productId: Long,
-    val total: Double
-)
-
-/** One customer's true credit balance, summed from `credit_transactions`. */
-data class CustomerCreditTotal(
-    val customerId: Long,
-    val total: Double
+/**
+ * Everything the Sell screen's header and the shift dialog need about today,
+ * computed once by SQL.
+ *
+ * It exists as a named type rather than four loose numbers so a screen cannot
+ * accidentally show the cash figure where the total belongs.
+ */
+data class TodaySummary(
+    val total: Double = 0.0,
+    val count: Int = 0,
+    val cash: Double = 0.0,
+    val credit: Double = 0.0
 )

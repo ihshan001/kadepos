@@ -29,13 +29,17 @@ import androidx.compose.ui.window.Dialog
 import com.example.data.model.BusinessProfileEntity
 import com.example.data.model.ProductEntity
 import com.example.data.model.SupplierEntity
+import com.example.ui.design.KadeFilterChip
 import com.example.ui.theme.*
 import com.example.ui.util.CurrencyUtils
 import com.example.ui.util.WhatsAppHelper
+import com.example.ui.theme.WhatsAppGreenDark
+import com.example.ui.theme.WhatsAppGreenBg
+import com.example.ui.theme.WhatsAppGreen
 
-val WhatsAppGreen = Color(0xFF25D366)
-val WhatsAppGreenDark = Color(0xFF128C7E)
-val WhatsAppGreenBg = Color(0xFFE8F8EE)
+// WhatsApp brand colours live in the theme so no component owns a raw hex value.
+// Re-exported here for the existing call sites in this file.
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,7 +85,7 @@ fun LowStockRestockDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(24.dp),
+            shape = Shapes.sheet,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier
                 .fillMaxWidth()
@@ -118,14 +122,13 @@ fun LowStockRestockDialog(
                         Column {
                             Text(
                                 "LOW STOCK RESTOCK",
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 15.sp,
-                                color = StatusRed
+                                color = StatusRed,
+                                style = KadeText.rowTitle,
                             )
                             Text(
                                 "Instant Reorder & Stock Intake",
-                                fontSize = 11.sp,
-                                color = TextSecondary
+                                color = TextSecondary,
+                                style = KadeText.caption,
                             )
                         }
                     }
@@ -147,13 +150,13 @@ fun LowStockRestockDialog(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         items(lowStockList, key = { it.id }) { prod ->
                             val isSelected = prod.id == currentProduct.id
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 color = if (isSelected) StatusRed else StatusRedBg,
                                 border = if (isSelected) null else CardDefaults.outlinedCardBorder(),
                                 modifier = Modifier.clickable {
@@ -161,22 +164,20 @@ fun LowStockRestockDialog(
                                 }
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    modifier = Modifier.padding(horizontal = Spacing.mdMinus, vertical = Spacing.smMinus),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         prod.name.take(14),
                                         color = if (isSelected) Color.White else TextPrimary,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        fontSize = 11.sp,
-                                        maxLines = 1
+                                        maxLines = 1,
+                                        style = KadeText.caption,
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
                                         "(${prod.currentStock.toInt()})",
                                         color = if (isSelected) Color.White else StatusRed,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        fontSize = 11.sp
+                                        style = KadeText.badge,
                                     )
                                 }
                             }
@@ -187,12 +188,12 @@ fun LowStockRestockDialog(
 
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
                     // Product Summary Card
                     item {
                         Card(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = Shapes.input,
                             colors = CardDefaults.cardColors(containerColor = BrandSurface),
                             border = CardDefaults.outlinedCardBorder(),
                             modifier = Modifier.fillMaxWidth()
@@ -206,27 +207,25 @@ fun LowStockRestockDialog(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             currentProduct.name,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            fontSize = 16.sp,
-                                            color = TextPrimary
+                                            color = TextPrimary,
+                                            style = KadeText.button,
                                         )
                                         Text(
                                             "Category: ${currentProduct.category} ${if (currentProduct.barcode.isNotBlank()) "• Code: ${currentProduct.barcode}" else ""}",
-                                            fontSize = 12.sp,
-                                            color = TextSecondary
+                                            color = TextSecondary,
+                                            style = KadeText.caption,
                                         )
                                     }
 
                                     Surface(
-                                        shape = RoundedCornerShape(8.dp),
+                                        shape = Shapes.tiny,
                                         color = StatusRed
                                     ) {
                                         Text(
                                             "DEFICIT",
                                             color = Color.White,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 10.sp,
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                            modifier = Modifier.padding(horizontal = Spacing.smMinus, vertical = Spacing.xxsPlus),
+                                            style = KadeText.badge,
                                         )
                                     }
                                 }
@@ -240,34 +239,31 @@ fun LowStockRestockDialog(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Column {
-                                        Text("Current On-Hand", fontSize = 11.sp, color = TextSecondary)
+                                        Text("Current On-Hand", color = TextSecondary, style = KadeText.caption)
                                         val currStr = if (currentProduct.currentStock % 1.0 == 0.0) currentProduct.currentStock.toInt().toString() else currentProduct.currentStock.toString()
                                         Text(
                                             "$currStr ${currentProduct.unit}",
-                                            fontWeight = FontWeight.ExtraBold,
-                                            fontSize = 16.sp,
-                                            color = StatusRed
+                                            color = StatusRed,
+                                            style = KadeText.button,
                                         )
                                     }
 
                                     Column {
-                                        Text("Min Threshold", fontSize = 11.sp, color = TextSecondary)
+                                        Text("Min Threshold", color = TextSecondary, style = KadeText.caption)
                                         val threshStr = if (currentProduct.lowStockThreshold % 1.0 == 0.0) currentProduct.lowStockThreshold.toInt().toString() else currentProduct.lowStockThreshold.toString()
                                         Text(
                                             "$threshStr ${currentProduct.unit}",
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 14.sp,
-                                            color = TextPrimary
+                                            color = TextPrimary,
+                                            style = KadeText.buttonSmall,
                                         )
                                     }
 
                                     Column {
-                                        Text("Suggested Order", fontSize = 11.sp, color = TextSecondary)
+                                        Text("Suggested Order", color = TextSecondary, style = KadeText.caption)
                                         Text(
                                             "+${calculatedSuggested.toInt()} ${currentProduct.unit}",
-                                            fontWeight = FontWeight.ExtraBold,
-                                            fontSize = 15.sp,
-                                            color = BrandPrimary
+                                            color = BrandPrimary,
+                                            style = KadeText.rowTitle,
                                         )
                                     }
                                 }
@@ -287,14 +283,14 @@ fun LowStockRestockDialog(
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)
                         ) {
                             OutlinedTextField(
                                 value = reorderQtyText,
                                 onValueChange = { reorderQtyText = it },
                                 label = { Text("Order Quantity (${currentProduct.unit}) *") },
-                                shape = RoundedCornerShape(12.dp),
-                                textStyle = TextStyle(color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp),
+                                shape = Shapes.chip,
+                                textStyle = TextStyle(color = TextPrimary, style = KadeText.button),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedTextColor = TextPrimary,
                                     unfocusedTextColor = TextPrimary,
@@ -311,8 +307,8 @@ fun LowStockRestockDialog(
                                 value = unitCostText,
                                 onValueChange = { unitCostText = it },
                                 label = { Text("Unit Cost (Rs.)") },
-                                shape = RoundedCornerShape(12.dp),
-                                textStyle = TextStyle(color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp),
+                                shape = Shapes.chip,
+                                textStyle = TextStyle(color = TextPrimary, style = KadeText.button),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedTextColor = TextPrimary,
                                     unfocusedTextColor = TextPrimary,
@@ -330,18 +326,21 @@ fun LowStockRestockDialog(
 
                         // Quick increment pills
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             listOf(5, 10, 20, 50, 100).forEach { inc ->
-                                SuggestionChip(
+                                // Shared chip rather than Material's SuggestionChip:
+                                // one chip look across the app, and no ambiguity
+                                // with the private helper of the same name.
+                                KadeFilterChip(
+                                    label = "+$inc",
+                                    selected = false,
                                     onClick = {
                                         val currentVal = reorderQtyText.toDoubleOrNull() ?: 0.0
                                         val nextVal = (currentVal + inc).coerceAtLeast(1.0)
                                         reorderQtyText = if (nextVal % 1.0 == 0.0) nextVal.toInt().toString() else nextVal.toString()
-                                    },
-                                    label = { Text("+$inc", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
-                                    modifier = Modifier.height(28.dp)
+                                    }
                                 )
                             }
                         }
@@ -350,7 +349,7 @@ fun LowStockRestockDialog(
                     // Supplier & WhatsApp Connection Section
                     item {
                         Card(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = Shapes.input,
                             colors = CardDefaults.cardColors(containerColor = WhatsAppGreenBg),
                             border = CardDefaults.outlinedCardBorder(),
                             modifier = Modifier.fillMaxWidth()
@@ -371,9 +370,8 @@ fun LowStockRestockDialog(
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
                                             "SUPPLIER WHATSAPP CONNECT",
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 12.sp,
-                                            color = WhatsAppGreenDark
+                                            color = WhatsAppGreenDark,
+                                            style = KadeText.badge,
                                         )
                                     }
                                 }
@@ -382,11 +380,11 @@ fun LowStockRestockDialog(
 
                                 // Supplier selection or custom input
                                 if (suppliers.isNotEmpty()) {
-                                    Text("Select Registered Supplier:", fontSize = 11.sp, color = TextSecondary)
+                                    Text("Select Registered Supplier:", color = TextSecondary, style = KadeText.caption)
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                                     ) {
                                         suppliers.take(3).forEach { sup ->
                                             val isSel = selectedSupplier?.id == sup.id
@@ -399,8 +397,7 @@ fun LowStockRestockDialog(
                                                 label = {
                                                     Text(
                                                         sup.name.take(12),
-                                                        fontSize = 11.sp,
-                                                        fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal
+                                                        style = KadeText.caption,
                                                     )
                                                 }
                                             )
@@ -414,8 +411,8 @@ fun LowStockRestockDialog(
                                     onValueChange = { customSupplierPhone = it },
                                     label = { Text("Supplier WhatsApp / Phone Number") },
                                     placeholder = { Text("e.g. 077 123 4567") },
-                                    shape = RoundedCornerShape(12.dp),
-                                    textStyle = TextStyle(color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp),
+                                    shape = Shapes.chip,
+                                    textStyle = TextStyle(color = TextPrimary, style = KadeText.buttonSmall),
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedTextColor = TextPrimary,
                                         unfocusedTextColor = TextPrimary,
@@ -435,8 +432,8 @@ fun LowStockRestockDialog(
                                     onValueChange = { orderNote = it },
                                     label = { Text("Purchase Note / Urgency (Optional)") },
                                     placeholder = { Text("e.g. Urgent morning delivery required") },
-                                    shape = RoundedCornerShape(12.dp),
-                                    textStyle = TextStyle(color = TextPrimary, fontSize = 13.sp),
+                                    shape = Shapes.chip,
+                                    textStyle = TextStyle(color = TextPrimary, style = KadeText.rowSubtitle),
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedTextColor = TextPrimary,
                                         unfocusedTextColor = TextPrimary,
@@ -456,16 +453,15 @@ fun LowStockRestockDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 4.dp),
+                                .padding(horizontal = Spacing.xs),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Estimated PO Total:", fontSize = 13.sp, color = TextSecondary, fontWeight = FontWeight.Medium)
+                            Text("Estimated PO Total:", color = TextSecondary, style = KadeText.rowSubtitle)
                             Text(
                                 CurrencyUtils.formatLkr(totalEstimatedCost),
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = TextPrimary
+                                color = TextPrimary,
+                                style = KadeText.topBar,
                             )
                         }
                     }
@@ -474,7 +470,7 @@ fun LowStockRestockDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // Action Buttons: WhatsApp Reorder & Direct Restock
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     // 1-Tap WhatsApp Reorder
                     Button(
                         onClick = {
@@ -492,7 +488,7 @@ fun LowStockRestockDialog(
                             WhatsAppHelper.sendWhatsAppMessage(context, effectiveSupplierPhone, msg)
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = WhatsAppGreen),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = Shapes.sm,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp)
@@ -510,7 +506,7 @@ fun LowStockRestockDialog(
                     // Direct Receive / Restock Into Database
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         Button(
                             onClick = {
@@ -520,7 +516,7 @@ fun LowStockRestockDialog(
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = Shapes.chip,
                             modifier = Modifier
                                 .weight(1f)
                                 .height(46.dp)
@@ -528,13 +524,13 @@ fun LowStockRestockDialog(
                         ) {
                             Icon(Icons.Default.AddShoppingCart, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Direct Restock (+$qty)", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("Direct Restock (+$qty)", style = KadeText.rowSubtitleStrong)
                         }
 
                         if (lowStockList.size > 1) {
                             OutlinedButton(
                                 onClick = onOpenBatchReorder,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = Shapes.chip,
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(46.dp)
@@ -542,7 +538,7 @@ fun LowStockRestockDialog(
                             ) {
                                 Icon(Icons.Default.ListAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Batch All (${lowStockList.size})", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("Batch All (${lowStockList.size})", style = KadeText.rowSubtitleStrong)
                             }
                         }
                     }

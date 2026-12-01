@@ -153,13 +153,22 @@ printed as `2 Kg x 250.00`).
 
 ## Database
 
-- Version: `CURRENT_DB_VERSION = 7` — `app/src/main/java/com/example/data/db/PosDatabase.kt:32`
-- Migrations: an unbroken chain `1→2→3→4→5→6→7` — `data/db/Migrations.kt:304` (`ALL_MIGRATIONS`)
+- Version: `CURRENT_DB_VERSION = 9` — `app/src/main/java/com/example/data/db/PosDatabase.kt`
+- Migrations: an unbroken chain `1→2→…→9` — `data/db/Migrations.kt` (`ALL_MIGRATIONS`)
 - **No entity changed.** Per-option sizes and per-combination stock live in the
   existing `products.variants` TEXT column, so no migration was needed and no
   existing shop's data is touched.
 - `ownerBackupEnabled` is app preference state (DataStore), not a database
   column — see `data/cloud/CloudSettings.kt`.
+- v9 adds 19 indexes. They are declared on the entities *and* created in
+  `MIGRATION_8_9`; the two must stay identical or Room rejects the schema at
+  runtime.
+
+## Design system
+
+Every colour, size, radius and text style resolves from `ui/theme/`; every
+screen is built from `ui/design/`. See `docs/DESIGN-SYSTEM.md` for the rules, the
+palette with measured contrast, and the component catalogue.
 
 Known gap: `app/schemas/` has no exported JSON files yet. Room needs them to
 verify migrations at build time; the first machine with a JDK and the Android
@@ -188,5 +197,14 @@ brace balance and flag symbols used from another package without an import. It
 exists because Gradle cannot run in every environment.
 
 ```
-python3 tools/check_sources.py
+python3 tools/check_sources.py   # parses, and checks imports
+python3 tools/check_calls.py     # checks call sites against signatures
+python3 tools/build_image_pack.py --shop-type ELECTRONICS --photos ./photos --check
 ```
+
+`build_image_pack.py` builds and reviews product-image packs; the format is
+documented in `docs/IMAGE-PACKS.md`.
+
+`check_calls.py` is the one that catches signature drift: it builds a parameter
+table from the repository's own top-level functions and reports unknown named
+arguments, too many arguments, and required parameters that are never supplied.

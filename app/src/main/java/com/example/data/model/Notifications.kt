@@ -1,6 +1,7 @@
 package com.example.data.model
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
@@ -142,7 +143,10 @@ enum class NotificationImportance { QUIET, NORMAL, HIGH }
  * even if they were not holding the phone at the time. This is the record;
  * whether it also buzzes the phone is a separate decision.
  */
-@Entity(tableName = "notifications")
+@Entity(
+    tableName = "notifications",
+    indices = [Index(value = ["timestamp"], name = "index_notifications_timestamp")]
+)
 data class NotificationEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val type: String,

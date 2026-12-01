@@ -33,6 +33,13 @@ import com.example.ui.components.*
 import com.example.ui.theme.*
 import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.PosViewModel
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
+import com.example.ui.design.IconDisc
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 /**
  * The credit book — "who owes me money".
@@ -47,7 +54,7 @@ fun CustomersCreditScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val permissions by viewModel.permissions.collectAsState()
+    val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (permissions.cannot(Permission.MANAGE_CUSTOMERS)) {
         LockedScreenNotice(
             message = permissions.denialMessage(Permission.MANAGE_CUSTOMERS),
@@ -56,7 +63,7 @@ fun CustomersCreditScreen(
         return
     }
 
-    val customers by viewModel.customers.collectAsState()
+    val customers by viewModel.customers.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     var search by remember { mutableStateOf("") }
@@ -79,40 +86,32 @@ fun CustomersCreditScreen(
     }
     val totalOwed = remember(customers) { customers.sumOf { it.creditBalance.coerceAtLeast(0.0) } }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
-        containerColor = LightBackground,
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Credit book", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Go back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Credit book",
+                subtitle = "${customers.count { it.creditBalance > 0 }} customers owe you",
+                onBack = onBack,
+                actions = {
+                    IconDisc(
+                        icon = Icons.Default.PersonAdd,
+                        contentDescription = "New customer",
+                        size = 44.dp,
+                        tint = BrandOnPrimary,
+                        background = LocalKadeColors.current.brand,
+                        modifier = Modifier.testTag("add_customer_fab"),
+                        onClick = { showAddCustomer = true }
+                    )
+                }
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { showAddCustomer = true },
-                containerColor = BrandPrimary,
-                contentColor = BrandOnPrimary,
-                modifier = Modifier.testTag("add_customer_fab")
-            ) {
-                Icon(Icons.Default.PersonAdd, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("New customer", fontWeight = FontWeight.Bold)
-            }
-        }
     ) { padding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus),
             contentPadding = PaddingValues(top = 12.dp, bottom = 96.dp)
         ) {
             item {
@@ -134,10 +133,10 @@ fun CustomersCreditScreen(
                         value = search,
                         onValueChange = { search = it },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Search a name or phone", fontSize = 14.sp) },
+                        placeholder = { Text("Search a name or phone", style = KadeText.body) },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextMuted) },
                         singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = Shapes.sm,
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedContainerColor = LightSurface,
                             unfocusedContainerColor = LightSurface,
@@ -172,7 +171,7 @@ fun CustomersCreditScreen(
                         trailingAction = {
                             FilledTonalButton(
                                 onClick = { settling = customer },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                                 colors = ButtonDefaults.filledTonalButtonColors(
                                     containerColor = StatusGreenBg,
@@ -180,7 +179,7 @@ fun CustomersCreditScreen(
                                 ),
                                 modifier = Modifier.testTag("settle_${customer.id}")
                             ) {
-                                Text("Paid", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                Text("Paid", style = KadeText.rowSubtitleStrong)
                             }
                         }
                     )
@@ -304,7 +303,9 @@ private fun CustomerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.xl)
                 .padding(bottom = 28.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -317,18 +318,17 @@ private fun CustomerSheet(
                 ) {
                     Text(
                         customer.name.take(1).uppercase(),
-                        fontSize = 21.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = BrandPrimary
+                        color = BrandPrimary,
+                        style = KadeText.screenTitle,
                     )
                 }
                 Spacer(modifier = Modifier.width(14.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(customer.name, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+                    Text(customer.name, color = TextPrimary, style = KadeText.topBar)
                     Text(
                         customer.phone.ifBlank { "No phone saved" },
-                        fontSize = 13.sp,
-                        color = TextSecondary
+                        color = TextSecondary,
+                        style = KadeText.rowSubtitle,
                     )
                 }
             }
@@ -336,33 +336,31 @@ private fun CustomerSheet(
             Spacer(modifier = Modifier.height(18.dp))
 
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.sm,
                 color = if (customer.creditBalance > 0) StatusAmberBg else StatusGreenBg,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         if (customer.creditBalance > 0) "Owes you" else "All settled",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (customer.creditBalance > 0) StatusAmber else StatusGreen
+                        color = if (customer.creditBalance > 0) StatusAmber else StatusGreen,
+                        style = KadeText.badge,
                     )
                     Text(
                         CurrencyUtils.formatLkr(customer.creditBalance.coerceAtLeast(0.0)),
-                        fontSize = 30.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = if (customer.creditBalance > 0) StatusAmber else StatusGreen
+                        color = if (customer.creditBalance > 0) StatusAmber else StatusGreen,
+                        style = KadeText.display,
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                 if (customer.creditBalance > 0) {
                     Button(
                         onClick = onSettle,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary, contentColor = BrandOnPrimary),
                         modifier = Modifier
                             .weight(1f)
@@ -373,7 +371,7 @@ private fun CustomerSheet(
                 }
                 OutlinedButton(
                     onClick = onLend,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
@@ -386,7 +384,7 @@ private fun CustomerSheet(
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedButton(
                     onClick = onRemind,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Default.Chat, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -399,14 +397,14 @@ private fun CustomerSheet(
             SectionLabel("History")
 
             if (transactions.isEmpty()) {
-                Text("Nothing recorded yet.", fontSize = 13.sp, color = TextMuted)
+                Text("Nothing recorded yet.", color = TextMuted, style = KadeText.rowSubtitle)
             } else {
                 transactions.take(10).forEach { tx ->
                     val isPayment = tx.type.equals("PAYMENT", ignoreCase = true)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = Spacing.sm),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -419,21 +417,19 @@ private fun CustomerSheet(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 if (isPayment) "Paid you" else "Took goods",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = TextPrimary
+                                color = TextPrimary,
+                                style = KadeText.productName,
                             )
                             Text(
                                 CurrencyUtils.formatDateTime(tx.timestamp),
-                                fontSize = 11.sp,
-                                color = TextMuted
+                                color = TextMuted,
+                                style = KadeText.caption,
                             )
                         }
                         Text(
                             CurrencyUtils.formatLkr(tx.amount),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isPayment) StatusGreen else StatusAmber
+                            color = if (isPayment) StatusGreen else StatusAmber,
+                            style = KadeText.buttonSmall,
                         )
                     }
                     HorizontalDivider(color = LightBorder)
@@ -444,28 +440,27 @@ private fun CustomerSheet(
 
             if (confirmDelete) {
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     color = StatusRedBg,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
                             "Remove ${customer.name} and their history?",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = StatusRed
+                            color = StatusRed,
+                            style = KadeText.buttonSmall,
                         )
                         Spacer(modifier = Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                             Button(
                                 onClick = onDelete,
                                 colors = ButtonDefaults.buttonColors(containerColor = StatusRed, contentColor = Color.White),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f)
                             ) { Text("Yes, remove") }
                             OutlinedButton(
                                 onClick = { confirmDelete = false },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f)
                             ) { Text("Keep") }
                         }
@@ -473,7 +468,7 @@ private fun CustomerSheet(
                 }
             } else {
                 TextButton(onClick = { confirmDelete = true }) {
-                    Text("Remove this customer", color = StatusRed, fontSize = 13.sp)
+                    Text("Remove this customer", color = StatusRed, style = KadeText.rowSubtitle)
                 }
             }
         }
@@ -494,15 +489,17 @@ private fun AddCustomerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.xl)
                 .padding(bottom = 28.dp)
         ) {
-            Text("New customer", fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+            Text("New customer", color = TextPrimary, style = KadeText.topBar)
             Text(
                 "Just a name is enough. Add a phone if you want to send reminders.",
-                fontSize = 13.sp,
                 color = TextSecondary,
-                modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
+                modifier = Modifier.padding(top = 4.dp, bottom = 18.dp),
+                style = KadeText.rowSubtitle,
             )
 
             OutlinedTextField(
@@ -510,7 +507,7 @@ private fun AddCustomerSheet(
                 onValueChange = { name = it },
                 label = { Text("Name") },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("customer_name_input"),
@@ -524,7 +521,7 @@ private fun AddCustomerSheet(
                 onValueChange = { phone = it.filter { c -> c.isDigit() || c == '+' }.take(15) },
                 label = { Text("Phone (optional)") },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BrandPrimary)
@@ -535,14 +532,14 @@ private fun AddCustomerSheet(
             Button(
                 onClick = { onSave(name.trim(), phone.trim()) },
                 enabled = name.isNotBlank(),
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.sm,
                 colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp)
                     .testTag("save_customer")
             ) {
-                Text("Save customer", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Save customer", style = KadeText.button)
             }
         }
     }

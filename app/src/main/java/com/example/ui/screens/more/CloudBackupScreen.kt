@@ -38,6 +38,9 @@ import com.example.ui.viewmodel.PosViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * Owner-facing backup screen. Visible only when the provider has enabled the
@@ -54,7 +57,7 @@ fun CloudBackupScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val settings by viewModel.cloudSettings.collectAsState()
+    val settings by viewModel.cloudSettings.collectAsStateWithLifecycle()
     val cloud = settings ?: CloudSettings()
     val context = LocalContext.current
     var showAccountDialog by remember { mutableStateOf(false) }
@@ -93,29 +96,24 @@ fun CloudBackupScreen(
         }
     }
 
-    Scaffold(
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Backup & Cloud", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Cloud & Backup",
+                onBack = onBack
             )
-        },
-        containerColor = LightBackground
-    ) { padding ->
+        }
+    ) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             if (!cloud.providerEnabled) {
                 item {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = LightSurfaceVariant),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = Shapes.sm
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Icon(Icons.Default.CloudOff, contentDescription = null, tint = TextSecondary)
@@ -124,8 +122,8 @@ fun CloudBackupScreen(
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 "Ask your POS provider to activate backup and cloud for this app. The shop still records every sale on this phone.",
-                                fontSize = 13.sp,
-                                color = TextSecondary
+                                color = TextSecondary,
+                                style = KadeText.rowSubtitle,
                             )
                         }
                     }
@@ -142,25 +140,25 @@ fun CloudBackupScreen(
                 item {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = LightSurface),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = Shapes.sm
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.Cloud, contentDescription = null, tint = BrandPrimary)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Main Google account", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text("Main Google account", style = KadeText.buttonSmall)
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 "This is where the whole shop's data is stored. Staff phones feed into it with their own accounts.",
-                                fontSize = 12.sp,
-                                color = TextSecondary
+                                color = TextSecondary,
+                                style = KadeText.caption,
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             if (cloud.hub().isNotBlank()) {
                                 Text(cloud.hub(), color = BrandPrimary, fontWeight = FontWeight.SemiBold)
                             } else {
-                                Text("No main account set yet.", fontSize = 13.sp, color = StatusRed)
+                                Text("No main account set yet.", color = StatusRed, style = KadeText.rowSubtitle)
                             }
                             Spacer(modifier = Modifier.height(10.dp))
                             OutlinedButton(
@@ -179,16 +177,16 @@ fun CloudBackupScreen(
                 item {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = LightSurface),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = Shapes.sm
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Text("This phone's Google account", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            Text("This phone's Google account", style = KadeText.buttonSmall)
                             Spacer(modifier = Modifier.height(8.dp))
                             if (cloud.ownerGmail.isNotBlank()) {
                                 Text(cloud.ownerGmail, color = BrandPrimary, fontWeight = FontWeight.SemiBold)
-                                Text("This phone backs up under this account.", fontSize = 12.sp, color = TextSecondary)
+                                Text("This phone backs up under this account.", color = TextSecondary, style = KadeText.caption)
                             } else {
-                                Text("No account connected yet. Selling still works normally.", fontSize = 13.sp, color = StatusRed)
+                                Text("No account connected yet. Selling still works normally.", color = StatusRed, style = KadeText.rowSubtitle)
                             }
                             Spacer(modifier = Modifier.height(10.dp))
                             OutlinedButton(
@@ -199,6 +197,38 @@ fun CloudBackupScreen(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(if (cloud.ownerGmail.isBlank()) "Connect Google account" else "Change this phone's account")
                             }
+                        }
+                    }
+                }
+
+                // --- What a backup actually contains ------------------------
+                // The honest statement matters more than the reassuring one: a
+                // shopkeeper who has spent an afternoon photographing their
+                // stock needs to know a restore would not bring those photos
+                // back, before they rely on it.
+                item {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = LightSurface),
+                        shape = Shapes.card
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text(
+                                "What is copied",
+                                style = KadeText.buttonSmall,
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                "Products, bills, customers, credit, stock movements " +
+                                    "and settings — the database itself.",
+                                color = TextSecondary,
+                                style = KadeText.caption,
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                "Product photos and image packs are not included yet.",
+                                color = StatusAmber,
+                                style = KadeText.captionStrong,
+                            )
                         }
                     }
                 }
@@ -216,7 +246,7 @@ fun CloudBackupScreen(
                 item {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = LightSurface),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = Shapes.sm
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(
@@ -224,11 +254,11 @@ fun CloudBackupScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("Copy this shop's data", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    Text("Copy this shop's data", style = KadeText.buttonSmall)
                                     Text(
                                         "Turn it off to stop backups from this phone. Nothing is deleted.",
-                                        fontSize = 12.sp,
-                                        color = TextSecondary
+                                        color = TextSecondary,
+                                        style = KadeText.caption,
                                     )
                                 }
                                 Switch(
@@ -244,12 +274,12 @@ fun CloudBackupScreen(
                 item {
                     Card(
                         colors = CardDefaults.cardColors(containerColor = BrandSurface),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = Shapes.sm
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)
                             ) {
                                 OutlinedButton(
                                     onClick = { viewModel.backupNow() },
@@ -272,8 +302,8 @@ fun CloudBackupScreen(
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 "A backup is created before every sync. Sync runs hourly, but only when there are new changes.",
-                                fontSize = 12.sp,
-                                color = TextSecondary
+                                color = TextSecondary,
+                                style = KadeText.caption,
                             )
                         }
                     }
@@ -283,9 +313,9 @@ fun CloudBackupScreen(
                     item {
                         Card(
                             colors = CardDefaults.cardColors(containerColor = StatusAmberBg),
-                            shape = RoundedCornerShape(12.dp)
+                            shape = Shapes.chip
                         ) {
-                            Text(cloud.lastError, modifier = Modifier.padding(12.dp), color = StatusAmber, fontSize = 12.sp)
+                            Text(cloud.lastError, modifier = Modifier.padding(12.dp), color = StatusAmber, style = KadeText.caption)
                         }
                     }
                 }
@@ -306,9 +336,9 @@ fun CloudBackupScreen(
                 item {
                     Text(
                         "Google Drive holds the shop's backup copies. The shop keeps working on this phone even with no internet, and selling never waits for the cloud.",
-                        fontSize = 12.sp,
                         color = TextSecondary,
-                        modifier = Modifier.padding(horizontal = 4.dp)
+                        modifier = Modifier.padding(horizontal = Spacing.xs),
+                        style = KadeText.caption,
                     )
                 }
             }
@@ -363,18 +393,18 @@ private fun LinkedAccountsCard(
     val linked = cloud.linkedEmails()
     Card(
         colors = CardDefaults.cardColors(containerColor = LightSurface),
-        shape = RoundedCornerShape(14.dp)
+        shape = Shapes.sm
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Group, contentDescription = null, tint = BrandPrimary)
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Linked team accounts", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Linked team accounts", style = KadeText.buttonSmall)
                     Text(
                         "Staff back up with their own Gmail, not yours.",
-                        fontSize = 12.sp,
-                        color = TextSecondary
+                        color = TextSecondary,
+                        style = KadeText.caption,
                     )
                 }
                 TextButton(onClick = onAdd) {
@@ -388,21 +418,21 @@ private fun LinkedAccountsCard(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     "No staff accounts linked. Link a staff member's Gmail so their phone backs up under their own account.",
-                    fontSize = 12.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.caption,
                 )
             } else {
                 Spacer(modifier = Modifier.height(6.dp))
                 linked.forEach { email ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                        modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xxsPlus)
                     ) {
                         Icon(Icons.Default.AccountCircle, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(email, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                        Text(email, modifier = Modifier.weight(1f), style = KadeText.rowSubtitle)
                         TextButton(onClick = { onRemove(email) }) {
-                            Text("Remove", fontSize = 12.sp, color = StatusRed)
+                            Text("Remove", color = StatusRed, style = KadeText.caption)
                         }
                     }
                 }
@@ -424,15 +454,15 @@ private fun SyncHistoryCard(
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = LightSurface),
-        shape = RoundedCornerShape(14.dp)
+        shape = Shapes.sm
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.History, contentDescription = null, tint = BrandPrimary)
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Hour-by-hour data", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text("Each copy is one snapshot of the shop.", fontSize = 12.sp, color = TextSecondary)
+                    Text("Hour-by-hour data", style = KadeText.buttonSmall)
+                    Text("Each copy is one snapshot of the shop.", color = TextSecondary, style = KadeText.caption)
                 }
                 TextButton(onClick = onRefresh, enabled = !loading) {
                     Icon(Icons.Default.Refresh, contentDescription = null, Modifier.size(16.dp))
@@ -445,12 +475,12 @@ private fun SyncHistoryCard(
 
             when {
                 loading -> {
-                    Text("Reading the shared Drive folder…", fontSize = 12.sp, color = TextSecondary)
+                    Text("Reading the shared Drive folder…", color = TextSecondary, style = KadeText.caption)
                 }
 
                 driveFiles != null -> {
                     if (driveFiles.isEmpty()) {
-                        Text("No snapshots in Drive yet. Tap Sync now to create the first one.", fontSize = 12.sp, color = TextSecondary)
+                        Text("No snapshots in Drive yet. Tap Sync now to create the first one.", color = TextSecondary, style = KadeText.caption)
                     } else {
                         driveFiles.take(25).forEach { file ->
                             HistoryRow(name = file.name, whenText = driveTime(file.modifiedTime))
@@ -470,7 +500,7 @@ private fun SyncHistoryCard(
                 }
 
                 else -> {
-                    Text("No history yet. Syncs will appear here as they happen.", fontSize = 12.sp, color = TextSecondary)
+                    Text("No history yet. Syncs will appear here as they happen.", color = TextSecondary, style = KadeText.caption)
                 }
             }
         }
@@ -481,7 +511,7 @@ private fun SyncHistoryCard(
 private fun HistoryRow(name: String, whenText: String, detail: String = "", ok: Boolean = true) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+        modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xxsPlus)
     ) {
         Box(
             modifier = Modifier.size(8.dp).clip(CircleShape)
@@ -489,12 +519,12 @@ private fun HistoryRow(name: String, whenText: String, detail: String = "", ok: 
         )
         Spacer(modifier = Modifier.width(8.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(name, style = KadeText.captionStrong)
             if (detail.isNotBlank()) {
-                Text(detail, fontSize = 11.sp, color = TextSecondary)
+                Text(detail, color = TextSecondary, style = KadeText.caption)
             }
         }
-        Text(whenText, fontSize = 11.sp, color = TextSecondary)
+        Text(whenText, color = TextSecondary, style = KadeText.caption)
     }
 }
 
@@ -504,7 +534,7 @@ private fun StatusCard(cloud: CloudSettings) {
     val lastSync = cloud.lastSyncAt.takeIf { it > 0L }?.let { timestamp(it) }
     Card(
         colors = CardDefaults.cardColors(containerColor = LightSurfaceVariant),
-        shape = RoundedCornerShape(14.dp)
+        shape = Shapes.sm
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -524,10 +554,10 @@ private fun StatusCard(cloud: CloudSettings) {
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Text("Last backup: ${lastBackup ?: "Not yet"}", fontSize = 13.sp, color = TextSecondary)
-            Text("Last sync: ${lastSync ?: "Not yet"}", fontSize = 13.sp, color = TextSecondary)
-            Text("Device: ${cloud.deviceName.ifBlank { "This phone" }}", fontSize = 13.sp, color = TextSecondary)
-            Text("Shared folder: arro-pos-${cloud.shopKey.ifBlank { "…" }}", fontSize = 11.sp, color = TextMuted)
+            Text("Last backup: ${lastBackup ?: "Not yet"}", color = TextSecondary, style = KadeText.rowSubtitle)
+            Text("Last sync: ${lastSync ?: "Not yet"}", color = TextSecondary, style = KadeText.rowSubtitle)
+            Text("Device: ${cloud.deviceName.ifBlank { "This phone" }}", color = TextSecondary, style = KadeText.rowSubtitle)
+            Text("Shared folder: arro-pos-${cloud.shopKey.ifBlank { "…" }}", color = TextMuted, style = KadeText.caption)
         }
     }
 }
@@ -548,26 +578,26 @@ fun ConnectAccountDialog(
             Column {
                 Text(
                     "Choose the Google account that should be used. Sync runs hourly only when new changes exist.",
-                    fontSize = 13.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.rowSubtitle,
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 if (accounts.isNotEmpty()) {
-                    Text("Accounts on this device", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("Accounts on this device", style = KadeText.rowSubtitleStrong)
                     Spacer(modifier = Modifier.height(6.dp))
                     accounts.take(6).forEach { email ->
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             color = if (settings.ownerGmail.equals(email, true)) BrandSurface else LightSurfaceVariant,
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { onSelect(email) }
+                            modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xxsPlus).clickable { onSelect(email) }
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.mdMinus),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(Icons.Default.AccountCircle, contentDescription = null, tint = BrandPrimary)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(email, fontSize = 14.sp)
+                                Text(email, style = KadeText.body)
                             }
                         }
                     }
@@ -580,7 +610,7 @@ fun ConnectAccountDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = Shapes.xs
                 )
             }
         },
@@ -614,26 +644,26 @@ private fun LinkGmailDialog(
             Column {
                 Text(
                     "Pick a staff member's Gmail. Their phone will back up under their own account and feed into the main account.",
-                    fontSize = 13.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.rowSubtitle,
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 if (candidates.isNotEmpty()) {
-                    Text("Accounts on this device", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("Accounts on this device", style = KadeText.rowSubtitleStrong)
                     Spacer(modifier = Modifier.height(6.dp))
                     candidates.take(6).forEach { email ->
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             color = LightSurfaceVariant,
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { onSelect(email) }
+                            modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xxsPlus).clickable { onSelect(email) }
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.mdMinus),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(Icons.Default.AccountCircle, contentDescription = null, tint = BrandPrimary)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(email, fontSize = 14.sp)
+                                Text(email, style = KadeText.body)
                             }
                         }
                     }
@@ -646,7 +676,7 @@ private fun LinkGmailDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
+                    shape = Shapes.xs
                 )
             }
         },
@@ -673,7 +703,7 @@ fun ProviderCloudScreen(
     viewModel: PosViewModel,
     onDismiss: () -> Unit
 ) {
-    val settings by viewModel.cloudSettings.collectAsState()
+    val settings by viewModel.cloudSettings.collectAsStateWithLifecycle()
     val cloud = settings ?: CloudSettings()
     var unlocked by remember { mutableStateOf(viewModel.isProviderUnlocked || cloud.providerAccessCodeHash.isBlank()) }
     var email by remember { mutableStateOf("") }
@@ -683,7 +713,7 @@ fun ProviderCloudScreen(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface)
         ) {
             Column(
@@ -697,7 +727,7 @@ fun ProviderCloudScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Provider access", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text("Provider access", style = KadeText.topBar)
                     IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, contentDescription = "Close") }
                 }
 
@@ -708,7 +738,7 @@ fun ProviderCloudScreen(
                         label = { Text("Provider Gmail") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = Shapes.xs
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     AppTextField(
@@ -721,7 +751,7 @@ fun ProviderCloudScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     if (error.isNotBlank()) {
-                        Text(error, color = StatusRed, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                        Text(error, color = StatusRed, modifier = Modifier.padding(top = 6.dp), style = KadeText.caption)
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
@@ -745,8 +775,8 @@ fun ProviderCloudScreen(
 
                     Text(
                         "This controls cloud backup and Google Drive sync. The owner can only connect accounts and press Backup/Sync.",
-                        fontSize = 13.sp,
-                        color = TextSecondary
+                        color = TextSecondary,
+                        style = KadeText.rowSubtitle,
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
@@ -755,8 +785,8 @@ fun ProviderCloudScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Enable backup & cloud", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text("Owner sees Backup/Sync and can connect a Gmail", fontSize = 11.sp, color = TextSecondary)
+                            Text("Enable backup & cloud", style = KadeText.buttonSmall)
+                            Text("Owner sees Backup/Sync and can connect a Gmail", color = TextSecondary, style = KadeText.caption)
                         }
                         Switch(checked = enabled, onCheckedChange = { enabled = it })
                     }
@@ -767,7 +797,7 @@ fun ProviderCloudScreen(
                         label = { Text("Provider Gmail") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = Shapes.xs
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     AppTextField(
@@ -786,8 +816,8 @@ fun ProviderCloudScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Hourly sync", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text("Only when there are new changes", fontSize = 11.sp, color = TextSecondary)
+                            Text("Hourly sync", style = KadeText.buttonSmall)
+                            Text("Only when there are new changes", color = TextSecondary, style = KadeText.caption)
                         }
                         Switch(checked = hourly, onCheckedChange = { hourly = it })
                     }
@@ -797,13 +827,13 @@ fun ProviderCloudScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Daily backup", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text("Keep rolling safety copies on this phone", fontSize = 11.sp, color = TextSecondary)
+                            Text("Daily backup", style = KadeText.buttonSmall)
+                            Text("Keep rolling safety copies on this phone", color = TextSecondary, style = KadeText.caption)
                         }
                         Switch(checked = daily, onCheckedChange = { daily = it })
                     }
                     if (cloud.lastError.isNotBlank()) {
-                        Text(cloud.lastError, color = StatusAmber, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                        Text(cloud.lastError, color = StatusAmber, modifier = Modifier.padding(top = 6.dp), style = KadeText.caption)
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(

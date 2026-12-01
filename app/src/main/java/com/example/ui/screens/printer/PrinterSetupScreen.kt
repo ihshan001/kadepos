@@ -41,6 +41,9 @@ import com.example.ui.components.PrimaryActionButton
 import com.example.ui.components.SectionLabel
 import com.example.ui.theme.*
 import com.example.ui.viewmodel.PosViewModel
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * Real printer setup. Nothing here pretends: if no printer answers, the user is
@@ -54,10 +57,10 @@ fun PrinterSetupScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val status by viewModel.printerStatus.collectAsState()
-    val bluetoothPrinters by viewModel.bluetoothPrinters.collectAsState()
-    val wifiPrinters by viewModel.wifiPrinters.collectAsState()
-    val isScanning by viewModel.isScanningPrinters.collectAsState()
+    val status by viewModel.printerStatus.collectAsStateWithLifecycle()
+    val bluetoothPrinters by viewModel.bluetoothPrinters.collectAsStateWithLifecycle()
+    val wifiPrinters by viewModel.wifiPrinters.collectAsStateWithLifecycle()
+    val isScanning by viewModel.isScanningPrinters.collectAsStateWithLifecycle()
 
     var tab by remember { mutableIntStateOf(if (profile?.printerConnectionType == "WIFI") 1 else 0) }
     var manualIp by remember { mutableStateOf("") }
@@ -77,29 +80,21 @@ fun PrinterSetupScreen(
         if (viewModel.hasBluetoothPermission()) viewModel.refreshBluetoothPrinters()
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
-        containerColor = LightBackground,
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Printer", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Go back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Printer",
+                onBack = onBack
             )
         }
-    ) { padding ->
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             ConnectionStatusCard(
                 status = status,
@@ -112,11 +107,11 @@ fun PrinterSetupScreen(
             // Paper size
             Column {
                 SectionLabel("Paper size")
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     listOf("58mm", "80mm").forEach { width ->
                         val selected = (profile?.printerPaperWidth ?: "58mm") == width
                         Card(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = Shapes.sm,
                             colors = CardDefaults.cardColors(
                                 containerColor = if (selected) BrandSurface else LightSurface
                             ),
@@ -136,8 +131,8 @@ fun PrinterSetupScreen(
                                 Text(width, fontWeight = FontWeight.Bold, color = TextPrimary)
                                 Text(
                                     if (width == "58mm") "Pocket printers" else "Counter printers",
-                                    fontSize = 11.sp,
-                                    color = TextSecondary
+                                    color = TextSecondary,
+                                    style = KadeText.caption,
                                 )
                             }
                         }
@@ -148,7 +143,7 @@ fun PrinterSetupScreen(
             // Auto print
             profile?.let { p ->
                 Card(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = Shapes.sm,
                     colors = CardDefaults.cardColors(containerColor = LightSurface),
                     border = BorderStroke(1.dp, LightBorder)
                 ) {
@@ -162,8 +157,8 @@ fun PrinterSetupScreen(
                             Text("Print as soon as paid", fontWeight = FontWeight.Bold, color = TextPrimary)
                             Text(
                                 "No extra tap after taking the money",
-                                fontSize = 12.sp,
-                                color = TextSecondary
+                                color = TextSecondary,
+                                style = KadeText.caption,
                             )
                         }
                         Switch(
@@ -267,7 +262,7 @@ private fun ConnectionStatusCard(
     val isLive = status is PrinterStatus.Connected || status is PrinterStatus.Printing
 
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = Shapes.md,
         colors = CardDefaults.cardColors(containerColor = LightSurface),
         border = BorderStroke(1.dp, if (isLive) BrandPrimary else LightBorder)
     ) {
@@ -288,7 +283,7 @@ private fun ConnectionStatusCard(
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(headline, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+                    Text(headline, color = TextPrimary, style = KadeText.button)
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
                         Box(
                             modifier = Modifier
@@ -297,17 +292,17 @@ private fun ConnectionStatusCard(
                                 .background(dotColour)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(detail, fontSize = 12.sp, color = TextSecondary, lineHeight = 16.sp)
+                        Text(detail, color = TextSecondary, lineHeight = 16.sp, style = KadeText.caption)
                     }
                 }
             }
 
             if (isLive) {
                 Spacer(modifier = Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                     Button(
                         onClick = onTestPrint,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                         modifier = Modifier
                             .weight(1f)
@@ -315,18 +310,18 @@ private fun ConnectionStatusCard(
                     ) {
                         Icon(Icons.Default.Receipt, contentDescription = null, modifier = Modifier.size(17.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Test page", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Test page", style = KadeText.rowSubtitleStrong)
                     }
                     OutlinedButton(
                         onClick = onDisconnect,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Disconnect", fontSize = 13.sp)
+                        Text("Disconnect", style = KadeText.rowSubtitle)
                     }
                 }
                 TextButton(onClick = onForget, modifier = Modifier.padding(top = 2.dp)) {
-                    Text("Forget this printer", fontSize = 12.sp, color = StatusRed)
+                    Text("Forget this printer", color = StatusRed, style = KadeText.caption)
                 }
             }
         }
@@ -343,7 +338,7 @@ private fun BluetoothSection(
     onConnect: (PrinterDevice) -> Unit,
     onOpenSettings: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         if (!hasPermission) {
             HintCard(
                 text = "Arro-POS needs permission to use Bluetooth so it can talk to your printer.",
@@ -382,7 +377,7 @@ private fun BluetoothSection(
 
         OutlinedButton(
             onClick = onRefresh,
-            shape = RoundedCornerShape(12.dp),
+            shape = Shapes.chip,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("refresh_bluetooth")
@@ -407,7 +402,7 @@ private fun WifiSection(
     onConnect: (PrinterDevice) -> Unit,
     onConnectManual: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         HintCard(
             text = "Your printer and this phone must be on the same Wi-Fi. Most network printers use port 9100.",
             tone = HintTone.INFO
@@ -417,13 +412,13 @@ private fun WifiSection(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
                 CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = BrandPrimary)
                 Spacer(modifier = Modifier.width(10.dp))
-                Text("Searching your Wi-Fi…", fontSize = 13.sp, color = TextSecondary)
+                Text("Searching your Wi-Fi…", color = TextSecondary, style = KadeText.rowSubtitle)
             }
         }
 
@@ -446,7 +441,7 @@ private fun WifiSection(
         Button(
             onClick = onScan,
             enabled = !isScanning,
-            shape = RoundedCornerShape(12.dp),
+            shape = Shapes.chip,
             colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
             modifier = Modifier
                 .fillMaxWidth()
@@ -461,17 +456,17 @@ private fun WifiSection(
 
         SectionLabel("Or type the address")
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
             OutlinedTextField(
                 value = manualIp,
                 onValueChange = onManualIpChange,
                 modifier = Modifier
                     .weight(2f)
                     .testTag("manual_ip"),
-                placeholder = { Text("192.168.1.50", fontSize = 14.sp) },
+                placeholder = { Text("192.168.1.50", style = KadeText.body) },
                 label = { Text("IP address") },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BrandPrimary)
             )
@@ -481,7 +476,7 @@ private fun WifiSection(
                 modifier = Modifier.weight(1f),
                 label = { Text("Port") },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp),
+                shape = Shapes.chip,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BrandPrimary)
             )
@@ -490,7 +485,7 @@ private fun WifiSection(
         OutlinedButton(
             onClick = onConnectManual,
             enabled = manualIp.isNotBlank(),
-            shape = RoundedCornerShape(12.dp),
+            shape = Shapes.chip,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("connect_manual_wifi")
@@ -507,7 +502,7 @@ private fun PrinterRow(
     onConnect: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         colors = CardDefaults.cardColors(
             containerColor = if (isConnected) BrandSurface else LightSurface
         ),
@@ -527,29 +522,28 @@ private fun PrinterRow(
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(printer.name, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TextPrimary)
+                Text(printer.name, color = TextPrimary, style = KadeText.rowTitle)
                 Text(
                     if (printer.transport == PrinterTransport.WIFI) {
                         "${printer.address}:${printer.port}"
                     } else {
                         printer.address
                     },
-                    fontSize = 12.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.caption,
                 )
             }
             if (isConnected) {
-                Surface(shape = RoundedCornerShape(20.dp), color = StatusGreenBg) {
+                Surface(shape = Shapes.panel, color = StatusGreenBg) {
                     Text(
                         "Connected",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
                         color = StatusGreen,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = Spacing.mdMinus, vertical = Spacing.xs),
+                        style = KadeText.badge,
                     )
                 }
             } else {
-                Text("Connect", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = BrandPrimary)
+                Text("Connect", color = BrandPrimary, style = KadeText.rowSubtitleStrong)
             }
         }
     }

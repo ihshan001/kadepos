@@ -8,6 +8,8 @@ import com.example.data.cloud.CloudSettings
 import com.example.data.cloud.CloudSettingsRepository
 import com.example.data.cloud.CloudSyncScheduler
 import com.example.data.db.PosDatabase
+import com.example.data.imagepack.ImagePackFormat
+import com.example.data.imagepack.ImagePackInstaller
 import com.example.data.model.BusinessProfileEntity
 import com.example.data.model.CashRegisterShiftEntity
 import com.example.data.model.CustomerEntity
@@ -20,6 +22,7 @@ import com.example.data.model.PurchaseItemEntity
 import com.example.data.model.SaleEntity
 import com.example.data.model.SaleItemEntity
 import com.example.data.model.StaffEntity
+import com.example.data.model.TodaySummary
 import com.example.data.model.SupplierEntity
 import com.example.data.model.AuditLogEntity
 import com.example.data.model.NotificationEntity
@@ -48,19 +51,29 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.runtime.Immutable
 
+/**
+ * One line on the current bill.
+ *
+ * Deliberately immutable. These used to be `var`, which defeated Compose's
+ * equality skipping for the whole cart and made "who changed this line" a
+ * question with no answer. Every update now goes through `copy()`, so a cart
+ * change produces a genuinely new list and the UI recomposes exactly once.
+ */
+@Immutable
 data class CartItem(
     val productId: Long? = null,
     val name: String,
     /** What this line is actually being sold at. Editable: retail haggling is normal. */
-    var unitPrice: Double,
+    val unitPrice: Double,
     /** The catalogue price, kept so the receipt and reports can show a markdown. */
     val listPrice: Double = unitPrice,
     val costPrice: Double = 0.0,
-    var quantity: Double = 1.0,
-    var discount: Double = 0.0,
+    val quantity: Double = 1.0,
+    val discount: Double = 0.0,
     val unit: String = "Piece",
-    var note: String = ""
+    val note: String = ""
 ) {
     val lineTotal: Double
         get() = ((unitPrice * quantity) - discount).coerceAtLeast(0.0)
@@ -98,6 +111,8 @@ enum class MoreDestination {
     PRINTER,
     ACTIVITY_LOG,
     CLOUD,
+    /** Install or share the product photo pack for this shop type. */
+    PRODUCT_IMAGES,
     SETTINGS
 }
 
@@ -118,9 +133,16 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
     /** Real Bluetooth / Wi-Fi thermal printing. */
     val printerService = PrinterService(application)
 
+    /**
+     * Installs image packs, sharing the same DAO as the repository so a pack
+     * install is the same transaction log as every other product write.
+     */
+    private val imagePackInstaller: ImagePackInstaller
+
     init {
         val db = PosDatabase.getDatabase(application)
         repository = PosRepository(db.posDao())
+        imagePackInstaller = ImagePackInstaller(application, db.posDao())
 
         viewModelScope.launch {
             // Make sure a profile row always exists so the setup wizard has
@@ -240,8 +262,19 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
     private val _selectedTab = MutableStateFlow(PosTab.SELL)
     val selectedTab = _selectedTab.asStateFlow()
 
-    private val _moreDestination = MutableStateFlow<MoreDestination?>(null)
-    val moreDestination = _moreDestination.asStateFlow()
+    /**
+     * Screens the owner has opened from the More hub, most recent last.
+     *
+     * A single value cannot express "Reports, then a cash drawer, then a bill":
+     * going back would jump straight to the hub and lose the place they were
+     * reading. Keeping the trail means the back gesture does what it says.
+     */
+    private val _moreStack = MutableStateFlow<List<MoreDestination>>(emptyList())
+
+    /** The sub-screen currently showing, or null for the hub itself. */
+    val moreDestination = _moreStack
+        .map { it.lastOrNull() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** An option item the Items tab asked the Sell tab to open. */
     private val _pendingVariantProductId = MutableStateFlow<Long?>(null)
@@ -257,6 +290,46 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _selectedCustomer = MutableStateFlow<CustomerEntity?>(null)
     val selectedCustomer = _selectedCustomer.asStateFlow()
+
+    /**
+     * What the floating cart bar needs to draw itself.
+     *
+     * The bar lives in the app shell (it is shared by every tab), but the numbers
+     * come from whichever screen owns the bill. Keeping it in one small state
+     * object avoids passing three separate flows through MainActivity.
+     */
+    data class CartBarState(
+        val visible: Boolean = false,
+        val itemCount: Int = 0,
+        val total: Double = 0.0
+    )
+
+    private val _cartBar = MutableStateFlow(CartBarState())
+    val cartBar = _cartBar.asStateFlow()
+
+    /** Set by the Sell screen so the app-level cart bar can open the cart sheet. */
+    var requestOpenCart: (() -> Unit)? = null
+
+    /** Set by the Sell screen so the raised centre Scan button can open the
+     *  scanner. A function rather than a flag because the scanner is screen state. */
+    var requestScan: (() -> Unit)? = null
+
+    fun updateCartBar(visible: Boolean, itemCount: Int, total: Double) {
+        val next = CartBarState(visible = visible, itemCount = itemCount, total = total)
+        if (_cartBar.value != next) _cartBar.value = next
+    }
+
+    /**
+     * Today's takings, aggregated in SQL.
+     *
+     * One flow, one query, independent of how much history the shop has. The Sell
+     * header reads this instead of filtering the whole sales list in composition.
+     */
+    val todaySummary: StateFlow<TodaySummary> = repository.todaySummary().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = TodaySummary()
+    )
 
     private val _billDiscount = MutableStateFlow(0.0)
     val billDiscount = _billDiscount.asStateFlow()
@@ -524,7 +597,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
         val who = permissions.value
         _signedInStaffId.value = null
         _selectedTab.value = PosTab.SELL
-        _moreDestination.value = null
+        _moreStack.value = emptyList()
         viewModelScope.launch {
             repository.recordAudit(who.staffId, who.staffName, "LOGOUT", "${who.staffName} signed out")
         }
@@ -549,7 +622,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectTab(tab: PosTab) {
         _selectedTab.value = tab
-        _moreDestination.value = null
+        _moreStack.value = emptyList()
     }
 
     /**
@@ -561,7 +634,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
     fun openVariantPickerOnSellTab(productId: Long) {
         _pendingVariantProductId.value = productId
         _selectedTab.value = PosTab.SELL
-        _moreDestination.value = null
+        _moreStack.value = emptyList()
     }
 
     /** The Sell tab has taken over the request; drop it so it fires once. */
@@ -570,11 +643,25 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun navigateMore(dest: MoreDestination) {
-        _moreDestination.value = dest
+        // Re-selecting something already on the trail is navigation, not a new
+        // entry: it moves to the top rather than growing the stack.
+        _moreStack.value = _moreStack.value.filter { it != dest } + dest
     }
 
+    /**
+     * Back one step. Returns false when there was nowhere to go, so the caller
+     * can let the system handle back instead of swallowing it.
+     */
+    fun goBackInMore(): Boolean {
+        val current = _moreStack.value
+        if (current.isEmpty()) return false
+        _moreStack.value = current.dropLast(1)
+        return true
+    }
+
+    /** Straight to the hub, whatever depth the owner had reached. */
     fun clearMoreDestination() {
-        _moreDestination.value = null
+        _moreStack.value = emptyList()
     }
 
     fun setOnboardingStep(step: Int) {
@@ -759,7 +846,10 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
         val customer = _selectedCustomer.value
         val cashier = profile.value?.activeStaffName ?: "Staff"
         val cashierId = profile.value?.activeStaffId ?: 1L
-        val invoiceNo = CurrencyUtils.generateInvoiceNumber()
+        // A real per-day sequence, backed by a UNIQUE index (schema v9), so two
+        // bills can never share a number. Formatting only - the repository owns
+        // the counter.
+        val invoiceNo = repository.nextInvoiceNumber()
 
         val sale = SaleEntity(
             invoiceNumber = invoiceNo,
@@ -1005,6 +1095,8 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
         isFavourite: Boolean,
         subCategory: String = "",
         variants: String = "",
+        /** Absolute path to a product photo copied into app storage, or "". */
+        imageUrl: String = "",
         /**
          * Opening count per purchasable combination, keyed by
          * [VariantCatalog.comboKey]. Comes straight from the combination table
@@ -1042,6 +1134,9 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
                         lowStockThreshold = lowStock,
                         isTracked = isTracked,
                         isFavourite = isFavourite,
+                        // An empty value means the owner removed the photo, which
+                        // must clear it rather than keep the old one.
+                        imageUrl = imageUrl,
                         updatedAt = System.currentTimeMillis()
                     )
                     repository.updateProduct(updated)
@@ -1080,7 +1175,8 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
                     currentStock = openingStock,
                     lowStockThreshold = lowStock,
                     isTracked = isTracked,
-                    isFavourite = isFavourite
+                    isFavourite = isFavourite,
+                    imageUrl = imageUrl
                 )
                 val parentId = repository.insertProductWithOpeningStock(parent)
 
@@ -2057,7 +2153,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
             _showSaleSuccessDialog.value = false
             clearCart()
             _selectedTab.value = PosTab.SELL
-            _moreDestination.value = null
+            _moreStack.value = emptyList()
             _onboardingStep.value = 1
             showMessage("All data removed. Let's set the shop up again.")
         }
@@ -2329,4 +2425,107 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Google accounts on this phone, so the owner does not need to type an address. */
     fun googleAccounts(): List<String> = cloudRepo.googleAccounts()
+    // ------------------------------------------------------------------
+    // Product image packs
+    // ------------------------------------------------------------------
+
+    /** How far a pack install has got, or null when nothing is running. */
+    private val _imagePackProgress = MutableStateFlow<ImagePackInstaller.Progress?>(null)
+    val imagePackProgress: StateFlow<ImagePackInstaller.Progress?> =
+        _imagePackProgress.asStateFlow()
+
+    private val _imagePackResult = MutableStateFlow<ImagePackInstaller.Result?>(null)
+    val imagePackResult: StateFlow<ImagePackInstaller.Result?> = _imagePackResult.asStateFlow()
+
+    private val _imagePackError = MutableStateFlow<String?>(null)
+    val imagePackError: StateFlow<String?> = _imagePackError.asStateFlow()
+
+    fun clearImagePackMessage() {
+        _imagePackError.value = null
+        _imagePackResult.value = null
+    }
+
+    /** Reads a chosen pack so the screen can show what it contains first. */
+    suspend fun inspectImagePack(uri: android.net.Uri): ImagePackFormat.Manifest? =
+        imagePackInstaller.inspect(uri).getOrElse { failure ->
+            _imagePackError.value = failure.message ?: "That pack could not be read."
+            null
+        }
+
+    /**
+     * Installs a chosen pack for the shop type this shop is set up as.
+     *
+     * The type comes from the saved profile rather than the screen, so a pack
+     * can never be installed against a different catalogue.
+     */
+    fun installImagePack(uri: android.net.Uri) {
+        val shopType = profile.value?.shopTypeKey.orEmpty()
+        if (shopType.isBlank()) {
+            _imagePackError.value = "Finish setting up your shop type first."
+            return
+        }
+        viewModelScope.launch {
+            clearImagePackMessage()
+            _imagePackProgress.value = ImagePackInstaller.Progress(0, 0)
+            val outcome = imagePackInstaller.install(uri, shopType) { done ->
+                _imagePackProgress.value = done
+            }
+            _imagePackProgress.value = null
+            outcome
+                .onSuccess { _imagePackResult.value = it }
+                .onFailure { _imagePackError.value = it.message ?: "That pack could not be installed." }
+        }
+    }
+
+    /**
+     * Writes the photos this phone already has into a shareable pack file.
+     *
+     * One counter installs a pack, then exports it to the second counter. No
+     * internet and no account needed.
+     */
+    suspend fun exportImagePack(): android.net.Uri? {
+        val shopType = profile.value?.shopTypeKey.orEmpty()
+        if (shopType.isBlank()) {
+            _imagePackError.value = "Finish setting up your shop type first."
+            return null
+        }
+        // Called from the screen's composition scope, which runs on the main
+        // thread. Zipping hundreds of photos there would freeze the UI for
+        // seconds, so the whole build moves to IO.
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                val db = PosDatabase.getDatabase(appContext)
+                val products = db.posDao().getAllProductsSync()
+                val manifest = ImagePackFormat.buildManifest(appContext.filesDir, shopType, products)
+                if (manifest.entries.isEmpty()) {
+                    _imagePackError.value = "There are no pack photos on this phone yet."
+                    return null
+                }
+                val out = java.io.File(
+                    appContext.cacheDir,
+                    "kadepos_${shopType.lowercase()}_photos.zip"
+                )
+                java.util.zip.ZipOutputStream(out.outputStream().buffered()).use { zip ->
+                    zip.putNextEntry(java.util.zip.ZipEntry(ImagePackFormat.MANIFEST_NAME))
+                    zip.write(runCatching { ImagePackFormat.toJson(manifest) }.getOrThrow().toByteArray())
+                    zip.closeEntry()
+                    for (entry in manifest.entries) {
+                        val source = java.io.File(appContext.filesDir, entry.file)
+                        if (!source.exists()) continue
+                        zip.putNextEntry(java.util.zip.ZipEntry(entry.file))
+                        source.inputStream().use { it.copyTo(zip) }
+                        zip.closeEntry()
+                    }
+                }
+                androidx.core.content.FileProvider.getUriForFile(
+                    appContext,
+                    appContext.packageName + ".fileprovider",
+                    out
+                )
+            }.getOrElse {
+                _imagePackError.value = "Could not build the pack file."
+                null
+            }
+        }
+    }
 }

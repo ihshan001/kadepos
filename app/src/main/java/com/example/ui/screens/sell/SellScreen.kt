@@ -79,6 +79,72 @@ import com.example.ui.util.ReceiptItemData
 import com.example.ui.util.receiptDesign
 import com.example.ui.viewmodel.CartItem
 import com.example.ui.viewmodel.PosViewModel
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import java.io.File
+import java.util.Locale
+import androidx.compose.material.icons.filled.LocalCafe
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Smartphone
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Cable
+import androidx.compose.material.icons.filled.LocalGroceryStore
+import androidx.compose.material.icons.filled.Checkroom
+import androidx.compose.material.icons.filled.Medication
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.CallSplit
+import androidx.compose.material.icons.filled.PauseCircleFilled
+import com.example.ui.design.HeroActionCard
+import com.example.ui.design.IconDisc
+import com.example.ui.design.KadeCard
+import com.example.ui.design.KadeFilterChip
+import com.example.ui.design.KadeIcons
+import com.example.ui.design.KadePrimaryButton
+import com.example.ui.design.KadeTextLink
+import com.example.ui.design.MediaTile
+import com.example.ui.design.PageScreen
+import com.example.ui.design.PillTone
+import com.example.ui.design.ShopHeader
+import com.example.ui.design.StatusPill
+import com.example.ui.theme.KadeText
+import com.example.ui.theme.LocalKadeColors
+import com.example.ui.theme.Screen
+import com.example.ui.theme.Shapes
+import com.example.ui.theme.Sizes
+import com.example.ui.theme.Spacing
+import com.example.ui.theme.tileColorFor
+import com.example.ui.viewmodel.PosTab
+import com.example.ui.viewmodel.MoreDestination
 
 /** Horizontal breathing room used by the sell canvas. */
 private val SCREEN_PADDING = 14.dp
@@ -118,6 +184,26 @@ private fun parseVariantOptions(product: ProductEntity): List<Pair<String, Doubl
             if (name.isBlank()) null else name to (parts.getOrNull(1)?.toDoubleOrNull() ?: product.sellingPrice)
         }
 
+// -------------------------------------------------------------------------------------
+// The Sell screen — the app's home.
+//
+// Rebuilt to the approved design: shop header, two hero actions, search field,
+// category pills, a two-up product grid and a floating cart bar over a floating
+// navigation bar.
+//
+// Three performance faults in the old version are fixed here structurally
+// rather than patched:
+//
+//  1. The grid is no longer a LazyVerticalGrid nested inside a LazyColumn. The
+//     whole screen is one LazyVerticalGrid with span-aware items, so both axes
+//     keep virtualisation and the cart/footers are items rather than a second
+//     scroll container.
+//  2. Cart quantities are a Map<Long, Double> built once per change, instead of
+//     a linear `cart.find { }` executed inside every card.
+//  3. Filtering and today's totals are derived state keyed only on what they
+//     actually depend on, not recomputed on every recomposition.
+// -------------------------------------------------------------------------------------
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SellScreen(
@@ -144,13 +230,14 @@ fun SellScreen(
     var showHeldListDialog by remember { mutableStateOf(false) }
     var showCheckoutSheet by remember { mutableStateOf(false) }
     var showShiftOverviewDialog by remember { mutableStateOf(false) }
+    var showCartSheet by remember { mutableStateOf(false) }
     var editingCartItemIndex by remember { mutableStateOf<Int?>(null) }
     var unknownBarcode by remember { mutableStateOf<String?>(null) }
     var variantPickerProduct by remember { mutableStateOf<ProductEntity?>(null) }
 
     // The Items tab sends an item with options here rather than leaving the
     // owner to find it again; open its picker as soon as we arrive.
-    val pendingVariantProductId by viewModel.pendingVariantProductId.collectAsState()
+    val pendingVariantProductId by viewModel.pendingVariantProductId.collectAsStateWithLifecycle()
     LaunchedEffect(pendingVariantProductId, products) {
         val wanted = pendingVariantProductId ?: return@LaunchedEffect
         val product = products.firstOrNull { it.id == wanted }
@@ -160,38 +247,47 @@ fun SellScreen(
         viewModel.consumePendingVariantProduct()
     }
 
-    val permissions by viewModel.permissions.collectAsState()
-
-    val lastCompletedSale by viewModel.lastCompletedSale.collectAsState()
-    val lastCompletedItems by viewModel.lastCompletedItems.collectAsState()
-    val showSaleSuccessDialog by viewModel.showSaleSuccessDialog.collectAsState()
-    val sales by viewModel.sales.collectAsState()
-    val lowStockProducts by viewModel.lowStockProducts.collectAsState()
-    val heldSales by viewModel.heldSales.collectAsState()
-    val suppliers by viewModel.suppliers.collectAsState()
+    val lastCompletedSale by viewModel.lastCompletedSale.collectAsStateWithLifecycle()
+    val lastCompletedItems by viewModel.lastCompletedItems.collectAsStateWithLifecycle()
+    val showSaleSuccessDialog by viewModel.showSaleSuccessDialog.collectAsStateWithLifecycle()
+    val lowStockProducts by viewModel.lowStockProducts.collectAsStateWithLifecycle()
+    val heldSales by viewModel.heldSales.collectAsStateWithLifecycle()
+    val suppliers by viewModel.suppliers.collectAsStateWithLifecycle()
+    // Read once at the top level: this used to be collected inside an `if`
+    // block further down, which silently breaks recomposition ordering.
+    val allCustomers by viewModel.customers.collectAsStateWithLifecycle()
+    // The revenue chart inside the shift dialog needs the individual bills. That
+    // list is only collected while the dialog is actually open, so the Sell
+    // screen does not pay for it on every keystroke.
+    val salesForChart by if (showShiftOverviewDialog) {
+        viewModel.sales.collectAsStateWithLifecycle()
+    } else {
+        remember { mutableStateOf(emptyList<SaleEntity>()) }
+    }
 
     var productForLowStockRestock by remember { mutableStateOf<ProductEntity?>(null) }
     var showBatchReorderDialog by remember { mutableStateOf(false) }
 
-    val todayDate = remember { CurrencyUtils.formatDateOnly(System.currentTimeMillis()) }
-    val todaySalesList = remember(sales, todayDate) {
-        sales.filter { CurrencyUtils.formatDateOnly(it.timestamp) == todayDate && it.status != "VOID" }
+    // ---- Derived state ----------------------------------------------------
+    // Cart quantities by product id: one pass instead of one scan per card.
+    val cartQtyById = remember(cart) {
+        cart.mapNotNull { line -> line.productId?.let { it to line.quantity } }.toMap()
     }
-    val todayTotalSales = remember(todaySalesList) { todaySalesList.sumOf { it.totalAmount } }
-    val todayCashSales = remember(todaySalesList) { todaySalesList.filter { it.paymentMethod == "CASH" }.sumOf { it.totalAmount } }
-    val todayCreditSales = remember(todaySalesList) { todaySalesList.filter { it.paymentMethod == "CREDIT" }.sumOf { it.totalAmount } }
-    val todayOrderCount = todaySalesList.size
+    val cartItemCount = remember(cart) { cart.sumOf { it.quantity.toInt() } }
+    val subtotal = remember(cart) { cart.sumOf { it.lineTotal } }
+    val totalAmount = remember(subtotal, billDiscount) { (subtotal - billDiscount).coerceAtLeast(0.0) }
 
-    // Categories come from the shop's own products only, so a grocery never
-    // sees pharmacy sections. Sub-category paths are listed as their own chips,
-    // allowing deep drill-down (Food > Rice dishes > Biriyani) while the parent
-    // category chip still shows everything underneath it. The row scrolls.
+    // Today's takings come from the database aggregate, not from filtering the
+    // entire sales history in composition on every frame.
+    val todaySummary by viewModel.todaySummary.collectAsStateWithLifecycle()
+
+    // Categories from this shop's own products only.
     val categories = remember(products) {
         val paths = products.mapNotNull { p ->
-            val path = listOf(p.category, p.subCategory)
+            listOf(p.category, p.subCategory)
                 .filter { it.isNotBlank() }
                 .joinToString(" > ")
-            path.ifBlank { null }
+                .ifBlank { null }
         }
         buildList {
             add(ALL_CATEGORY)
@@ -201,36 +297,22 @@ fun SellScreen(
         }
     }
 
-    val categoryListState = rememberLazyListState()
+    val parentProducts = remember(products) { catalogParentRows(products) }
 
-    // If the chosen category disappears (shop type changed, product deleted),
-    // quietly fall back to All rather than showing an empty grid.
-    LaunchedEffect(categories) {
-        if (selectedCategory !in categories) selectedCategory = ALL_CATEGORY
-    }
-
-    // Scroll the chosen chip into view so the selection is never off-screen.
-    LaunchedEffect(selectedCategory, categories) {
-        val index = categories.indexOf(selectedCategory)
-        if (index >= 0) categoryListState.animateScrollToItem(index)
-    }
-
-    val filteredProducts = remember(products, searchQuery, selectedCategory) {
-        val base = catalogParentRows(products)
-        fun matches(p: ProductEntity): Boolean =
-            p.name.contains(searchQuery, ignoreCase = true) ||
-                p.barcode.contains(searchQuery, ignoreCase = true) ||
-                p.sku.contains(searchQuery, ignoreCase = true) ||
-                p.category.contains(searchQuery, ignoreCase = true) ||
-                p.subCategory.contains(searchQuery, ignoreCase = true)
+    val filteredProducts = remember(parentProducts, products, searchQuery, selectedCategory) {
+        val base = parentProducts
+        fun ProductEntity.matches(q: String) =
+            name.contains(q, ignoreCase = true) ||
+                barcode.contains(q, ignoreCase = true) ||
+                category.contains(q, ignoreCase = true) ||
+                subCategory.contains(q, ignoreCase = true)
 
         if (searchQuery.isNotBlank()) {
-            // A typed option like "Basmati" should surface the Rice parent so
-            // the shopkeeper can pick the size/portion through the normal dialog.
+            val q = searchQuery.trim()
             val parentsOfMatchedVariants = products
-                .filter { it.isVariant && matches(it) }
+                .filter { it.isVariant && it.matches(q) }
                 .mapNotNull { parentOfVariant(products, it) }
-            (base.filter { matches(it) } + parentsOfMatchedVariants)
+            (base.filter { it.matches(q) } + parentsOfMatchedVariants)
                 .distinctBy { it.id }
                 .sortedBy { it.name }
         } else {
@@ -249,550 +331,255 @@ fun SellScreen(
         }
     }
 
-    val subtotal = remember(cart) { cart.sumOf { it.lineTotal } }
-    val totalAmount = remember(subtotal, billDiscount) { (subtotal - billDiscount).coerceAtLeast(0.0) }
+    // A function so both the grid and the cart sheet add items the same way.
+    val addProduct: (ProductEntity) -> Unit = remember(products) {
+        { product ->
+            if (hasVariantOptions(products, product)) {
+                variantPickerProduct = product
+            } else {
+                viewModel.addToCart(product)
+            }
+        }
+    }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = profile?.name.orEmpty(),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(StatusGreen)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "${profile?.activeStaffName ?: "Staff"}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = TextSecondary
-                            )
-                        }
-                    }
+    val shopName = profile?.name.orEmpty().ifBlank { "Your shop" }
+    val staffName = profile?.activeStaffName.orEmpty()
+    val hasProducts = parentProducts.isNotEmpty()
+
+    // ---- Layout -----------------------------------------------------------
+    PageScreen(
+        // Cart bar (72) + nav bar (64) + the floating Scan disc overlap (14).
+        contentBottomPadding = if (cart.isNotEmpty()) Sizes.cartBar + Sizes.navBar + 20.dp else 0.dp,
+        header = {
+            ShopHeader(
+                shopName = shopName,
+                staffName = staffName,
+                isOnline = true,
+                onMenu = onOpenMore,
+                onSearch = { searchFocusRequester.requestFocus() },
+                onAlerts = {
+                    viewModel.selectTab(PosTab.MORE)
+                    viewModel.navigateMore(MoreDestination.ALERTS)
                 },
-                actions = {
-                    // Today's Sales Pill (Compact, opens full breakdown)
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = BrandSurface,
-                        border = CardDefaults.outlinedCardBorder(),
-                        modifier = Modifier
-                            .padding(end = 4.dp)
-                            .clickable { showShiftOverviewDialog = true }
-                            .testTag("today_shift_pill")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Assessment, contentDescription = "Today Sales", tint = BrandPrimary, modifier = Modifier.size(15.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                CurrencyUtils.formatLkr(todayTotalSales),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = BrandPrimary
-                            )
-                        }
-                    }
-
-                    // Low Stock Alert Pill (Only shown if low stock items exist)
-                    if (lowStockProducts.isNotEmpty()) {
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = StatusRedBg,
-                            border = CardDefaults.outlinedCardBorder(),
-                            modifier = Modifier
-                                .padding(end = 4.dp)
-                                .clickable { productForLowStockRestock = lowStockProducts.firstOrNull() }
-                                .testTag("low_stock_pill")
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.WarningAmber, contentDescription = "Low Stock Alert", tint = StatusRed, modifier = Modifier.size(14.dp))
-                                Spacer(modifier = Modifier.width(3.dp))
-                                Text(
-                                    "${lowStockProducts.size} Low",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = StatusRed
-                                )
-                            }
-                        }
-                    }
-
-                    IconButton(
-                        onClick = { quickPrefillName = ""; quickPrefillBarcode = null; showQuickSaleDialog = true },
-                        modifier = Modifier.testTag("quick_sale_icon_button")
-                    ) {
-                        Icon(Icons.Default.FlashOn, contentDescription = "Quick Add", tint = BrandPrimary)
-                    }
-
-                    IconButton(
-                        onClick = onOpenMore,
-                        modifier = Modifier.testTag("menu_button")
-                    ) {
-                        Icon(Icons.Default.Menu, contentDescription = "Menu", tint = TextPrimary)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+                alertCount = lowStockProducts.size,
+                onProfile = onOpenMore
             )
-        },
-        containerColor = LightBackground
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
+        }
+    ) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = Screen.gutter,
+                end = Screen.gutter,
+                top = Spacing.xs,
+                bottom = Spacing.xxl
+            ),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            // Main Sales Canvas
-            LazyColumn(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = SCREEN_PADDING, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                // 1. Search Bar with Barcode Scanner & Clear Buttons
-                item {
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("search_product_input"),
-                        placeholder = { Text("Search by name or barcode", fontSize = 13.sp) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(20.dp)) },
-                        trailingIcon = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (searchQuery.isNotBlank()) {
-                                    IconButton(onClick = { searchQuery = "" }) {
-                                        Icon(Icons.Default.Clear, contentDescription = "Clear", modifier = Modifier.size(18.dp))
-                                    }
-                                }
-                                IconButton(
-                                    onClick = { showBarcodeDialog = true },
-                                    modifier = Modifier.testTag("barcode_scanner_button")
-                                ) {
-                                    Icon(Icons.Default.QrCodeScanner, contentDescription = "Barcode Scan", tint = BrandPrimary, modifier = Modifier.size(20.dp))
-                                }
-                            }
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        singleLine = true,
-                        textStyle = TextStyle(color = Color.Black, fontWeight = FontWeight.Medium, fontSize = 14.sp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.Black,
-                            unfocusedTextColor = Color.Black,
-                            focusedContainerColor = LightSurface,
-                            unfocusedContainerColor = LightSurface
-                        )
+            // 1. Hero actions.
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    HeroActionCard(
+                        title = "Quick Add",
+                        subtitle = "Add product by barcode",
+                        icon = KadeIcons.Bolt,
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            quickPrefillName = ""
+                            quickPrefillBarcode = null
+                            showQuickSaleDialog = true
+                        }
+                    )
+                    HeroActionCard(
+                        title = "Walk In",
+                        subtitle = "New customer sale",
+                        icon = KadeIcons.WalkIn,
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            viewModel.selectCustomer(null)
+                            viewModel.showMessage("Walk-in customer")
+                        }
                     )
                 }
+            }
 
-                // 2. Quick action shortcuts: Quick Sale, Quick Item, Customer, Parked bills.
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = BrandSurface,
-                            border = CardDefaults.outlinedCardBorder(),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable {
-                                    quickPrefillName = ""
-                                    quickPrefillBarcode = null
-                                    showQuickSaleDialog = true
-                                }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.AddCircleOutline, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(15.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Quick Add", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = BrandPrimary)
-                            }
-                        }
+            // 2. Search field.
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                KadeSearchField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it; selectedCategory = ALL_CATEGORY },
+                    placeholder = "Search products, barcode or category…",
+                    onScan = { showBarcodeDialog = true },
+                    onCamera = { showCameraScannerDialog = true },
+                    focusRequester = searchFocusRequester
+                )
+            }
 
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = LightSurface,
-                            border = CardDefaults.outlinedCardBorder(),
-                            modifier = Modifier
-                                .weight(1.1f)
-                                .clickable { showCustomerPicker = true }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.PersonOutline, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(15.dp))
-                                Spacer(modifier = Modifier.width(3.dp))
-                                Text(
-                                    text = selectedCustomer?.name?.take(10) ?: "Walk-in",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = TextPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+            // 3. Category pills.
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    // The grid already applies the gutter; negate it so the row
+                    // can scroll edge to edge with its own padding inside.
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .layout { measurable, constraints ->
+                            val extra = Screen.gutter.roundToPx() * 2
+                            val placeable = measurable.measure(
+                                constraints.copy(
+                                    maxWidth = constraints.maxWidth + extra,
+                                    minWidth = constraints.maxWidth + extra
                                 )
-                            }
-                        }
-
-                        if (heldSales.isNotEmpty()) {
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = Color(0xFFEFF6FF),
-                                border = CardDefaults.outlinedCardBorder(),
-                                modifier = Modifier
-                                    .clickable { showHeldListDialog = true }
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.Default.PauseCircleFilled, contentDescription = null, tint = Color(0xFF2563EB), modifier = Modifier.size(15.dp))
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text("${heldSales.size} Parked", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2563EB))
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // 3. Category chips.
-                // The parent LazyColumn insets everything by 14dp, which boxed
-                // this row in and made the last chip look cut off. Negating that
-                // inset lets the row run the full width of the screen and scroll
-                // edge to edge, with the 14dp moved inside as content padding so
-                // the first and last chips still sit correctly when at rest.
-                item {
-                    LazyRow(
-                        state = categoryListState,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .layout { measurable, constraints ->
-                                val extra = SCREEN_PADDING.roundToPx() * 2
-                                val placeable = measurable.measure(
-                                    constraints.copy(
-                                        maxWidth = constraints.maxWidth + extra,
-                                        minWidth = constraints.maxWidth + extra
-                                    )
-                                )
-                                layout(placeable.width, placeable.height) {
-                                    placeable.place(-SCREEN_PADDING.roundToPx(), 0)
-                                }
-                            },
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        contentPadding = PaddingValues(horizontal = SCREEN_PADDING)
-                    ) {
-                        items(categories, key = { it }) { cat ->
-                            val isSelected = selectedCategory == cat
-                            Surface(
-                                shape = RoundedCornerShape(20.dp),
-                                color = if (isSelected) BrandPrimary else LightSurface,
-                                border = if (isSelected) null else CardDefaults.outlinedCardBorder(),
-                                modifier = Modifier
-                                    .height(36.dp)
-                                    .clickable {
-                                        selectedCategory = cat
-                                        searchQuery = ""
-                                    }
-                            ) {
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier
-                                        .fillMaxHeight()
-                                        .padding(horizontal = 16.dp)
-                                ) {
-                                    Text(
-                                        text = cat,
-                                        fontSize = 13.sp,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = TextOverflow.Visible,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) BrandOnPrimary else TextPrimary
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // 4. Products Grid Section
-                if (searchQuery.isNotBlank() && filteredProducts.isEmpty()) {
-                    item {
-                        Card(
-                            shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = BrandSurface),
-                            border = CardDefaults.outlinedCardBorder(),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Text(
-                                    text = "No exact product found for \"$searchQuery\"",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp,
-                                    color = TextPrimary
-                                )
-                                Text(
-                                    text = "It is not in your catalogue yet. Add it as a new item and categorise it later.",
-                                    fontSize = 11.sp,
-                                    color = TextSecondary,
-                                    modifier = Modifier.padding(top = 2.dp, bottom = 10.dp)
-                                )
-
-                                Button(
-                                    onClick = {
-                                        quickPrefillName = searchQuery
-                                        quickPrefillBarcode = null
-                                        showQuickSaleDialog = true
-                                    },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary)
-                                ) {
-                                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Add \"$searchQuery\" as a new item", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    item {
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(max = if (cart.isEmpty()) 420.dp else 220.dp)
-                        ) {
-                            items(filteredProducts, key = { it.id }) { product ->
-                                val cartQty = cart.find { it.productId == product.id }?.quantity ?: 0.0
-                                val hasVariants = hasVariantOptions(products, product)
-                                ProductQuickCard(
-                                    product = product,
-                                    cartQty = cartQty,
-                                    hasVariants = hasVariants,
-                                    onAdd = {
-                                        if (hasVariants) {
-                                            variantPickerProduct = product
-                                        } else {
-                                            viewModel.addToCart(product)
-                                        }
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // 5. Current Bill Header & Controls
-                item {
-                    HorizontalDivider(color = LightBorder, modifier = Modifier.padding(vertical = 2.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                "CURRENT BILL",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = TextPrimary
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Badge(containerColor = if (cart.isNotEmpty()) BrandPrimary else TextMuted) {
-                                Text("${cart.sumOf { it.quantity.toInt() }} items", color = BrandOnPrimary, fontSize = 10.sp)
+                            layout(placeable.width, placeable.height) {
+                                placeable.place(-Screen.gutter.roundToPx(), 0)
                             }
-                        }
-
-                        if (cart.isNotEmpty()) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                AssistChip(
-                                    onClick = { showDiscountDialog = true },
-                                    label = { Text(if (billDiscount > 0) "-${CurrencyUtils.formatLkr(billDiscount)}" else "+ Disc", fontSize = 11.sp) },
-                                    leadingIcon = { Icon(Icons.Default.Percent, contentDescription = null, modifier = Modifier.size(12.dp)) }
-                                )
-                                AssistChip(
-                                    onClick = { showBillNoteDialog = true },
-                                    label = { Text(if (billNote.isBlank()) "Note" else "Note ✓", fontSize = 11.sp) },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Description,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(12.dp)
-                                        )
-                                    }
-                                )
-                                AssistChip(
-                                    onClick = { showHoldDialog = true },
-                                    label = { Text("Hold", fontSize = 11.sp) },
-                                    leadingIcon = { Icon(Icons.Default.Pause, contentDescription = null, modifier = Modifier.size(12.dp)) }
-                                )
-                                TextButton(
-                                    onClick = { viewModel.clearCart() },
-                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
-                                ) {
-                                    Text("Clear", color = StatusRed, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                }
+                        },
+                    contentPadding = PaddingValues(horizontal = Screen.gutter)
+                ) {
+                    items(categories, key = { it }) { cat ->
+                        KadeFilterChip(
+                            label = cat,
+                            selected = selectedCategory == cat,
+                            icon = categoryIcon(cat),
+                            onClick = {
+                                selectedCategory = cat
+                                searchQuery = ""
                             }
-                        }
-                    }
-
-                    // The note stays with the bill, so say so where it is set.
-                    if (billNote.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = BrandSurface,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { showBillNoteDialog = true }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    Icons.Default.Description,
-                                    contentDescription = null,
-                                    tint = BrandPrimary,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    billNote,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = BrandPrimaryDark,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // 6. Cart Items List
-                if (cart.isEmpty()) {
-                    item {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = LightSurface,
-                            border = CardDefaults.outlinedCardBorder(),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = TextMuted, modifier = Modifier.size(24.dp))
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Column {
-                                    Text("Cart is empty", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TextPrimary)
-                                    Text("Tap any product above, scan barcode, or use Quick Add to sell.", fontSize = 11.sp, color = TextSecondary)
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    itemsIndexed(cart) { index, item ->
-                        CartItemRow(
-                            item = item,
-                            onQtyChange = { newQty -> viewModel.updateCartItemQuantity(index, newQty) },
-                            onRemove = { viewModel.removeFromCart(index) },
-                            onEdit = { editingCartItemIndex = index }
                         )
                     }
                 }
             }
 
-            // 7. Sticky checkout bar. Sits flush against the bottom navigation
-            // with no gap: the parent Scaffold already reserves that space, so
-            // this Surface must not add an inset of its own.
-            Surface(
-                color = LightSurface,
-                shadowElevation = 12.dp,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                    HorizontalDivider(color = LightBorder, thickness = 1.dp)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    if (billDiscount > 0) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text("Subtotal: ${CurrencyUtils.formatLkr(subtotal)}", fontSize = 11.sp, color = TextSecondary)
-                            Text("Discount: -${CurrencyUtils.formatLkr(billDiscount)}", fontSize = 11.sp, color = StatusGreen, fontWeight = FontWeight.Bold)
+            // 4. "Products" header with a manage link.
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = Spacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        if (searchQuery.isNotBlank()) "Results" else "Products",
+                        style = KadeText.section,
+                        color = LocalKadeColors.current.textPrimary
+                    )
+                    KadeTextLink(
+                        text = "See all",
+                        icon = KadeIcons.ChevronRight,
+                        onClick = {
+                            viewModel.selectTab(PosTab.PRODUCTS)
                         }
-                        Spacer(modifier = Modifier.height(2.dp))
-                    }
+                    )
+                }
+            }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text("TOTAL AMOUNT", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = TextSecondary)
-                            Text(
-                                CurrencyUtils.formatLkr(totalAmount),
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                                color = BrandPrimary
-                            )
-                        }
+            // 5. Empty states.
+            if (filteredProducts.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    NoProductsCard(
+                        query = searchQuery,
+                        hasAnyProducts = hasProducts,
+                        onAdd = {
+                            quickPrefillName = searchQuery.trim()
+                            quickPrefillBarcode = null
+                            showQuickSaleDialog = true
+                        },
+                        onOpenItems = { viewModel.selectTab(PosTab.PRODUCTS) }
+                    )
+                }
+            }
 
-                        Button(
-                            onClick = { showCheckoutSheet = true },
-                            enabled = cart.isNotEmpty(),
-                            colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .height(48.dp)
-                                .testTag("charge_button")
-                        ) {
-                            Text(
-                                if (cart.isNotEmpty()) "CHARGE ${CurrencyUtils.formatLkr(totalAmount)}" else "CHARGE",
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(Icons.Default.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
-                        }
-                    }
+            // 6. The grid.
+            items(filteredProducts, key = { it.id }) { product ->
+                ProductGridCard(
+                    product = product,
+                    cartQty = cartQtyById[product.id] ?: 0.0,
+                    hasVariants = hasVariantOptions(products, product),
+                    onClick = { addProduct(product) },
+                    onFavourite = {
+                        viewModel.saveProduct(
+                            id = product.id,
+                            name = product.name,
+                            sellingPrice = product.sellingPrice,
+                            costPrice = product.costPrice,
+                            barcode = product.barcode,
+                            sku = product.sku,
+                            category = product.category,
+                            unit = product.unit,
+                            openingStock = product.currentStock,
+                            lowStock = product.lowStockThreshold,
+                            isTracked = product.isTracked,
+                            isFavourite = !product.isFavourite,
+                            subCategory = product.subCategory,
+                            variants = product.variants,
+                            imageUrl = product.imageUrl
+                        )
+                    },
+                    onMore = { viewModel.selectTab(PosTab.PRODUCTS) }
+                )
+            }
+
+            // 7. Parked bills, if any. Kept at the bottom of the catalogue so
+            //    it never pushes the products down.
+            if (heldSales.isNotEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    ParkedBillsBanner(count = heldSales.size) { showHeldListDialog = true }
                 }
             }
         }
     }
 
-    // --- Dialogs & BottomSheets ---
+    // ---- Floating cart + navigation ---------------------------------------
+    // The cart bar and nav bar live in the app-level shell; this screen only
+    // needs to hand the current totals up. They are rendered by ArroPosApp so
+    // every tab shares the same bar.
+    LaunchedEffect(cartItemCount, totalAmount, cart.isNotEmpty()) {
+        viewModel.updateCartBar(
+            visible = cart.isNotEmpty(),
+            itemCount = cartItemCount,
+            total = totalAmount
+        )
+    }
+    LaunchedEffect(Unit) {
+        viewModel.requestOpenCart = { showCartSheet = true }
+        viewModel.requestScan = { showCameraScannerDialog = true }
+    }
+    // Clear the callbacks when the screen leaves so the app-level buttons never
+    // hold a reference to a disposed composition.
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.requestOpenCart = null
+            viewModel.requestScan = null
+        }
+    }
 
-    // Tapping a bill line opens the editor: quantity, real selling price, discount.
+    // ---- Cart sheet -------------------------------------------------------
+    if (showCartSheet) {
+        CartSheet(
+            cart = cart,
+            billDiscount = billDiscount,
+            billNote = billNote,
+            selectedCustomer = selectedCustomer,
+            subtotal = subtotal,
+            total = totalAmount,
+            onQuantity = { index, qty -> viewModel.updateCartItemQuantity(index, qty) },
+            onEdit = { editingCartItemIndex = it },
+            onRemove = { viewModel.removeFromCart(it) },
+            onDiscount = { showDiscountDialog = true },
+            onNote = { showBillNoteDialog = true },
+            onHold = { showHoldDialog = true },
+            onCustomer = { showCustomerPicker = true },
+            onClear = { viewModel.clearCart() },
+            onCheckout = { showCartSheet = false; showCheckoutSheet = true },
+            onDismiss = { showCartSheet = false }
+        )
+    }
+
+    // ---- Dialogs & sheets -------------------------------------------------
     editingCartItemIndex?.let { index ->
         cart.getOrNull(index)?.let { line ->
             EditCartLineSheet(
@@ -810,12 +597,12 @@ fun SellScreen(
 
     if (showShiftOverviewDialog) {
         TodayShiftOverviewDialog(
-            todayDate = todayDate,
-            totalSales = todayTotalSales,
-            orderCount = todayOrderCount,
-            cashSales = todayCashSales,
-            creditSales = todayCreditSales,
-            sales = sales,
+            todayDate = CurrencyUtils.formatDateOnly(System.currentTimeMillis()),
+            totalSales = todaySummary.total,
+            orderCount = todaySummary.count,
+            cashSales = todaySummary.cash,
+            creditSales = todaySummary.credit,
+            sales = salesForChart,
             onDismiss = { showShiftOverviewDialog = false }
         )
     }
@@ -834,17 +621,9 @@ fun SellScreen(
     if (showBarcodeDialog) {
         BarcodeEntryDialog(
             onBarcodeEntered = { barcode ->
-                // Looks the code up in this shop's own catalogue. If it isn't
-                // there we open Quick Add pre-filled instead of inventing a price.
                 viewModel.addProductByBarcode(
                     barcode,
-                    onFound = { found ->
-                        if (hasVariantOptions(products, found)) {
-                            variantPickerProduct = found
-                        } else {
-                            viewModel.addToCart(found)
-                        }
-                    },
+                    onFound = addProduct,
                     onMissing = { missing ->
                         unknownBarcode = missing
                         quickPrefillBarcode = missing
@@ -867,13 +646,7 @@ fun SellScreen(
             onCodeScanned = { code ->
                 viewModel.addProductByBarcode(
                     code,
-                    onFound = { found ->
-                        if (hasVariantOptions(products, found)) {
-                            variantPickerProduct = found
-                        } else {
-                            viewModel.addToCart(found)
-                        }
-                    },
+                    onFound = addProduct,
                     onMissing = { missing ->
                         unknownBarcode = missing
                         quickPrefillBarcode = missing
@@ -895,17 +668,16 @@ fun SellScreen(
         VariantPickerDialog(
             parent = parent,
             children = variantChildrenOf(products, parent),
-            addedCount = cart.count { it.productId == parent.id || it.name.startsWith(parent.name) },
+            addedCount = cart.filter { line ->
+                line.productId == parent.id ||
+                    variantChildrenOf(products, parent).any { it.id == line.productId }
+            }.sumOf { it.quantity }.toInt(),
             onAddVariant = { child, qty ->
                 viewModel.addToCart(child, qty)
                 variantPickerProduct = null
             },
             onAddDefinition = { lineName, variantPrice, qty ->
-                viewModel.addQuickItemToCart(
-                    name = lineName,
-                    price = variantPrice,
-                    quantity = qty
-                )
+                viewModel.addQuickItemToCart(name = lineName, price = variantPrice, quantity = qty)
                 variantPickerProduct = null
             },
             onDismiss = { variantPickerProduct = null }
@@ -956,7 +728,7 @@ fun SellScreen(
 
     if (showCustomerPicker) {
         CustomerPickerDialog(
-            customers = viewModel.customers.collectAsState().value,
+            customers = allCustomers,
             selected = selectedCustomer,
             onSelect = {
                 viewModel.selectCustomer(it)
@@ -1059,9 +831,350 @@ fun SellScreen(
     }
 }
 
-// -------------------------------------------------------------------------------------
-// Component Views
-// -------------------------------------------------------------------------------------
+/** A small icon guess per category chip, with a neutral fallback. */
+private fun categoryIcon(category: String): ImageVector = when {
+    category.equals(ALL_CATEGORY, ignoreCase = true) -> KadeIcons.Grid
+    category.equals(FAVOURITES_CATEGORY, ignoreCase = true) -> KadeIcons.Star
+    category.contains("drink", true) || category.contains("bever", true) -> Icons.Default.LocalCafe
+    category.contains("food", true) || category.contains("rice", true) -> Icons.Default.Restaurant
+    category.contains("electron", true) || category.contains("phone", true) -> Icons.Default.Smartphone
+    category.contains("light", true) -> Icons.Default.Lightbulb
+    category.contains("cable", true) -> Icons.Default.Cable
+    category.contains("grocer", true) -> Icons.Default.LocalGroceryStore
+    category.contains("cloth", true) -> Icons.Default.Checkroom
+    category.contains("medicine", true) || category.contains("pharm", true) -> Icons.Default.Medication
+    else -> Icons.Default.Category
+}
+
+/**
+ * The search field from the design: a white pill with a leading magnifier and a
+ * scan button on the right, sitting on the pale canvas.
+ */
+@Composable
+private fun KadeSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    onScan: () -> Unit,
+    onCamera: () -> Unit,
+    focusRequester: FocusRequester
+) {
+    val colors = LocalKadeColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(Sizes.field)
+            .clip(Shapes.md)
+            .background(colors.surface)
+            .padding(start = Spacing.lg, end = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(KadeIcons.Search, contentDescription = null, tint = colors.textMuted, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(Spacing.sm))
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focusRequester)
+                .testTag("search_product_input"),
+            textStyle = KadeText.rowTitle.copy(color = colors.textPrimary),
+            cursorBrush = SolidColor(colors.brand),
+            decorationBox = { inner ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (value.isEmpty()) {
+                        Text(placeholder, style = KadeText.rowTitle, color = colors.placeholder, maxLines = 1)
+                    }
+                    inner()
+                }
+            }
+        )
+        if (value.isNotEmpty()) {
+            IconDisc(
+                icon = KadeIcons.Close,
+                contentDescription = "Clear search",
+                size = 32.dp,
+                tint = colors.textMuted,
+                background = Color.Transparent,
+                onClick = { onValueChange("") }
+            )
+        }
+        IconDisc(
+            icon = KadeIcons.Scan,
+            contentDescription = "Scan a barcode",
+            size = 40.dp,
+            tint = colors.brand,
+            background = Color.Transparent,
+            onClick = onScan
+        )
+        IconDisc(
+            icon = KadeIcons.Camera,
+            contentDescription = "Scan with the camera",
+            size = 40.dp,
+            tint = colors.textSecondary,
+            background = Color.Transparent,
+            onClick = onCamera
+        )
+    }
+}
+
+/**
+ * The product card from the design.
+ *
+ * A pale media tile holds the photo (or a drawn stand-in when the shop has none
+ * yet), the favourite heart sits top-left, an overflow dots button top-right, and
+ * a round blue add button overlaps the bottom-right of the media. Price and stock
+ * read as the two facts that matter at a glance.
+ */
+@Composable
+fun ProductGridCard(
+    product: ProductEntity,
+    cartQty: Double = 0.0,
+    hasVariants: Boolean = false,
+    onClick: () -> Unit,
+    onFavourite: () -> Unit,
+    onMore: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = LocalKadeColors.current
+    val tile = tileColorFor(product.id)
+    val inCart = cartQty > 0
+    val outOfStock = product.isTracked && product.currentStock <= 0.0
+    val lowStock = product.isTracked && !outOfStock &&
+        product.currentStock <= product.lowStockThreshold
+
+    KadeCard(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("product_card_${product.id}")
+            .then(if (outOfStock) Modifier.alpha(0.72f) else Modifier),
+        onClick = onClick
+    ) {
+        Box(modifier = Modifier.padding(Spacing.sm)) {
+            MediaTile(
+                color = if (outOfStock) colors.surfaceVariant else tile,
+                shape = Shapes.sm,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(Sizes.productMedia)
+            ) {
+                ProductImage(product = product, modifier = Modifier.fillMaxSize())
+            }
+
+            // Favourite heart, top-left.
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(Spacing.sm)
+                    .size(30.dp)
+                    .clip(Shapes.pill)
+                    .background(Color.White.copy(alpha = 0.92f))
+                    .clickable(onClick = onFavourite)
+                    .testTag("favourite_${product.id}"),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    if (product.isFavourite) KadeIcons.Favourite else KadeIcons.FavouriteBorder,
+                    contentDescription = if (product.isFavourite) "Remove from favourites" else "Add to favourites",
+                    tint = if (product.isFavourite) colors.favourite else colors.textMuted,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+
+            // Overflow dots, top-right.
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(Spacing.sm)
+                    .size(30.dp)
+                    .clip(Shapes.pill)
+                    .background(Color.White.copy(alpha = 0.92f))
+                    .clickable(onClick = onMore),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    KadeIcons.MoreVert,
+                    contentDescription = "More options",
+                    tint = colors.textSecondary,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+
+            // The add button, overlapping the media's bottom-right corner.
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = 4.dp, y = 18.dp)
+                    .size(42.dp)
+                    .shadow(6.dp, Shapes.pill, ambientColor = colors.floatingShadow, spotColor = colors.floatingShadow)
+                    .clip(Shapes.pill)
+                    .background(if (inCart) colors.green else colors.brand)
+                    .clickable(onClick = onClick)
+                    .testTag("add_${product.id}"),
+                contentAlignment = Alignment.Center
+            ) {
+                if (inCart) {
+                    Text(
+                        cartQty.trimZeros(),
+                        style = KadeText.button,
+                        color = Color.White
+                    )
+                } else {
+                    Icon(KadeIcons.Add, contentDescription = "Add to bill", tint = Color.White, modifier = Modifier.size(22.dp))
+                }
+            }
+        }
+
+        Column(modifier = Modifier.padding(start = Spacing.md, end = Spacing.md, bottom = Spacing.md)) {
+            Text(
+                product.name,
+                style = KadeText.productName,
+                color = colors.textPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                minLines = 1
+            )
+            Spacer(Modifier.height(Spacing.xs))
+            Text(
+                CurrencyUtils.formatCompact(product.sellingPrice),
+                style = KadeText.price,
+                color = colors.brand,
+                maxLines = 1
+            )
+            if (product.isTracked) {
+                Spacer(Modifier.height(Spacing.sm))
+                StatusPill(
+                    text = "${product.currentStock.trimZeros()} ${product.unit}",
+                    tone = when {
+                        outOfStock -> PillTone.RED
+                        lowStock -> PillTone.AMBER
+                        else -> PillTone.GREEN
+                    },
+                    icon = KadeIcons.Inventory
+                )
+            } else if (hasVariants) {
+                Spacer(Modifier.height(Spacing.sm))
+                StatusPill(text = "Tap to choose", tone = PillTone.BLUE, icon = Icons.Default.CallSplit)
+            }
+        }
+    }
+}
+
+/**
+ * The product image. Uses the stored image when the shop has one; otherwise
+ * draws the item's initial on the pale tile, which keeps the grid visually
+ * complete before any image bundle is imported.
+ */
+@Composable
+private fun ProductImage(product: ProductEntity, modifier: Modifier = Modifier) {
+    val colors = LocalKadeColors.current
+    if (product.imageUrl.isNotBlank()) {
+        AsyncImage(
+            model = File(product.imageUrl),
+            contentDescription = product.name,
+            contentScale = ContentScale.Fit,
+            modifier = modifier.padding(Spacing.sm)
+        )
+    } else {
+        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            Text(
+                text = product.name.firstOrNull()?.uppercase() ?: "?",
+                // The placeholder letter behind an item with no photo. It is
+                // drawn art, not text, so it uses the largest role rather than
+                // a bespoke size.
+                style = KadeText.displayLarge,
+                color = colors.textPrimary.copy(alpha = 0.22f)
+            )
+        }
+    }
+}
+
+/** Shown when the search or filter produced nothing. Offers the useful next step. */
+@Composable
+private fun NoProductsCard(
+    query: String,
+    hasAnyProducts: Boolean,
+    onAdd: () -> Unit,
+    onOpenItems: () -> Unit
+) {
+    val colors = LocalKadeColors.current
+    KadeCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Spacing.xxl),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            IconDisc(
+                icon = if (query.isBlank()) KadeIcons.Inventory else KadeIcons.Search,
+                contentDescription = null,
+                size = 56.dp
+            )
+            Spacer(Modifier.height(Spacing.md))
+            Text(
+                when {
+                    query.isNotBlank() -> "Nothing found for \u201C$query\u201D"
+                    !hasAnyProducts -> "No items yet"
+                    else -> "Nothing in this category"
+                },
+                style = KadeText.rowTitle,
+                color = colors.textPrimary,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(Spacing.xs))
+            Text(
+                if (hasAnyProducts) {
+                    "Try another word, or add it as a new item."
+                } else {
+                    "Add your first item and it will appear here."
+                },
+                style = KadeText.caption,
+                color = colors.textSecondary,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(Spacing.lg))
+            if (query.isNotBlank()) {
+                KadePrimaryButton(
+                    text = "Add \u201C$query\u201D as an item",
+                    icon = KadeIcons.Add,
+                    onClick = onAdd
+                )
+            } else {
+                KadePrimaryButton(text = "Open items", icon = KadeIcons.Add, onClick = onOpenItems)
+            }
+        }
+    }
+}
+
+/** A quiet strip that tells the owner bills are parked and can be resumed. */
+@Composable
+private fun ParkedBillsBanner(count: Int, onClick: () -> Unit) {
+    val colors = LocalKadeColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(Shapes.md)
+            .background(colors.blueBg)
+            .clickable(onClick = onClick)
+            .padding(Spacing.md),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Default.PauseCircleFilled, contentDescription = null, tint = colors.blue, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(Spacing.sm))
+        Text(
+            "$count ${if (count == 1) "bill is" else "bills are"} parked",
+            style = KadeText.rowSubtitle,
+            color = colors.blue,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(KadeIcons.ChevronRight, contentDescription = null, tint = colors.blue, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** Formats a stock quantity without a trailing ".0". */
+private fun Double.trimZeros(): String =
+    if (this % 1.0 == 0.0) this.toInt().toString() else String.format(Locale.US, "%.2f", this)
 
 @Composable
 fun ProductQuickCard(
@@ -1071,7 +1184,7 @@ fun ProductQuickCard(
     onAdd: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         colors = CardDefaults.cardColors(
             containerColor = if (cartQty > 0) BrandSurface else LightSurface
         ),
@@ -1091,12 +1204,11 @@ fun ProductQuickCard(
             ) {
                 Text(
                     text = product.name,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.rowSubtitleStrong,
                 )
                 if (product.isVariant) {
                     Spacer(modifier = Modifier.width(4.dp))
@@ -1132,12 +1244,12 @@ fun ProductQuickCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(6.dp),
+                        shape = Shapes.badge,
                         color = StatusGreenBg
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(horizontal = Spacing.xsPlus, vertical = Spacing.xxs)
                         ) {
                             Icon(
                                 Icons.Default.Check,
@@ -1148,9 +1260,8 @@ fun ProductQuickCard(
                             Spacer(modifier = Modifier.width(2.dp))
                             Text(
                                 text = "${cartQty.toInt()} in cart",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = StatusGreen
+                                color = StatusGreen,
+                                style = KadeText.badge,
                             )
                         }
                     }
@@ -1165,17 +1276,15 @@ fun ProductQuickCard(
             ) {
                 Text(
                     CurrencyUtils.formatLkr(product.sellingPrice),
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 13.sp,
-                    color = BrandPrimary
+                    color = BrandPrimary,
+                    style = KadeText.rowSubtitleStrong,
                 )
                 if (product.isTracked) {
                     val isLow = product.currentStock <= product.lowStockThreshold
                     Text(
                         "${product.currentStock.toInt()} ${product.unit}",
-                        fontSize = 10.sp,
-                        fontWeight = if (isLow) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isLow) StatusAmber else TextSecondary
+                        color = if (isLow) StatusAmber else TextSecondary,
+                        style = KadeText.caption,
                     )
                 }
             }
@@ -1183,13 +1292,13 @@ fun ProductQuickCard(
             if (hasVariants) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = Shapes.badge,
                     color = BrandSurface,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        modifier = Modifier.padding(horizontal = Spacing.smMinus, vertical = Spacing.xxs)
                     ) {
                         Icon(
                             Icons.Default.CallSplit,
@@ -1200,9 +1309,8 @@ fun ProductQuickCard(
                         Spacer(modifier = Modifier.width(3.dp))
                         Text(
                             "Tap to choose an option",
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = BrandPrimary
+                            color = BrandPrimary,
+                            style = KadeText.captionStrong,
                         )
                     }
                 }
@@ -1284,7 +1392,7 @@ fun VariantPickerDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier
                 .fillMaxWidth()
@@ -1303,24 +1411,22 @@ fun VariantPickerDialog(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             parent.name,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 17.sp,
-                            color = TextPrimary
+                            color = TextPrimary,
+                            style = KadeText.price,
                         )
                         Text(
                             "Choose what you are selling",
-                            fontSize = 11.sp,
-                            color = TextSecondary
+                            color = TextSecondary,
+                            style = KadeText.caption,
                         )
                     }
                     if (addedCount > 0) {
-                        Surface(shape = RoundedCornerShape(8.dp), color = StatusGreenBg) {
+                        Surface(shape = Shapes.tiny, color = StatusGreenBg) {
                             Text(
                                 "$addedCount in bill",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold,
                                 color = StatusGreen,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
+                                style = KadeText.badge,
                             )
                         }
                     }
@@ -1334,8 +1440,8 @@ fun VariantPickerDialog(
                 if (combos.isEmpty()) {
                     Text(
                         "This item has no options saved yet. Add them from the Items tab.",
-                        fontSize = 12.sp,
-                        color = TextSecondary
+                        color = TextSecondary,
+                        style = KadeText.caption,
                     )
                 }
 
@@ -1352,18 +1458,16 @@ fun VariantPickerDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             levelName,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
                             color = TextSecondary,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
+                            style = KadeText.badge,
                         )
                         if (chosen.size > level) {
                             Text(
                                 "Change",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
                                 color = BrandPrimary,
-                                modifier = Modifier.clickable { chosen = chosen.take(level) }
+                                modifier = Modifier.clickable { chosen = chosen.take(level) },
+                                style = KadeText.badge,
                             )
                         }
                     }
@@ -1373,8 +1477,8 @@ fun VariantPickerDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                .padding(vertical = Spacing.xs),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                         ) {
                             pair.forEach { option ->
                                 val prefix = chosen.take(level) + option
@@ -1411,7 +1515,7 @@ fun VariantPickerDialog(
                 if (complete && selectedCombo != null) {
                     Spacer(modifier = Modifier.height(14.dp))
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         color = BrandSurface,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1423,9 +1527,8 @@ fun VariantPickerDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     "${parent.name} · ${selectedCombo.displayName.replace("/", " · ")}",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp,
-                                    color = TextPrimary
+                                    color = TextPrimary,
+                                    style = KadeText.rowSubtitleStrong,
                                 )
                                 Text(
                                     when {
@@ -1433,15 +1536,14 @@ fun VariantPickerDialog(
                                         selectedStock <= 0.0 -> "None left"
                                         else -> "${selectedStock.toInt()} ${parent.unit} left"
                                     },
-                                    fontSize = 11.sp,
-                                    color = if (selectedStock != null && selectedStock <= 0.0) StatusRed else TextSecondary
+                                    color = if (selectedStock != null && selectedStock <= 0.0) StatusRed else TextSecondary,
+                                    style = KadeText.caption,
                                 )
                             }
                             Text(
                                 CurrencyUtils.formatLkr(selectedCombo.price * qty),
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 16.sp,
-                                color = BrandPrimary
+                                color = BrandPrimary,
+                                style = KadeText.button,
                             )
                         }
                     }
@@ -1451,10 +1553,10 @@ fun VariantPickerDialog(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = Shapes.chip,
                             color = LightSurfaceVariant,
                             border = CardDefaults.outlinedCardBorder()
                         ) {
@@ -1464,11 +1566,10 @@ fun VariantPickerDialog(
                                 }
                                 Text(
                                     "${qty.toInt()}",
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
                                     color = TextPrimary,
                                     modifier = Modifier.width(24.dp),
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    style = KadeText.rowTitle,
                                 )
                                 IconButton(onClick = { qty = (qty + 1).coerceAtMost(999.0) }) {
                                     Icon(Icons.Default.Add, contentDescription = "More", tint = TextPrimary)
@@ -1491,7 +1592,7 @@ fun VariantPickerDialog(
                             },
                             enabled = !soldOut,
                             colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = Shapes.chip,
                             modifier = Modifier
                                 .weight(1f)
                                 .height(50.dp)
@@ -1512,16 +1613,16 @@ fun VariantPickerDialog(
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         "Choose one from each row to see the price.",
-                        fontSize = 11.sp,
-                        color = TextMuted
+                        color = TextMuted,
+                        style = KadeText.caption,
                     )
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     "Every option keeps its own count, so selling one never takes stock from another.",
-                    fontSize = 11.sp,
-                    color = TextMuted
+                    color = TextMuted,
+                    style = KadeText.caption,
                 )
             }
         }
@@ -1548,7 +1649,7 @@ private fun OptionTile(
     val priceColor = if (outOfStock) TextMuted else BrandPrimary
 
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = Shapes.chip,
         color = container,
         border = BorderStroke(width = if (selected) 2.dp else 1.dp, color = border),
         modifier = modifier.then(
@@ -1573,29 +1674,26 @@ private fun OptionTile(
                 }
                 Text(
                     label,
-                    fontSize = 13.sp,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     color = labelColor,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    style = KadeText.rowSubtitle,
                 )
             }
             if (priceText.isNotBlank()) {
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     priceText,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = priceColor
+                    color = priceColor,
+                    style = KadeText.badge,
                 )
             }
             if (stockText.isNotBlank()) {
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     stockText,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (outOfStock) StatusRed else TextSecondary
+                    color = if (outOfStock) StatusRed else TextSecondary,
+                    style = KadeText.captionStrong,
                 )
             }
         }
@@ -1619,7 +1717,7 @@ fun TodayShiftOverviewDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier
                 .fillMaxWidth()
@@ -1632,8 +1730,8 @@ fun TodayShiftOverviewDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("TODAY'S SALES OVERVIEW", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = TextPrimary)
-                        Text(todayDate, fontSize = 11.sp, color = TextSecondary)
+                        Text("TODAY'S SALES OVERVIEW", color = TextPrimary, style = KadeText.rowTitle)
+                        Text(todayDate, color = TextSecondary, style = KadeText.caption)
                     }
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.Close, contentDescription = "Close")
@@ -1645,59 +1743,56 @@ fun TodayShiftOverviewDialog(
                 // Summary Metric Cards
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Card(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         colors = CardDefaults.cardColors(containerColor = BrandSurface),
                         border = CardDefaults.outlinedCardBorder(),
                         modifier = Modifier.weight(1.3f)
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Total Sales", fontSize = 11.sp, color = TextSecondary, fontWeight = FontWeight.Medium)
+                            Text("Total Sales", color = TextSecondary, style = KadeText.caption)
                             Text(
                                 CurrencyUtils.formatLkr(totalSales),
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 15.sp,
-                                color = BrandPrimary
+                                color = BrandPrimary,
+                                style = KadeText.rowTitle,
                             )
-                            Text("$orderCount ${if (orderCount == 1) "bill" else "bills"}", fontSize = 11.sp, color = TextSecondary)
+                            Text("$orderCount ${if (orderCount == 1) "bill" else "bills"}", color = TextSecondary, style = KadeText.caption)
                         }
                     }
 
                     Card(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         colors = CardDefaults.cardColors(containerColor = LightSurfaceVariant),
                         border = CardDefaults.outlinedCardBorder(),
                         modifier = Modifier.weight(1f)
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Cash In", fontSize = 11.sp, color = TextSecondary, fontWeight = FontWeight.Medium)
+                            Text("Cash In", color = TextSecondary, style = KadeText.caption)
                             Text(
                                 CurrencyUtils.formatLkr(cashSales),
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp,
-                                color = TextPrimary
+                                color = TextPrimary,
+                                style = KadeText.rowSubtitleStrong,
                             )
-                            Text("Collected", fontSize = 10.sp, color = StatusGreen)
+                            Text("Collected", color = StatusGreen, style = KadeText.caption)
                         }
                     }
 
                     Card(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         colors = CardDefaults.cardColors(containerColor = LightSurfaceVariant),
                         border = CardDefaults.outlinedCardBorder(),
                         modifier = Modifier.weight(1f)
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Credit/Due", fontSize = 11.sp, color = TextSecondary, fontWeight = FontWeight.Medium)
+                            Text("Credit/Due", color = TextSecondary, style = KadeText.caption)
                             Text(
                                 CurrencyUtils.formatLkr(creditSales),
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp,
-                                color = if (creditSales > 0) StatusAmber else TextPrimary
+                                color = if (creditSales > 0) StatusAmber else TextPrimary,
+                                style = KadeText.rowSubtitleStrong,
                             )
-                            Text("Receivable", fontSize = 10.sp, color = if (creditSales > 0) StatusAmber else TextMuted)
+                            Text("Receivable", color = if (creditSales > 0) StatusAmber else TextMuted, style = KadeText.caption)
                         }
                     }
                 }
@@ -1723,9 +1818,8 @@ fun TodayShiftOverviewDialog(
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             if (showChart) "Hide Revenue Chart" else "View Revenue Growth Trajectory",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = BrandPrimary
+                            color = BrandPrimary,
+                            style = KadeText.captionStrong,
                         )
                     }
                 }
@@ -1749,7 +1843,7 @@ fun TodayShiftOverviewDialog(
                 Button(
                     onClick = onDismiss,
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth().height(46.dp)
                 ) {
                     Text("DONE", fontWeight = FontWeight.Bold)
@@ -1770,7 +1864,7 @@ fun HeldSalesPickerDialog(
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier
                 .fillMaxWidth()
@@ -1783,8 +1877,8 @@ fun HeldSalesPickerDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("PARKED / HELD BILLS", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = TextPrimary)
-                        Text("${heldSales.size} parked cart(s) waiting", fontSize = 12.sp, color = TextSecondary)
+                        Text("PARKED / HELD BILLS", color = TextPrimary, style = KadeText.rowTitle)
+                        Text("${heldSales.size} parked cart(s) waiting", color = TextSecondary, style = KadeText.caption)
                     }
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.Close, contentDescription = "Close")
@@ -1795,12 +1889,12 @@ fun HeldSalesPickerDialog(
 
                 LazyColumn(
                     modifier = Modifier.heightIn(max = 280.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     items(heldSales.size) { idx ->
                         val held = heldSales[idx]
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = Shapes.chip,
                             color = LightSurfaceVariant,
                             border = CardDefaults.outlinedCardBorder(),
                             modifier = Modifier
@@ -1813,36 +1907,34 @@ fun HeldSalesPickerDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(held.label, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
+                                    Text(held.label, color = TextPrimary, style = KadeText.buttonSmall)
                                     Text(
                                         "Customer: ${held.customerName} • ${held.itemsCount} item(s)",
-                                        fontSize = 11.sp,
-                                        color = TextSecondary
+                                        color = TextSecondary,
+                                        style = KadeText.caption,
                                     )
                                     Text(
                                         CurrencyUtils.formatDateTime(held.timestamp),
-                                        fontSize = 10.sp,
-                                        color = TextMuted
+                                        color = TextMuted,
+                                        style = KadeText.caption,
                                     )
                                 }
                                 Column(horizontalAlignment = Alignment.End) {
                                     Text(
                                         CurrencyUtils.formatLkr(held.totalAmount),
-                                        fontWeight = FontWeight.ExtraBold,
-                                        fontSize = 14.sp,
-                                        color = BrandPrimary
+                                        color = BrandPrimary,
+                                        style = KadeText.buttonSmall,
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Surface(
-                                        shape = RoundedCornerShape(6.dp),
+                                        shape = Shapes.badge,
                                         color = BrandPrimary
                                     ) {
                                         Text(
                                             "RESUME",
                                             color = BrandOnPrimary,
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxsPlus),
+                                            style = KadeText.badge,
                                         )
                                     }
                                 }
@@ -1855,7 +1947,7 @@ fun HeldSalesPickerDialog(
 
                 OutlinedButton(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth().height(44.dp)
                 ) {
                     Text("Close")
@@ -1873,7 +1965,7 @@ fun CartItemRow(
     onEdit: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(12.dp),
+        shape = Shapes.chip,
         colors = CardDefaults.cardColors(containerColor = LightSurface),
         border = CardDefaults.outlinedCardBorder(),
         modifier = Modifier.fillMaxWidth()
@@ -1888,31 +1980,29 @@ fun CartItemRow(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1.2f)) {
-                Text(item.name, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = TextPrimary)
+                Text(item.name, color = TextPrimary, style = KadeText.productName)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (item.isPriceChanged) {
                         // Show the old price struck through so the change is obvious.
                         Text(
                             CurrencyUtils.formatLkr(item.listPrice),
-                            fontSize = 11.sp,
                             color = TextMuted,
-                            textDecoration = TextDecoration.LineThrough
+                            textDecoration = TextDecoration.LineThrough,
+                            style = KadeText.caption,
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                     }
                     Text(
                         CurrencyUtils.formatLkr(item.unitPrice) + if (item.discount > 0) " (-${CurrencyUtils.formatLkr(item.discount)})" else "",
-                        fontSize = 12.sp,
-                        fontWeight = if (item.isPriceChanged) FontWeight.Bold else FontWeight.Normal,
-                        color = if (item.isPriceChanged) StatusAmber else TextSecondary
+                        color = if (item.isPriceChanged) StatusAmber else TextSecondary,
+                        style = KadeText.caption,
                     )
                 }
                 // The unit travels with the line so "3 Kg" never becomes "3".
                 Text(
                     "${CurrencyUtils.trimQuantity(item.quantity)} ${item.unit}",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.captionStrong,
                 )
             }
 
@@ -1920,9 +2010,9 @@ fun CartItemRow(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(Shapes.tiny)
                     .background(LightSurfaceVariant)
-                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                    .padding(horizontal = Spacing.xs, vertical = Spacing.xxs)
             ) {
                 IconButton(
                     onClick = { onQtyChange(item.quantity - 1.0) },
@@ -1933,9 +2023,8 @@ fun CartItemRow(
 
                 Text(
                     text = "${item.quantity.toInt()}",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    modifier = Modifier.padding(horizontal = 6.dp)
+                    modifier = Modifier.padding(horizontal = Spacing.smMinus),
+                    style = KadeText.buttonSmall,
                 )
 
                 IconButton(
@@ -1950,9 +2039,8 @@ fun CartItemRow(
 
             Text(
                 CurrencyUtils.formatLkr(item.lineTotal),
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                color = TextPrimary
+                color = TextPrimary,
+                style = KadeText.buttonSmall,
             )
         }
     }
@@ -1977,7 +2065,7 @@ fun BarcodeEntryDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -1987,7 +2075,7 @@ fun BarcodeEntryDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Scan barcode", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TextPrimary)
+                    Text("Scan barcode", color = TextPrimary, style = KadeText.section)
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.Close, contentDescription = "Close")
                     }
@@ -1995,15 +2083,15 @@ fun BarcodeEntryDialog(
 
                 Text(
                     "Scan with your barcode reader, type the number, or open the in-app camera.",
-                    fontSize = 13.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.rowSubtitle,
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
 
                 FilledTonalButton(
                     onClick = onOpenCamera,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth().height(46.dp)
                 ) {
                     Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -2023,12 +2111,12 @@ fun BarcodeEntryDialog(
                     leadingIcon = {
                         Icon(Icons.Default.QrCodeScanner, contentDescription = null, tint = BrandPrimary)
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focusRequester)
                         .testTag("barcode_input"),
-                    textStyle = TextStyle(color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp),
+                    textStyle = TextStyle(color = TextPrimary, style = KadeText.topBar),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number,
                         imeAction = androidx.compose.ui.text.input.ImeAction.Done
@@ -2044,7 +2132,7 @@ fun BarcodeEntryDialog(
                 Button(
                     onClick = { if (barcode.isNotBlank()) onBarcodeEntered(barcode) },
                     enabled = barcode.isNotBlank(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -2094,7 +2182,7 @@ fun CameraScannerDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -2104,47 +2192,46 @@ fun CameraScannerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Scan barcode / QR", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TextPrimary)
+                    Text("Scan barcode / QR", color = TextPrimary, style = KadeText.section)
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.Close, contentDescription = "Close")
                     }
                 }
                 Text(
                     "Point the camera at the product code. When it is found, the item goes straight onto the bill.",
-                    fontSize = 13.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.rowSubtitle,
                 )
                 Spacer(modifier = Modifier.height(14.dp))
 
                 if (!granted) {
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         color = StatusAmberBg,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             "Camera permission is needed to scan inside the app.",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
                             color = StatusAmber,
-                            modifier = Modifier.padding(14.dp)
+                            modifier = Modifier.padding(14.dp),
+                            style = KadeText.rowSubtitleStrong,
                         )
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         OutlinedButton(
                             onClick = onUseManual,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = Shapes.chip,
                             modifier = Modifier.weight(1f)
                         ) {
                             Text("Use keyboard", fontWeight = FontWeight.Bold)
                         }
                         Button(
                             onClick = { launcher.launch(Manifest.permission.CAMERA) },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = Shapes.chip,
                             colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                             modifier = Modifier.weight(1f)
                         ) {
@@ -2153,7 +2240,7 @@ fun CameraScannerDialog(
                     }
                 } else {
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = Shapes.sm,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(260.dp)
@@ -2210,8 +2297,8 @@ fun CameraScannerDialog(
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         "If the scan is slow, tap Use keyboard instead.",
-                        fontSize = 11.sp,
-                        color = TextSecondary
+                        color = TextSecondary,
+                        style = KadeText.caption,
                     )
                     TextButton(onClick = onUseManual, modifier = Modifier.fillMaxWidth()) {
                         Text("Use keyboard entry", fontWeight = FontWeight.Bold)
@@ -2251,7 +2338,7 @@ fun QuickSaleDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -2261,7 +2348,7 @@ fun QuickSaleDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("QUICK ADD", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = TextPrimary)
+                    Text("QUICK ADD", color = TextPrimary, style = KadeText.button)
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.Close, contentDescription = "Close")
                     }
@@ -2270,18 +2357,18 @@ fun QuickSaleDialog(
                 if (prefillBarcode != null) {
                     Text(
                         "Barcode $prefillBarcode is not in your items yet. Add it here and it can be saved too.",
-                        fontSize = 13.sp,
-                        color = TextSecondary
+                        color = TextSecondary,
+                        style = KadeText.rowSubtitle,
                     )
                 } else {
-                    Text("For a busy sale — name an item or just take a total.", fontSize = 13.sp, color = TextSecondary)
+                    Text("For a busy sale — name an item or just take a total.", color = TextSecondary, style = KadeText.rowSubtitle)
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     QuickModeButton("ITEM", "Name it, price it", mode == "ITEM", { mode = "ITEM" }, Modifier.weight(1f))
                     QuickModeButton("TOTAL", "Just the amount", mode == "TOTAL", { mode = "TOTAL" }, Modifier.weight(1f))
@@ -2295,7 +2382,7 @@ fun QuickSaleDialog(
                         onValueChange = { name = it },
                         label = { Text("Item name / description") },
                         placeholder = { Text("e.g. Custom cup of tea") },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
                         textStyle = TextStyle(color = Color.Black, fontWeight = FontWeight.Medium),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -2309,10 +2396,10 @@ fun QuickSaleDialog(
                         value = priceText,
                         onValueChange = { priceText = it.filter { c -> c.isDigit() || c == '.' } },
                         label = { Text("Price (Rs.)") },
-                        leadingIcon = { Text("Rs.", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp), color = Color.Black) },
-                        shape = RoundedCornerShape(12.dp),
+                        leadingIcon = { Text("Rs.", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = Spacing.sm), color = Color.Black) },
+                        shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
-                        textStyle = TextStyle(color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 16.sp),
+                        textStyle = TextStyle(color = Color.Black, style = KadeText.button),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.Black,
                             unfocusedTextColor = Color.Black
@@ -2331,7 +2418,7 @@ fun QuickSaleDialog(
                             IconButton(onClick = { if (qty > 1) qty -= 1.0 }) {
                                 Icon(Icons.Default.Remove, contentDescription = null)
                             }
-                            Text("${qty.toInt()}", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text("${qty.toInt()}", style = KadeText.button)
                             IconButton(onClick = { qty += 1.0 }) {
                                 Icon(Icons.Default.Add, contentDescription = null)
                             }
@@ -2344,7 +2431,7 @@ fun QuickSaleDialog(
                         Checkbox(checked = saveAsPermanent, onCheckedChange = { saveAsPermanent = it })
                         Text(
                             "Also save to my items. ${name.ifBlank { "this item" }} can be categorised later.",
-                            fontSize = 13.sp
+                            style = KadeText.rowSubtitle,
                         )
                     }
                     Spacer(modifier = Modifier.height(12.dp))
@@ -2352,7 +2439,7 @@ fun QuickSaleDialog(
                         onClick = { if (price > 0) onAddItem(name.ifBlank { "Quick Item" }, price, qty, 0.0, saveAsPermanent) },
                         enabled = price > 0 && name.isNotBlank(),
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth().height(50.dp)
                     ) {
                         Text("ADD TO BILL", fontWeight = FontWeight.Bold)
@@ -2363,9 +2450,9 @@ fun QuickSaleDialog(
                         onValueChange = { amountText = it },
                         label = { Text("Amount (Rs.)") },
                         placeholder = { Text("2,500") },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
-                        textStyle = TextStyle(color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 18.sp),
+                        textStyle = TextStyle(color = Color.Black, style = KadeText.topBar),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.Black,
                             unfocusedTextColor = Color.Black
@@ -2376,16 +2463,16 @@ fun QuickSaleDialog(
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         listOf("500", "1000", "2500", "5000").forEach { preset ->
                             OutlinedButton(
                                 onClick = { amountText = preset },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(4.dp)
                             ) {
-                                Text(preset, fontSize = 11.sp)
+                                Text(preset, style = KadeText.caption)
                             }
                         }
                     }
@@ -2397,7 +2484,7 @@ fun QuickSaleDialog(
                         },
                         enabled = amountText.toDoubleOrNull() != null,
                         colors = ButtonDefaults.buttonColors(containerColor = StatusAmber, contentColor = Color.White),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth().height(50.dp)
                     ) {
                         Text("ADD TOTAL TO BILL", fontWeight = FontWeight.Bold, color = Color.White)
@@ -2417,17 +2504,17 @@ private fun QuickModeButton(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick),
-        shape = RoundedCornerShape(10.dp),
+        modifier = modifier.clip(Shapes.xs).clickable(onClick = onClick),
+        shape = Shapes.xs,
         color = if (selected) BrandPrimary else LightSurfaceVariant,
         border = if (selected) null else CardDefaults.outlinedCardBorder()
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 10.dp),
+            modifier = Modifier.padding(vertical = Spacing.mdMinus),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (selected) BrandOnPrimary else TextPrimary)
-            Text(sub, fontSize = 9.sp, color = if (selected) BrandOnPrimary.copy(alpha = 0.8f) else TextSecondary)
+            Text(label, color = if (selected) BrandOnPrimary else TextPrimary, style = KadeText.badge)
+            Text(sub, color = if (selected) BrandOnPrimary.copy(alpha = 0.8f) else TextSecondary, style = KadeText.caption)
         }
     }
 }
@@ -2456,7 +2543,7 @@ fun CustomerPickerDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier.fillMaxWidth().fillMaxHeight(0.75f)
         ) {
@@ -2466,7 +2553,7 @@ fun CustomerPickerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("SELECT CUSTOMER", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("SELECT CUSTOMER", style = KadeText.button)
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.Close, contentDescription = "Close")
                     }
@@ -2478,7 +2565,7 @@ fun CustomerPickerDialog(
                         onValueChange = { search = it },
                         placeholder = { Text("Search name or phone...") },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true
                     )
@@ -2499,16 +2586,16 @@ fun CustomerPickerDialog(
                         }
                     }
 
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    HorizontalDivider(modifier = Modifier.padding(vertical = Spacing.xs))
 
                     LazyColumn(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         items(filtered.size) { idx ->
                             val c = filtered[idx]
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 color = if (selected?.id == c.id) BrandSurface else LightSurfaceVariant,
                                 modifier = Modifier.fillMaxWidth().clickable { onSelect(c) }
                             ) {
@@ -2518,12 +2605,12 @@ fun CustomerPickerDialog(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column {
-                                        Text(c.name, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                        Text(c.phone, fontSize = 12.sp, color = TextSecondary)
+                                        Text(c.name, style = KadeText.buttonSmall)
+                                        Text(c.phone, color = TextSecondary, style = KadeText.caption)
                                     }
                                     if (c.creditBalance > 0) {
                                         Badge(containerColor = StatusAmberBg) {
-                                            Text("Due: ${CurrencyUtils.formatLkr(c.creditBalance)}", color = StatusAmber, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Text("Due: ${CurrencyUtils.formatLkr(c.creditBalance)}", color = StatusAmber, style = KadeText.badge)
                                         }
                                     }
                                 }
@@ -2531,14 +2618,14 @@ fun CustomerPickerDialog(
                         }
                     }
                 } else {
-                    Text("Add customer without losing active cart", fontSize = 12.sp, color = TextSecondary)
+                    Text("Add customer without losing active cart", color = TextSecondary, style = KadeText.caption)
                     Spacer(modifier = Modifier.height(12.dp))
 
                     OutlinedTextField(
                         value = newName,
                         onValueChange = { newName = it },
                         label = { Text("Customer Name") },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
                         textStyle = TextStyle(color = Color.Black, fontWeight = FontWeight.Medium),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -2553,7 +2640,7 @@ fun CustomerPickerDialog(
                         onValueChange = { newPhone = it },
                         label = { Text("Phone Number") },
                         placeholder = { Text("077 123 4567") },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
                         textStyle = TextStyle(color = Color.Black, fontWeight = FontWeight.Medium),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -2571,7 +2658,7 @@ fun CustomerPickerDialog(
                         },
                         enabled = newName.isNotBlank(),
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text("Save & Select Customer", fontWeight = FontWeight.Bold)
@@ -2603,22 +2690,22 @@ fun DiscountDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
-                Text("APPLY DISCOUNT", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Subtotal: ${CurrencyUtils.formatLkr(subtotal)}", fontSize = 13.sp, color = TextSecondary)
+                Text("APPLY DISCOUNT", style = KadeText.button)
+                Text("Subtotal: ${CurrencyUtils.formatLkr(subtotal)}", color = TextSecondary, style = KadeText.rowSubtitle)
                 Spacer(modifier = Modifier.height(16.dp))
 
                 OutlinedTextField(
                     value = discountText,
                     onValueChange = { discountText = it },
                     label = { Text("Discount Amount (Rs.)") },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth(),
-                    textStyle = TextStyle(color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 16.sp),
+                    textStyle = TextStyle(color = Color.Black, style = KadeText.button),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = Color.Black,
                         unfocusedTextColor = Color.Black
@@ -2628,26 +2715,26 @@ fun DiscountDialog(
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     listOf(50.0, 100.0, 200.0, 500.0).forEach { disc ->
                         OutlinedButton(
                             onClick = { discountText = disc.toInt().toString() },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = Shapes.xs,
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(4.dp)
                         ) {
-                            Text("Rs.${disc.toInt()}", fontSize = 11.sp)
+                            Text("Rs.${disc.toInt()}", style = KadeText.caption)
                         }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     OutlinedButton(
                         onClick = { onApply(0.0) },
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = Shapes.chip
                     ) {
                         Text("Remove")
                     }
@@ -2658,7 +2745,7 @@ fun DiscountDialog(
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                         modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = Shapes.chip
                     ) {
                         Text("Apply", fontWeight = FontWeight.Bold)
                     }
@@ -2689,22 +2776,21 @@ private fun BillNoteDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Text(
                     "Note on this bill",
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 17.sp,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.price,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     "Kept with this sale, so you can read it back later.",
-                    fontSize = 11.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.caption,
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -2722,27 +2808,27 @@ private fun BillNoteDialog(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     OutlinedButton(
                         onClick = { onSave("") },
                         enabled = text.isNotBlank(),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
                     ) {
-                        Text("Remove", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Text("Remove", style = KadeText.rowSubtitleStrong)
                     }
                     Button(
                         onClick = { onSave(text.trim()) },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
                     ) {
-                        Text("Save note", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Save note", style = KadeText.rowSubtitleStrong)
                     }
                 }
             }
@@ -2763,20 +2849,20 @@ fun HoldSaleDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
-                Text("HOLD / PARK BILL", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Temporarily park this bill (${CurrencyUtils.formatLkr(totalAmount)}) to serve the next customer.", fontSize = 12.sp, color = TextSecondary)
+                Text("HOLD / PARK BILL", style = KadeText.button)
+                Text("Temporarily park this bill (${CurrencyUtils.formatLkr(totalAmount)}) to serve the next customer.", color = TextSecondary, style = KadeText.caption)
                 Spacer(modifier = Modifier.height(16.dp))
 
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it },
                     label = { Text("Bill Identifier / Note") },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -2786,7 +2872,7 @@ fun HoldSaleDialog(
                 Button(
                     onClick = { onHold(label) },
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth().height(50.dp)
                 ) {
                     Text("HOLD BILL", fontWeight = FontWeight.Bold)
@@ -2809,6 +2895,9 @@ fun CheckoutSheet(
     onDismiss: () -> Unit
 ) {
     var selectedMethod by remember { mutableStateOf("CASH") } // CASH, CARD, CREDIT, SPLIT, QR
+    // True from the moment the owner confirms until the sheet is dismissed, so a
+    // slow write cannot be started twice.
+    var submitting by remember { mutableStateOf(false) }
     var cashReceivedText by remember { mutableStateOf(totalAmount.toInt().toString()) }
     var splitCashText by remember { mutableStateOf((totalAmount / 2).toInt().toString()) }
     var splitRemainingMethod by remember { mutableStateOf("CARD") } // CARD or CREDIT for the rest of a split
@@ -2827,7 +2916,7 @@ fun CheckoutSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp)
+                .padding(horizontal = Spacing.xxl, vertical = Spacing.sm)
                 .padding(bottom = 32.dp)
         ) {
             Row(
@@ -2848,7 +2937,7 @@ fun CheckoutSheet(
             // Payment modes
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 PaymentModeButton(
                     modifier = Modifier.weight(1f),
@@ -2890,9 +2979,9 @@ fun CheckoutSheet(
                         value = cashReceivedText,
                         onValueChange = { cashReceivedText = it },
                         modifier = Modifier.fillMaxWidth().testTag("cash_received_input"),
-                        leadingIcon = { Text("Rs.", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp), color = Color.Black) },
-                        shape = RoundedCornerShape(12.dp),
-                        textStyle = TextStyle(color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 18.sp),
+                        leadingIcon = { Text("Rs.", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = Spacing.sm), color = Color.Black) },
+                        shape = Shapes.chip,
+                        textStyle = TextStyle(color = Color.Black, style = KadeText.topBar),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.Black,
                             unfocusedTextColor = Color.Black
@@ -2904,23 +2993,23 @@ fun CheckoutSheet(
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                     ) {
                         listOf(totalAmount.toInt(), 500, 1000, 2000, 5000).distinct().forEach { amt ->
                             OutlinedButton(
                                 onClick = { cashReceivedText = amt.toString() },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(2.dp)
                             ) {
-                                Text("Rs.$amt", fontSize = 11.sp)
+                                Text("Rs.$amt", style = KadeText.caption)
                             }
                         }
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
                     Card(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         colors = CardDefaults.cardColors(containerColor = BrandSurface),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -2929,12 +3018,11 @@ fun CheckoutSheet(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("Change to Return:", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            Text("Change to Return:", style = KadeText.productName)
                             Text(
                                 CurrencyUtils.formatLkr(change),
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = 18.sp,
-                                color = BrandPrimary
+                                color = BrandPrimary,
+                                style = KadeText.topBar,
                             )
                         }
                     }
@@ -2942,23 +3030,22 @@ fun CheckoutSheet(
                     if (cashShort) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = Shapes.chip,
                             color = StatusAmberBg,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(14.dp)) {
                                 Text(
                                     "Cash received is less than the bill.",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = StatusAmber
+                                    color = StatusAmber,
+                                    style = KadeText.rowSubtitleStrong,
                                 )
                                 Text(
                                     "The sale can't go through with less than ${CurrencyUtils.formatLkr(totalAmount)}. " +
                                         "Split the remaining ${CurrencyUtils.formatLkr(totalAmount - cashReceived)} on card or as credit instead.",
-                                    fontSize = 11.sp,
                                     color = TextSecondary,
-                                    modifier = Modifier.padding(top = 2.dp, bottom = 8.dp)
+                                    modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
+                                    style = KadeText.caption,
                                 )
                                 TextButton(
                                     onClick = {
@@ -2984,7 +3071,7 @@ fun CheckoutSheet(
                 }
                 "CARD" -> {
                     Card(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         colors = CardDefaults.cardColors(containerColor = LightSurfaceVariant),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -2992,13 +3079,13 @@ fun CheckoutSheet(
                             Icon(Icons.Default.CreditCard, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(36.dp))
                             Spacer(modifier = Modifier.height(6.dp))
                             Text("Swipe or Tap Card on POS Terminal", fontWeight = FontWeight.Bold)
-                            Text("Full amount ${CurrencyUtils.formatLkr(totalAmount)} will be charged.", fontSize = 12.sp, color = TextSecondary)
+                            Text("Full amount ${CurrencyUtils.formatLkr(totalAmount)} will be charged.", color = TextSecondary, style = KadeText.caption)
                         }
                     }
                 }
                 "CREDIT" -> {
                     Card(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         colors = CardDefaults.cardColors(containerColor = StatusAmberBg),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -3014,14 +3101,14 @@ fun CheckoutSheet(
                             }
                             if (customer != null) {
                                 Spacer(modifier = Modifier.height(4.dp))
-                                Text("Previous balance: ${CurrencyUtils.formatLkr(customer.creditBalance)}", fontSize = 12.sp)
-                                Text("New balance: ${CurrencyUtils.formatLkr(customer.creditBalance + totalAmount)}", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text("Previous balance: ${CurrencyUtils.formatLkr(customer.creditBalance)}", style = KadeText.caption)
+                                Text("New balance: ${CurrencyUtils.formatLkr(customer.creditBalance + totalAmount)}", style = KadeText.badge)
                             } else {
-                                Text("Please select a customer before saving a credit sale.", fontSize = 11.sp, color = StatusRed)
+                                Text("Please select a customer before saving a credit sale.", color = StatusRed, style = KadeText.caption)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 OutlinedButton(
                                     onClick = { showAddCustomer = true },
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = Shapes.xs,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -3036,17 +3123,17 @@ fun CheckoutSheet(
                     Text("Split payment", fontWeight = FontWeight.Bold)
                     Text(
                         "Enter what the customer is paying cash first. The rest can go on a card or straight into their credit book.",
-                        fontSize = 11.sp,
                         color = TextSecondary,
-                        modifier = Modifier.padding(bottom = 8.dp)
+                        modifier = Modifier.padding(bottom = 8.dp),
+                        style = KadeText.caption,
                     )
                     OutlinedTextField(
                         value = splitCashText,
                         onValueChange = { splitCashText = it },
                         label = { Text("Cash Portion (Rs.)") },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
-                        textStyle = TextStyle(color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 16.sp),
+                        textStyle = TextStyle(color = Color.Black, style = KadeText.button),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.Black,
                             unfocusedTextColor = Color.Black
@@ -3058,53 +3145,52 @@ fun CheckoutSheet(
                     val remaining = (totalAmount - splitCash).coerceAtLeast(0.0)
                     if (remaining > 0.0) {
                         Spacer(modifier = Modifier.height(10.dp))
-                        Text("Rest of bill (${CurrencyUtils.formatLkr(remaining)}):", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+                        Text("Rest of bill (${CurrencyUtils.formatLkr(remaining)}):", color = TextSecondary, style = KadeText.badge)
                         Spacer(modifier = Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 color = if (splitRemainingMethod == "CARD") BrandPrimary else LightSurfaceVariant,
                                 modifier = Modifier.weight(1f).clickable { splitRemainingMethod = "CARD" }
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(vertical = 10.dp),
+                                    modifier = Modifier.padding(vertical = Spacing.mdMinus),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Icon(Icons.Default.CreditCard, contentDescription = null, tint = if (splitRemainingMethod == "CARD") BrandOnPrimary else TextSecondary, modifier = Modifier.size(18.dp))
-                                    Text("On card", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (splitRemainingMethod == "CARD") BrandOnPrimary else TextPrimary)
+                                    Text("On card", color = if (splitRemainingMethod == "CARD") BrandOnPrimary else TextPrimary, style = KadeText.badge)
                                 }
                             }
                             Surface(
-                                shape = RoundedCornerShape(10.dp),
+                                shape = Shapes.xs,
                                 color = if (splitRemainingMethod == "CREDIT") StatusAmber else LightSurfaceVariant,
                                 modifier = Modifier.weight(1f).clickable { splitRemainingMethod = "CREDIT" }
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(vertical = 10.dp),
+                                    modifier = Modifier.padding(vertical = Spacing.mdMinus),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, tint = if (splitRemainingMethod == "CREDIT") Color.White else TextSecondary, modifier = Modifier.size(18.dp))
-                                    Text("As credit", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (splitRemainingMethod == "CREDIT") Color.White else TextPrimary)
+                                    Text("As credit", color = if (splitRemainingMethod == "CREDIT") Color.White else TextPrimary, style = KadeText.badge)
                                 }
                             }
                         }
                         if (splitRemainingMethod == "CREDIT") {
                             Spacer(modifier = Modifier.height(8.dp))
                             if (customer != null) {
-                                Surface(shape = RoundedCornerShape(10.dp), color = StatusAmberBg, modifier = Modifier.fillMaxWidth()) {
+                                Surface(shape = Shapes.xs, color = StatusAmberBg, modifier = Modifier.fillMaxWidth()) {
                                     Text(
                                         "Credit to ${customer.name} — new balance ${CurrencyUtils.formatLkr(customer.creditBalance + remaining)}",
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
                                         color = StatusAmber,
-                                        modifier = Modifier.padding(12.dp)
+                                        modifier = Modifier.padding(12.dp),
+                                        style = KadeText.badge,
                                     )
                                 }
                             } else {
-                                Text("Select or create a customer for the credit portion.", fontSize = 11.sp, color = StatusRed)
+                                Text("Select or create a customer for the credit portion.", color = StatusRed, style = KadeText.caption)
                                 OutlinedButton(
                                     onClick = { showAddCustomer = true },
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = Shapes.xs,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text("Create customer now", fontWeight = FontWeight.Bold)
@@ -3115,9 +3201,8 @@ fun CheckoutSheet(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             "Full bill is covered by cash — no remaining amount to split.",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = StatusGreen
+                            color = StatusGreen,
+                            style = KadeText.badge,
                         )
                     }
                 }
@@ -3127,20 +3212,35 @@ fun CheckoutSheet(
 
             val splitCash = splitCashText.toDoubleOrNull() ?: 0.0
             val splitRemaining = (totalAmount - splitCash).coerceAtLeast(0.0)
+
+            // The cash part of a split may cover the whole bill, so the old rule
+            // that demanded it be strictly less than the total is gone.
+            val splitIsValid = splitCash > 0.0 &&
+                splitCash <= totalAmount + 0.001 &&
+                (splitRemainingMethod == "CARD" || customer != null)
+
             val enableComplete = when (selectedMethod) {
                 "CASH" -> cashReceived >= totalAmount - 0.001
                 "CARD" -> totalAmount > 0.0
                 // Credit needs a person. You can create one on the spot below.
                 "CREDIT" -> customer != null
-                "SPLIT" -> splitCash >= 0.0 && splitRemaining >= 0.0 &&
-                    (splitRemainingMethod == "CARD" || customer != null) &&
-                    splitCash > 0.0 &&
-                    splitCash < totalAmount + 0.001
+                "SPLIT" -> splitIsValid
                 else -> false
             }
 
-            Button(
+            com.example.ui.design.KadePrimaryButton(
+                text = "Take payment  •  ${CurrencyUtils.formatLkr(totalAmount)}",
+                icon = Icons.Default.CheckCircle,
+                enabled = enableComplete,
+                loading = submitting,
+                fillWidth = true,
+                modifier = Modifier.testTag("complete_sale_button"),
                 onClick = {
+                    // Guard against a double tap landing two sales. The button
+                    // disables itself while the write is in flight, and the
+                    // once-only flag stops a second onClick before recomposition.
+                    if (!enableComplete || submitting) return@KadePrimaryButton
+                    submitting = true
                     when (selectedMethod) {
                         "CASH" -> onComplete("CASH", cashReceived, 0.0, 0.0)
                         "CARD" -> onComplete("CARD", 0.0, totalAmount, 0.0)
@@ -3153,27 +3253,15 @@ fun CheckoutSheet(
                             }
                         }
                     }
-                },
-                enabled = enableComplete,
-                colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp)
-                    .testTag("complete_sale_button")
-            ) {
-                Icon(Icons.Default.CheckCircle, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("COMPLETE SALE", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            }
+                }
+            )
 
             if (selectedMethod == "CASH" && cashShort) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "Enter the full amount before completing. The bill is ${CurrencyUtils.formatLkr(totalAmount)}.",
-                    fontSize = 11.sp,
                     color = StatusRed,
-                    fontWeight = FontWeight.Bold
+                    style = KadeText.badge,
                 )
             }
         }
@@ -3190,7 +3278,7 @@ fun CheckoutSheet(
                         onValueChange = { newCustomerName = it },
                         label = { Text("Name") },
                         singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = Shapes.xs,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(8.dp))
@@ -3199,7 +3287,7 @@ fun CheckoutSheet(
                         onValueChange = { newCustomerPhone = it },
                         label = { Text("Phone (optional)") },
                         singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = Shapes.xs,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -3238,14 +3326,14 @@ fun PaymentModeButton(
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(Shapes.chip)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(12.dp),
+        shape = Shapes.chip,
         color = if (isSelected) BrandPrimary else LightSurfaceVariant,
         border = if (isSelected) null else CardDefaults.outlinedCardBorder()
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 10.dp),
+            modifier = Modifier.padding(vertical = Spacing.mdMinus),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
@@ -3257,9 +3345,8 @@ fun PaymentModeButton(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 title,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (isSelected) BrandOnPrimary else TextPrimary
+                color = if (isSelected) BrandOnPrimary else TextPrimary,
+                style = KadeText.badge,
             )
         }
     }
@@ -3281,7 +3368,7 @@ fun SaleCompleteDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(24.dp),
+            shape = Shapes.sheet,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier
                 .fillMaxWidth()
@@ -3310,20 +3397,18 @@ fun SaleCompleteDialog(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Text("SALE COMPLETE", fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = TextPrimary)
+                    Text("SALE COMPLETE", color = TextPrimary, style = KadeText.topBar)
                     Text(
                         CurrencyUtils.formatLkr(sale.totalAmount),
-                        fontWeight = FontWeight.Black,
-                        fontSize = 24.sp,
-                        color = BrandPrimary
+                        color = BrandPrimary,
+                        style = KadeText.priceLarge,
                     )
 
                     if (sale.paymentMethod == "CASH" && sale.changeGiven > 0) {
                         Text(
                             "Change: ${CurrencyUtils.formatLkr(sale.changeGiven)}",
-                            fontWeight = FontWeight.Bold,
                             color = StatusAmber,
-                            fontSize = 14.sp
+                            style = KadeText.buttonSmall,
                         )
                     }
 
@@ -3364,7 +3449,7 @@ fun SaleCompleteDialog(
                     }
 
                     Card(
-                        shape = RoundedCornerShape(4.dp),
+                        shape = Shapes.hairline,
                         colors = CardDefaults.cardColors(containerColor = ReceiptPaper),
                         border = CardDefaults.outlinedCardBorder(),
                         modifier = Modifier
@@ -3375,16 +3460,16 @@ fun SaleCompleteDialog(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .verticalScroll(rememberScrollState())
-                                .padding(horizontal = 10.dp, vertical = 14.dp),
+                                .padding(horizontal = Spacing.mdMinus, vertical = Spacing.mdPlus),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
                                 text = receiptText,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 9.sp,
                                 lineHeight = 13.sp,
                                 color = ReceiptText,
-                                softWrap = false
+                                softWrap = false,
+                                style = KadeText.caption,
                             )
                         }
                     }
@@ -3393,10 +3478,10 @@ fun SaleCompleteDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // Printing / Sharing Actions
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         OutlinedButton(
                             onClick = {
@@ -3404,7 +3489,7 @@ fun SaleCompleteDialog(
                                 printDone = true
                                 viewModel.printBillReceipt(sale, items)
                             },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = Shapes.chip,
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(Icons.Default.Print, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -3414,7 +3499,7 @@ fun SaleCompleteDialog(
 
                         OutlinedButton(
                             onClick = { /* Share simulated WhatsApp message */ },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = Shapes.chip,
                             modifier = Modifier.weight(1f)
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -3426,7 +3511,7 @@ fun SaleCompleteDialog(
                     Button(
                         onClick = onDismiss,
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = Shapes.sm,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(52.dp)
@@ -3434,7 +3519,7 @@ fun SaleCompleteDialog(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("NEW SALE", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("NEW SALE", style = KadeText.rowTitle)
                     }
                 }
             }
@@ -3475,19 +3560,21 @@ fun EditCartLineSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.xl)
                 .padding(bottom = 28.dp)
         ) {
-            Text(item.name, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = TextPrimary)
+            Text(item.name, color = TextPrimary, style = KadeText.topBar)
             Text(
                 "Normal price ${CurrencyUtils.formatLkr(item.listPrice)}",
-                fontSize = 12.sp,
                 color = TextSecondary,
-                modifier = Modifier.padding(top = 2.dp, bottom = 18.dp)
+                modifier = Modifier.padding(top = 2.dp, bottom = 18.dp),
+                style = KadeText.caption,
             )
 
             // Quantity
-            Text("How many", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+            Text("How many", color = TextSecondary, style = KadeText.rowSubtitleStrong)
             Spacer(modifier = Modifier.height(8.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -3503,13 +3590,12 @@ fun EditCartLineSheet(
                 }
                 Text(
                     qty.trimZeros(),
-                    fontSize = 32.sp,
-                    fontWeight = FontWeight.ExtraBold,
                     color = TextPrimary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .widthIn(min = 100.dp)
-                        .testTag("edit_qty")
+                        .testTag("edit_qty"),
+                    style = KadeText.display,
                 )
                 FilledTonalIconButton(
                     onClick = { qty += 1.0 },
@@ -3526,9 +3612,8 @@ fun EditCartLineSheet(
             if (canChangePrice) {
                 Text(
                     "Selling price for one",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.rowSubtitleStrong,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
@@ -3536,8 +3621,8 @@ fun EditCartLineSheet(
                     onValueChange = { priceText = it.filter { c -> c.isDigit() || c == '.' } },
                     leadingIcon = { Text("Rs.", fontWeight = FontWeight.Bold, color = TextSecondary) },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
-                    textStyle = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TextPrimary),
+                    shape = Shapes.chip,
+                    textStyle = TextStyle(color = TextPrimary, style = KadeText.topBar),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -3548,7 +3633,7 @@ fun EditCartLineSheet(
                 if (below || above) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Surface(
-                        shape = RoundedCornerShape(10.dp),
+                        shape = Shapes.xs,
                         color = if (below) StatusAmberBg else StatusGreenBg,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -3558,24 +3643,23 @@ fun EditCartLineSheet(
                             } else {
                                 "Selling ${CurrencyUtils.formatLkr(price - item.listPrice)} above normal"
                             },
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
                             color = if (below) StatusAmber else StatusGreen,
-                            modifier = Modifier.padding(12.dp)
+                            modifier = Modifier.padding(12.dp),
+                            style = KadeText.badge,
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     TextButton(onClick = { priceText = item.listPrice.trimZeros() }) {
-                        Text("Normal price", fontSize = 12.sp)
+                        Text("Normal price", style = KadeText.caption)
                     }
                     listOf(5, 10).forEach { pct ->
                         TextButton(onClick = {
                             priceText = (item.listPrice * (100 - pct) / 100.0).trimZeros()
                         }) {
-                            Text("-$pct%", fontSize = 12.sp)
+                            Text("-$pct%", style = KadeText.caption)
                         }
                     }
                 }
@@ -3585,7 +3669,7 @@ fun EditCartLineSheet(
 
             // Line discount
             if (canDiscount) {
-                Text("Take off an amount", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+                Text("Take off an amount", color = TextSecondary, style = KadeText.rowSubtitleStrong)
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = discountText,
@@ -3593,7 +3677,7 @@ fun EditCartLineSheet(
                     placeholder = { Text("0") },
                     leadingIcon = { Text("Rs.", fontWeight = FontWeight.Bold, color = TextSecondary) },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                     colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = BrandPrimary)
@@ -3612,7 +3696,7 @@ fun EditCartLineSheet(
             }
 
             Surface(
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.sm,
                 color = BrandSurface,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -3621,12 +3705,11 @@ fun EditCartLineSheet(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Line total", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+                    Text("Line total", color = TextPrimary, style = KadeText.buttonSmall)
                     Text(
                         CurrencyUtils.formatLkr(lineTotal),
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = BrandPrimary
+                        color = BrandPrimary,
+                        style = KadeText.screenTitle,
                     )
                 }
             }
@@ -3642,21 +3725,21 @@ fun EditCartLineSheet(
                     if (discount != item.discount) onDiscount(discount)
                     onDismiss()
                 },
-                shape = RoundedCornerShape(14.dp),
+                shape = Shapes.sm,
                 colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(54.dp)
                     .testTag("save_cart_line")
             ) {
-                Text("Save", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Save", style = KadeText.button)
             }
 
             TextButton(
                 onClick = { onRemove(); onDismiss() },
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             ) {
-                Text("Remove from bill", color = StatusRed, fontSize = 13.sp)
+                Text("Remove from bill", color = StatusRed, style = KadeText.rowSubtitle)
             }
         }
     }

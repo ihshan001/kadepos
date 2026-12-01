@@ -36,8 +36,18 @@ import androidx.compose.foundation.verticalScroll
 import com.example.data.model.Permission
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Print
+import com.example.ui.design.IconDisc
+import com.example.ui.design.KadeIcons
+import com.example.ui.design.KadeTopBar
+import com.example.ui.design.PageScreen
+import com.example.ui.theme.LocalKadeColors
+import com.example.ui.theme.Screen
+import com.example.ui.theme.Shapes
+import com.example.ui.theme.Sizes
+import com.example.ui.theme.Spacing
 import com.example.ui.viewmodel.MoreDestination
 import com.example.ui.viewmodel.PosViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,9 +78,14 @@ fun MoreManagementHubScreen(
             )
             MoreDestination.SETTINGS -> SettingsConfigurationScreen(viewModel = viewModel, onBack = onBackToHub)
             MoreDestination.CLOUD -> CloudBackupScreen(viewModel = viewModel, onBack = onBackToHub)
+            MoreDestination.PRODUCT_IMAGES ->
+                com.example.ui.screens.images.ProductImagePackScreen(
+                    viewModel = viewModel,
+                    onBack = onBackToHub
+                )
             MoreDestination.PRINTER -> com.example.ui.screens.printer.PrinterSetupScreen(
                 viewModel = viewModel,
-                profile = viewModel.profile.collectAsState().value,
+                profile = viewModel.profile.collectAsStateWithLifecycle().value,
                 onBack = onBackToHub
             )
             MoreDestination.ALERTS -> NotificationsScreen(viewModel = viewModel, onBack = onBackToHub)
@@ -88,15 +103,15 @@ fun HubMenuScreen(
     viewModel: PosViewModel,
     onSelectDestination: (MoreDestination) -> Unit
 ) {
-    val profile by viewModel.profile.collectAsState()
-    val permissions by viewModel.permissions.collectAsState()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     val isOwnerOrManager =
         permissions.role == StaffRole.OWNER || permissions.role == StaffRole.MANAGER
-    val customers by viewModel.customers.collectAsState()
-    val lowStock by viewModel.lowStockProducts.collectAsState()
-    val printerConnected by viewModel.isPrinterConnected.collectAsState()
-    val unreadAlerts by viewModel.unreadNotificationCount.collectAsState()
-    val cloudSettings by viewModel.cloudSettings.collectAsState()
+    val customers by viewModel.customers.collectAsStateWithLifecycle()
+    val lowStock by viewModel.lowStockProducts.collectAsStateWithLifecycle()
+    val printerConnected by viewModel.isPrinterConnected.collectAsStateWithLifecycle()
+    val unreadAlerts by viewModel.unreadNotificationCount.collectAsStateWithLifecycle()
+    val cloudSettings by viewModel.cloudSettings.collectAsStateWithLifecycle()
 
     val tracksStock = profile?.trackStock == true
     val creditEnabled = profile?.creditEnabled == true
@@ -110,46 +125,49 @@ fun HubMenuScreen(
         else -> "Connect a Bluetooth or Wi-Fi printer"
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
         topBar = {
-            TopAppBar(
-                title = { Text("More", fontWeight = FontWeight.Bold) },
+            KadeTopBar(
+                title = "More",
+                subtitle = if (permissions.isSoloOwner) "Working alone" else permissions.role.friendlyName,
                 actions = {
-                    IconButton(onClick = { onSelectDestination(MoreDestination.ALERTS) }) {
-                        BadgedBox(
-                            badge = {
-                                if (unreadAlerts > 0) {
-                                    Badge(containerColor = StatusRed) {
-                                        Text(
-                                            if (unreadAlerts > 9) "9+" else "$unreadAlerts",
-                                            color = Color.White,
-                                            fontSize = 9.sp
-                                        )
-                                    }
-                                }
+                    Box {
+                        IconDisc(
+                            icon = KadeIcons.Bell,
+                            contentDescription = "Alerts",
+                            size = 44.dp,
+                            tint = LocalKadeColors.current.brand,
+                            background = LocalKadeColors.current.brandSurface,
+                            onClick = { onSelectDestination(MoreDestination.ALERTS) }
+                        )
+                        if (unreadAlerts > 0) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .size(18.dp)
+                                    .clip(Shapes.pill)
+                                    .background(LocalKadeColors.current.red),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    if (unreadAlerts > 9) "9+" else "$unreadAlerts",
+                                    color = Color.White,
+                                    style = KadeText.badge,
+                                )
                             }
-                        ) {
-                            Icon(
-                                Icons.Default.Notifications,
-                                contentDescription = "Alerts",
-                                tint = BrandPrimary
-                            )
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+                }
             )
         },
-        containerColor = LightBackground
-    ) { padding ->
+        contentBottomPadding = Sizes.navBar
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .padding(horizontal = Screen.gutter),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+            contentPadding = PaddingValues(bottom = Spacing.xxl)
         ) {
             // Who is signed in and what they are. Without this a shared counter
             // phone gives no clue whose name is going on the next bill.
@@ -280,6 +298,17 @@ fun HubMenuScreen(
                 }
             }
 
+            if (permissions.can(Permission.MANAGE_PRODUCTS)) {
+                item {
+                    HubActionCard(
+                        title = "Product photos",
+                        subtitle = "Install the photo pack for your shop type",
+                        icon = Icons.Default.Image,
+                        onClick = { onSelectDestination(MoreDestination.PRODUCT_IMAGES) }
+                    )
+                }
+            }
+
             if (permissions.can(Permission.MANAGE_SETTINGS)) {
                 item {
                     HubActionCard(
@@ -397,28 +426,27 @@ private fun MyAccessDialog(
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier.fillMaxHeight(0.8f)
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
-                Text("You are a $roleName", fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = TextPrimary)
-                Text(roleSummary, fontSize = 12.sp, color = TextSecondary)
+                Text("You are a $roleName", color = TextPrimary, style = KadeText.topBar)
+                Text(roleSummary, color = TextSecondary, style = KadeText.caption)
                 Spacer(modifier = Modifier.height(12.dp))
 
                 LazyColumn(modifier = Modifier.weight(1f)) {
                     item {
                         Text(
                             "YOU CAN",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = StatusGreen
+                            color = StatusGreen,
+                            style = KadeText.badge,
                         )
                     }
                     items(allowed, key = { "y" + it.name }) { perm ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(vertical = 3.dp)
+                            modifier = Modifier.padding(vertical = Spacing.xxsPlus)
                         ) {
                             Icon(
                                 Icons.Default.Check,
@@ -427,23 +455,22 @@ private fun MyAccessDialog(
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(perm.label, fontSize = 13.sp, color = TextPrimary)
+                            Text(perm.label, color = TextPrimary, style = KadeText.rowSubtitle)
                         }
                     }
                     if (blocked.isNotEmpty()) {
                         item {
                             Text(
                                 "ASK THE OWNER FOR",
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold,
                                 color = TextMuted,
-                                modifier = Modifier.padding(top = 14.dp)
+                                modifier = Modifier.padding(top = 14.dp),
+                                style = KadeText.badge,
                             )
                         }
                         items(blocked, key = { "n" + it.name }) { perm ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(vertical = 3.dp)
+                                modifier = Modifier.padding(vertical = Spacing.xxsPlus)
                             ) {
                                 Icon(
                                     Icons.Default.Lock,
@@ -452,7 +479,7 @@ private fun MyAccessDialog(
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(perm.label, fontSize = 13.sp, color = TextSecondary)
+                                Text(perm.label, color = TextSecondary, style = KadeText.rowSubtitle)
                             }
                         }
                     }
@@ -460,7 +487,7 @@ private fun MyAccessDialog(
 
                 Button(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Close") }
@@ -481,7 +508,7 @@ private fun WhoIsUsingCard(
     isSolo: Boolean
 ) {
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         colors = CardDefaults.cardColors(containerColor = BrandPrimary),
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -499,8 +526,7 @@ private fun WhoIsUsingCard(
                 Text(
                     personName.take(1).uppercase().ifBlank { "S" },
                     color = BrandOnPrimary,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 18.sp
+                    style = KadeText.topBar,
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
@@ -508,8 +534,7 @@ private fun WhoIsUsingCard(
                 Text(
                     shopName,
                     color = BrandOnPrimary,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 16.sp
+                    style = KadeText.button,
                 )
                 Text(
                     if (isSolo) {
@@ -518,7 +543,7 @@ private fun WhoIsUsingCard(
                         "$personName · $roleName"
                     },
                     color = BrandOnPrimary.copy(alpha = 0.85f),
-                    fontSize = 12.sp
+                    style = KadeText.caption,
                 )
             }
         }
@@ -534,7 +559,7 @@ fun HubActionCard(
     onClick: () -> Unit
 ) {
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         colors = CardDefaults.cardColors(containerColor = LightSurface),
         border = CardDefaults.outlinedCardBorder(),
         modifier = Modifier
@@ -559,15 +584,15 @@ fun HubActionCard(
                 Spacer(modifier = Modifier.width(14.dp))
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(title, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TextPrimary)
+                        Text(title, color = TextPrimary, style = KadeText.rowTitle)
                         if (badge != null) {
                             Spacer(modifier = Modifier.width(6.dp))
                             Badge(containerColor = BrandPrimary) {
-                                Text(badge, color = BrandOnPrimary, fontSize = 10.sp)
+                                Text(badge, color = BrandOnPrimary, style = KadeText.caption)
                             }
                         }
                     }
-                    Text(subtitle, fontSize = 12.sp, color = TextSecondary)
+                    Text(subtitle, color = TextSecondary, style = KadeText.caption)
                 }
             }
             Icon(Icons.Default.ChevronRight, contentDescription = null, tint = TextSecondary)
@@ -584,7 +609,7 @@ fun ReportsScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val screenPermissions by viewModel.permissions.collectAsState()
+    val screenPermissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (screenPermissions.cannot(Permission.VIEW_REPORTS)) {
         com.example.ui.components.LockedScreenNotice(
             message = screenPermissions.denialMessage(Permission.VIEW_REPORTS),
@@ -593,8 +618,8 @@ fun ReportsScreen(
         return
     }
 
-    val sales by viewModel.sales.collectAsState()
-    val expenses by viewModel.expenses.collectAsState()
+    val sales by viewModel.sales.collectAsStateWithLifecycle()
+    val expenses by viewModel.expenses.collectAsStateWithLifecycle()
 
     val totalTurnover = remember(sales) { sales.sumOf { it.totalAmount } }
     val cashSales = remember(sales) { sales.filter { it.paymentMethod == "CASH" }.sumOf { it.totalAmount } }
@@ -607,47 +632,38 @@ fun ReportsScreen(
         (totalTurnover * 0.28) - totalExpenses
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Reports & Analytics", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Reports & Analytics",
+                onBack = onBack
             )
-        },
-        containerColor = LightBackground
-    ) { padding ->
+        }
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.mdPlus)
         ) {
             item {
                 Card(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = Shapes.input,
                     colors = CardDefaults.cardColors(containerColor = BrandPrimary),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
-                        Text("TOTAL RECORDED TURNOVER", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = BrandOnPrimary.copy(alpha = 0.8f))
+                        Text("TOTAL RECORDED TURNOVER", color = BrandOnPrimary.copy(alpha = 0.8f), style = KadeText.badge)
                         Text(
                             CurrencyUtils.formatLkr(totalTurnover),
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = BrandOnPrimary
+                            color = BrandOnPrimary,
+                            style = KadeText.headline,
                         )
                         Spacer(modifier = Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text("Total Bills: ${sales.size}", color = BrandOnPrimary, fontSize = 12.sp)
-                            Text("Net Profit (Est.): ${CurrencyUtils.formatLkr(estimatedProfit)}", color = BrandOnPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                            Text("Total Bills: ${sales.size}", color = BrandOnPrimary, style = KadeText.caption)
+                            Text("Net Profit (Est.): ${CurrencyUtils.formatLkr(estimatedProfit)}", color = BrandOnPrimary, style = KadeText.badge)
                         }
                     }
                 }
@@ -666,12 +682,12 @@ fun ReportsScreen(
 
             item {
                 Card(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = Shapes.sm,
                     colors = CardDefaults.cardColors(containerColor = LightSurface),
                     border = CardDefaults.outlinedCardBorder(),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                         ReportMetricRow(label = "Cash Sales", value = CurrencyUtils.formatLkr(cashSales), color = StatusGreen)
                         ReportMetricRow(label = "Card Sales", value = CurrencyUtils.formatLkr(cardSales), color = BrandPrimary)
                         ReportMetricRow(label = "Credit Sales (Receivables)", value = CurrencyUtils.formatLkr(creditSales), color = StatusAmber)
@@ -691,8 +707,8 @@ fun ReportMetricRow(label: String, value: String, color: Color) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, fontSize = 14.sp, color = TextPrimary)
-        Text(value, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = color)
+        Text(label, color = TextPrimary, style = KadeText.body)
+        Text(value, color = color, style = KadeText.rowTitle)
     }
 }
 
@@ -709,7 +725,7 @@ fun CashRegisterScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val screenPermissions by viewModel.permissions.collectAsState()
+    val screenPermissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (screenPermissions.cannot(Permission.MANAGE_CASH)) {
         com.example.ui.components.LockedScreenNotice(
             message = screenPermissions.denialMessage(Permission.MANAGE_CASH),
@@ -720,7 +736,7 @@ fun CashRegisterScreen(
 
     // The shop said it does not run a counted drawer. Explain rather than
     // showing an open/close routine they have no use for.
-    val cashProfile by viewModel.profile.collectAsState()
+    val cashProfile by viewModel.profile.collectAsStateWithLifecycle()
     if (cashProfile?.cashDrawerEnabled != true) {
         com.example.ui.components.LockedScreenNotice(
             message = "This shop does not use a cash drawer count. If you want to " +
@@ -731,62 +747,53 @@ fun CashRegisterScreen(
         return
     }
 
-    val shift by viewModel.currentShift.collectAsState()
+    val shift by viewModel.currentShift.collectAsStateWithLifecycle()
     var showCashMovementDialog by remember { mutableStateOf(false) }
     var movementType by remember { mutableStateOf("CASH_IN") }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Cash Drawer & Register", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Cash Drawer & Register",
+                onBack = onBack
             )
-        },
-        containerColor = LightBackground
-    ) { padding ->
+        }
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.mdPlus)
         ) {
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = Shapes.input,
                 colors = CardDefaults.cardColors(containerColor = BrandPrimary),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
-                    Text("EXPECTED CASH IN DRAWER", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = BrandOnPrimary.copy(alpha = 0.8f))
+                    Text("EXPECTED CASH IN DRAWER", color = BrandOnPrimary.copy(alpha = 0.8f), style = KadeText.badge)
                     Text(
                         CurrencyUtils.formatLkr(shift?.expectedCash ?: 10000.0),
-                        fontSize = 26.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = BrandOnPrimary
+                        color = BrandOnPrimary,
+                        style = KadeText.headline,
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         "Opened by ${shift?.staffName.orEmpty().ifBlank { "you" }} at ${shift?.counterName.orEmpty().ifBlank { "the counter" }} (${CurrencyUtils.formatTimeOnly(shift?.openedAt ?: System.currentTimeMillis())})",
-                        fontSize = 12.sp,
-                        color = BrandOnPrimary.copy(alpha = 0.9f)
+                        color = BrandOnPrimary.copy(alpha = 0.9f),
+                        style = KadeText.caption,
                     )
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus), modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = {
                         movementType = "CASH_IN"
                         showCashMovementDialog = true
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     colors = ButtonDefaults.buttonColors(containerColor = StatusGreen, contentColor = Color.White),
                     modifier = Modifier.weight(1f).height(48.dp)
                 ) {
@@ -800,7 +807,7 @@ fun CashRegisterScreen(
                         movementType = "CASH_OUT"
                         showCashMovementDialog = true
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     colors = ButtonDefaults.buttonColors(containerColor = StatusAmber, contentColor = Color.White),
                     modifier = Modifier.weight(1f).height(48.dp)
                 ) {
@@ -836,19 +843,19 @@ fun CashMovementDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(20.dp)) {
-                Text(if (type == "CASH_IN") "DRAWER CASH IN" else "DRAWER CASH OUT", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(if (type == "CASH_IN") "DRAWER CASH IN" else "DRAWER CASH OUT", style = KadeText.button)
                 Spacer(modifier = Modifier.height(12.dp))
 
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
                     label = { Text("Amount (Rs.) *") },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true
@@ -859,7 +866,7 @@ fun CashMovementDialog(
                     value = reason,
                     onValueChange = { reason = it },
                     label = { Text("Reason") },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -871,7 +878,7 @@ fun CashMovementDialog(
                         if (amt > 0) onConfirm(amt, reason, note)
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth().height(50.dp)
                 ) {
                     Text("RECORD MOVEMENT", fontWeight = FontWeight.Bold)
@@ -894,7 +901,7 @@ fun StaffScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val screenPermissions by viewModel.permissions.collectAsState()
+    val screenPermissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (screenPermissions.cannot(Permission.MANAGE_STAFF)) {
         com.example.ui.components.LockedScreenNotice(
             message = screenPermissions.denialMessage(Permission.MANAGE_STAFF),
@@ -903,8 +910,8 @@ fun StaffScreen(
         return
     }
 
-    val staffList by viewModel.staffList.collectAsState()
-    val profile by viewModel.profile.collectAsState()
+    val staffList by viewModel.staffList.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
 
     var editing by remember { mutableStateOf<StaffEntity?>(null) }
     var addingNew by remember { mutableStateOf(false) }
@@ -914,41 +921,33 @@ fun StaffScreen(
     // showing an empty list, explain how to turn the feature on.
     val teamMode = profile?.staffEnabled == true
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("My team", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            KadeTopBar(
+                title = "My team",
+                subtitle = if (teamMode) "Add people and choose what each can do" else "Working alone",
+                onBack = onBack,
+                actions = {
+                    if (teamMode) {
+                        IconDisc(
+                            icon = Icons.Default.PersonAdd,
+                            contentDescription = "Add a staff member",
+                            size = 44.dp,
+                            tint = BrandOnPrimary,
+                            background = LocalKadeColors.current.brand,
+                            onClick = { addingNew = true }
+                        )
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
-            )
-        },
-        floatingActionButton = {
-            if (teamMode) {
-                ExtendedFloatingActionButton(
-                    onClick = { addingNew = true },
-                    containerColor = BrandPrimary,
-                    contentColor = BrandOnPrimary
-                ) {
-                    Icon(Icons.Default.PersonAdd, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Add person", fontWeight = FontWeight.Bold)
                 }
-            }
-        },
-        containerColor = LightBackground
-    ) { padding ->
+            )
+        }
+    ) {
         if (!teamMode) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding)
-                    .padding(24.dp),
+                        .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -961,25 +960,24 @@ fun StaffScreen(
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     "You run this shop on your own",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 17.sp,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.section,
                 )
                 Text(
                     "Nothing is locked and no PIN is needed. If someone starts helping " +
                         "you at the counter, switch this on and you can decide exactly " +
                         "what each person is allowed to do.",
-                    fontSize = 13.sp,
                     color = TextSecondary,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    modifier = Modifier.padding(top = 6.dp)
+                    modifier = Modifier.padding(top = 6.dp),
+                    style = KadeText.rowSubtitle,
                 )
                 Spacer(modifier = Modifier.height(18.dp))
                 // Without this the hub card is a dead end: it tells a solo owner
                 // to add staff and then offers no way to do it.
                 Button(
                     onClick = { viewModel.enableTeamForOwner() },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary)
                 ) {
                     Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -987,22 +985,20 @@ fun StaffScreen(
                     Text("I have staff now", fontWeight = FontWeight.Bold)
                 }
             }
-            return@Scaffold
+            return@PageScreen
         }
 
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 96.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus)
         ) {
             item {
                 Text(
                     "Tap a person to change their details, or \"What they can do\" to " +
                         "allow or block things like changing prices.",
-                    fontSize = 12.sp,
-                    color = TextSecondary
+                    color = TextSecondary,
+                    style = KadeText.caption,
                 )
             }
 
@@ -1098,7 +1094,7 @@ private fun StaffCard(
 ) {
     val role = StaffRole.fromName(staff.role)
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = Shapes.sm,
         colors = CardDefaults.cardColors(
             containerColor = if (staff.isActive) LightSurface else LightSurfaceVariant
         ),
@@ -1125,33 +1121,31 @@ private fun StaffCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             staff.name,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            color = if (staff.isActive) TextPrimary else TextSecondary
+                            color = if (staff.isActive) TextPrimary else TextSecondary,
+                            style = KadeText.rowTitle,
                         )
                         if (isAtTill) {
                             Spacer(modifier = Modifier.width(6.dp))
-                            Surface(shape = RoundedCornerShape(6.dp), color = BrandPrimary) {
+                            Surface(shape = Shapes.badge, color = BrandPrimary) {
                                 Text(
                                     "AT THE TILL",
                                     color = BrandOnPrimary,
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                                    modifier = Modifier.padding(horizontal = Spacing.xsPlus, vertical = Spacing.xxs),
+                                    style = KadeText.badge,
                                 )
                             }
                         }
                     }
                     Text(
                         role.friendlyName + if (staff.pin.isNotBlank()) "  ·  PIN set" else "  ·  No PIN",
-                        fontSize = 12.sp,
-                        color = TextSecondary
+                        color = TextSecondary,
+                        style = KadeText.caption,
                     )
                     if (staff.email.isNotBlank()) {
-                        Text(staff.email, fontSize = 11.sp, color = TextMuted)
+                        Text(staff.email, color = TextMuted, style = KadeText.caption)
                     }
                     if (!staff.isActive) {
-                        Text("Paused — cannot sign in", fontSize = 11.sp, color = StatusAmber)
+                        Text("Paused — cannot sign in", color = StatusAmber, style = KadeText.caption)
                     }
                 }
             }
@@ -1160,38 +1154,38 @@ private fun StaffCard(
             Text(
                 if (isCustomised) "$permissionCount things allowed (adjusted)"
                 else "$permissionCount things allowed",
-                fontSize = 11.sp,
-                color = if (isCustomised) StatusBlue else TextMuted
+                color = if (isCustomised) StatusBlue else TextMuted,
+                style = KadeText.caption,
             )
 
             Spacer(modifier = Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 OutlinedButton(
                     onClick = onPermissions,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = Shapes.xs,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("What they can do", fontSize = 12.sp)
+                    Text("What they can do", style = KadeText.caption)
                 }
                 OutlinedButton(
                     onClick = onEdit,
-                    shape = RoundedCornerShape(10.dp)
+                    shape = Shapes.xs
                 ) {
-                    Text("Edit", fontSize = 12.sp)
+                    Text("Edit", style = KadeText.caption)
                 }
                 if (!isAtTill) {
                     OutlinedButton(
                         onClick = onUseAtTill,
-                        shape = RoundedCornerShape(10.dp)
+                        shape = Shapes.xs
                     ) {
-                        Text("At till", fontSize = 12.sp)
+                        Text("At till", style = KadeText.caption)
                     }
                 }
                 TextButton(onClick = onToggleActive) {
                     Text(
                         if (staff.isActive) "Pause" else "Restore",
-                        fontSize = 12.sp,
-                        color = if (staff.isActive) StatusAmber else StatusGreen
+                        color = if (staff.isActive) StatusAmber else StatusGreen,
+                        style = KadeText.caption,
                     )
                 }
             }
@@ -1223,7 +1217,7 @@ private fun StaffEditorDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface)
         ) {
             Column(
@@ -1233,9 +1227,8 @@ private fun StaffEditorDialog(
             ) {
                 Text(
                     if (existing == null) "Add someone to your team" else "Edit ${existing.name}",
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 18.sp,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.topBar,
                 )
                 Spacer(modifier = Modifier.height(14.dp))
 
@@ -1244,7 +1237,7 @@ private fun StaffEditorDialog(
                     onValueChange = { name = it },
                     label = { Text("Their name") },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -1253,7 +1246,7 @@ private fun StaffEditorDialog(
                     onValueChange = { phone = it.filter { c -> c.isDigit() || c == ' ' } },
                     label = { Text("Phone (optional)") },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -1266,29 +1259,29 @@ private fun StaffEditorDialog(
                     supportingText = {
                         Text(
                             "They back up with their own Google account instead of yours.",
-                            fontSize = 11.sp
+                            style = KadeText.caption,
                         )
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
-                Text("What is their job?", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TextPrimary)
+                Text("What is their job?", color = TextPrimary, style = KadeText.rowSubtitleStrong)
                 Spacer(modifier = Modifier.height(6.dp))
                 StaffRole.selectableRoles.forEach { option ->
                     val selected = role == option
                     Card(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         colors = CardDefaults.cardColors(
                             containerColor = if (selected) BrandSurface else LightSurface
                         ),
                         border = CardDefaults.outlinedCardBorder(),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 3.dp)
+                            .padding(vertical = Spacing.xxsPlus)
                             .clickable { role = option }
                     ) {
                         Row(
@@ -1296,14 +1289,13 @@ private fun StaffEditorDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(selected = selected, onClick = { role = option })
-                            Column(modifier = Modifier.padding(start = 4.dp)) {
+                            Column(modifier = Modifier.padding(start = Spacing.xs)) {
                                 Text(
                                     option.friendlyName,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 14.sp,
-                                    color = TextPrimary
+                                    color = TextPrimary,
+                                    style = KadeText.buttonSmall,
                                 )
-                                Text(option.summary, fontSize = 11.sp, color = TextSecondary)
+                                Text(option.summary, color = TextSecondary, style = KadeText.caption)
                             }
                         }
                     }
@@ -1317,7 +1309,7 @@ private fun StaffEditorDialog(
                         Text(if (existing == null) "Their 4 number PIN" else "New PIN (leave blank to keep)")
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                     visualTransformation = if (pinRevealed) {
                         VisualTransformation.None
@@ -1336,7 +1328,7 @@ private fun StaffEditorDialog(
                     supportingText = {
                         Text(
                             "They type this to sign in. Every bill records who sold it.",
-                            fontSize = 11.sp
+                            style = KadeText.caption,
                         )
                     },
                     isError = !pinOk,
@@ -1350,11 +1342,11 @@ private fun StaffEditorDialog(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Can sign in", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            Text("Can sign in", style = KadeText.rowSubtitleStrong)
                             Text(
                                 "Turn off when someone leaves, instead of deleting them.",
-                                fontSize = 11.sp,
-                                color = TextSecondary
+                                color = TextSecondary,
+                                style = KadeText.caption,
                             )
                         }
                         Switch(checked = active, onCheckedChange = { active = it })
@@ -1362,16 +1354,16 @@ private fun StaffEditorDialog(
                 }
 
                 Spacer(modifier = Modifier.height(18.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     OutlinedButton(
                         onClick = onDismiss,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         modifier = Modifier.weight(1f)
                     ) { Text("Cancel") }
                     Button(
                         onClick = { onSave(name, phone, email, role.roleName, pin, active) },
                         enabled = nameOk && pinOk && !needsPin,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                         modifier = Modifier.weight(1f)
                     ) { Text("Save") }
@@ -1398,22 +1390,21 @@ private fun StaffPermissionsDialog(
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
-            shape = RoundedCornerShape(20.dp),
+            shape = Shapes.panel,
             colors = CardDefaults.cardColors(containerColor = LightSurface),
             modifier = Modifier.fillMaxHeight(0.88f)
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
                 Text(
                     "What ${staff.name} can do",
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 18.sp,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    style = KadeText.topBar,
                 )
                 Text(
                     role.friendlyName + " · " + role.summary,
-                    fontSize = 12.sp,
                     color = TextSecondary,
-                    modifier = Modifier.padding(top = 2.dp)
+                    modifier = Modifier.padding(top = 2.dp),
+                    style = KadeText.caption,
                 )
 
                 if (isOwner) {
@@ -1428,18 +1419,17 @@ private fun StaffPermissionsDialog(
 
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                     Permission.grouped().forEach { (group, perms) ->
                         item(key = "hdr_" + group.name) {
                             Column(modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)) {
                                 Text(
                                     group.title.uppercase(),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = BrandPrimary
+                                    color = BrandPrimary,
+                                    style = KadeText.badge,
                                 )
-                                Text(group.blurb, fontSize = 10.sp, color = TextMuted)
+                                Text(group.blurb, color = TextMuted, style = KadeText.caption)
                             }
                         }
                         items(perms, key = { it.name }) { perm ->
@@ -1449,15 +1439,14 @@ private fun StaffPermissionsDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 2.dp)
+                                    .padding(vertical = Spacing.xxs)
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
                                             perm.label,
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = TextPrimary
+                                            color = TextPrimary,
+                                            style = KadeText.rowSubtitleStrong,
                                         )
                                         if (perm.sensitive) {
                                             Spacer(modifier = Modifier.width(5.dp))
@@ -1472,13 +1461,12 @@ private fun StaffPermissionsDialog(
                                             Spacer(modifier = Modifier.width(5.dp))
                                             Text(
                                                 "changed",
-                                                fontSize = 9.sp,
                                                 color = StatusBlue,
-                                                fontWeight = FontWeight.Bold
+                                                style = KadeText.badge,
                                             )
                                         }
                                     }
-                                    Text(perm.description, fontSize = 11.sp, color = TextSecondary)
+                                    Text(perm.description, color = TextSecondary, style = KadeText.caption)
                                 }
                                 Switch(
                                     checked = allowed,
@@ -1491,17 +1479,17 @@ private fun StaffPermissionsDialog(
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     if (!isOwner && resolved.isCustomised()) {
                         OutlinedButton(
                             onClick = onReset,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = Shapes.chip,
                             modifier = Modifier.weight(1f)
-                        ) { Text("Reset to standard", fontSize = 12.sp) }
+                        ) { Text("Reset to standard", style = KadeText.caption) }
                     }
                     Button(
                         onClick = onDismiss,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = Shapes.chip,
                         colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
                         modifier = Modifier.weight(1f)
                     ) { Text("Done") }
@@ -1524,8 +1512,8 @@ fun ActivityLogScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val entries by viewModel.auditLog.collectAsState()
-    val permissions by viewModel.permissions.collectAsState()
+    val entries by viewModel.auditLog.collectAsStateWithLifecycle()
+    val permissions by viewModel.permissions.collectAsStateWithLifecycle()
 
     if (!permissions.can(Permission.VIEW_AUDIT)) {
         com.example.ui.components.LockedScreenNotice(
@@ -1535,27 +1523,18 @@ fun ActivityLogScreen(
         return
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Activity log", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Go back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Activity log",
+                onBack = onBack
             )
-        },
-        containerColor = LightBackground
-    ) { padding ->
+        }
+    ) {
         if (entries.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 com.example.ui.components.EmptyState(
@@ -1564,19 +1543,18 @@ fun ActivityLogScreen(
                     message = "Refunds, price changes, sign-ins and settings changes will show up here."
                 )
             }
-            return@Scaffold
+            return@PageScreen
         }
 
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             items(entries, key = { it.id }) { entry ->
                 Card(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = Shapes.chip,
                     colors = CardDefaults.cardColors(containerColor = LightSurface),
                     border = CardDefaults.outlinedCardBorder(),
                     modifier = Modifier.fillMaxWidth()
@@ -1585,15 +1563,14 @@ fun ActivityLogScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 entry.description,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = TextPrimary
+                                color = TextPrimary,
+                                style = KadeText.productName,
                             )
                             Text(
                                 "${entry.staffName.ifBlank { "Someone" }} • ${CurrencyUtils.formatDateTime(entry.timestamp)}",
-                                fontSize = 12.sp,
                                 color = TextSecondary,
-                                modifier = Modifier.padding(top = 2.dp)
+                                modifier = Modifier.padding(top = 2.dp),
+                                style = KadeText.caption,
                             )
                         }
                     }

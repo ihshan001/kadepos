@@ -201,7 +201,7 @@ private fun WelcomeStep(onStart: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = Spacing.xxl)
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -210,7 +210,7 @@ private fun WelcomeStep(onStart: () -> Unit) {
             Box(
                 modifier = Modifier
                     .size(88.dp)
-                    .clip(RoundedCornerShape(24.dp))
+                    .clip(Shapes.sheet)
                     .background(BrandPrimary),
                 contentAlignment = Alignment.Center
             ) {
@@ -226,34 +226,32 @@ private fun WelcomeStep(onStart: () -> Unit) {
 
             Text(
                 "Arro-POS",
-                fontSize = 34.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = TextPrimary
+                color = TextPrimary,
+                style = KadeText.display,
             )
             Text(
                 "Open. Sell. Done.",
-                fontSize = 17.sp,
-                fontWeight = FontWeight.SemiBold,
                 color = BrandPrimary,
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = 4.dp),
+                style = KadeText.section,
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
                 "Make a bill, take the money, print the receipt. Works without internet.",
-                fontSize = 15.sp,
                 color = TextSecondary,
                 textAlign = TextAlign.Center,
                 lineHeight = 22.sp,
-                modifier = Modifier.padding(horizontal = 12.dp)
+                modifier = Modifier.padding(horizontal = Spacing.md),
+                style = KadeText.rowTitle,
             )
 
             Spacer(modifier = Modifier.height(32.dp))
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
                 WelcomePoint(Icons.Default.Bolt, "Fast billing", "A normal sale takes a few taps")
                 WelcomePoint(Icons.Default.Print, "Prints receipts", "Bluetooth or Wi-Fi thermal printers")
@@ -297,8 +295,8 @@ private fun WelcomePoint(icon: ImageVector, title: String, detail: String) {
         }
         Spacer(modifier = Modifier.width(14.dp))
         Column {
-            Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-            Text(detail, fontSize = 13.sp, color = TextSecondary)
+            Text(title, color = TextPrimary, style = KadeText.rowTitle)
+            Text(detail, color = TextSecondary, style = KadeText.rowSubtitle)
         }
     }
 }
@@ -422,7 +420,7 @@ private fun ShopTypeStep(
         if (chosen != null) {
             Spacer(modifier = Modifier.height(4.dp))
             Card(
-                shape = RoundedCornerShape(16.dp),
+                shape = Shapes.input,
                 colors = CardDefaults.cardColors(
                     containerColor = if (draft.loadStarterItems) BrandSurface else LightSurface
                 ),
@@ -441,14 +439,13 @@ private fun ShopTypeStep(
                     Column {
                         Text(
                             "Add ${chosen.products.size} ready-made items",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
+                            color = TextPrimary,
+                            style = KadeText.rowTitle,
                         )
                         Text(
                             "Prices you can change any time. Untick if you'd rather add your own.",
-                            fontSize = 12.sp,
-                            color = TextSecondary
+                            color = TextSecondary,
+                            style = KadeText.caption,
                         )
                     }
                 }
@@ -700,17 +697,17 @@ private fun PrinterStep(
 
         if (draft.usesPrinter == true) {
             Spacer(modifier = Modifier.height(4.dp))
-            Text("Paper size", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+            Text("Paper size", color = TextPrimary, style = KadeText.buttonSmall)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
                 listOf(
                     "58mm" to "Small — the usual pocket printer",
                     "80mm" to "Wide — counter-top printers"
                 ).forEach { (width, detail) ->
                     Card(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = Shapes.sm,
                         colors = CardDefaults.cardColors(
                             containerColor = if (draft.paperWidth == width) BrandSurface else LightSurface
                         ),
@@ -723,8 +720,8 @@ private fun PrinterStep(
                             .clickable { onChange(draft.copy(paperWidth = width)) }
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
-                            Text(width, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                            Text(detail, fontSize = 11.sp, color = TextSecondary, lineHeight = 15.sp)
+                            Text(width, color = TextPrimary, style = KadeText.button)
+                            Text(detail, color = TextSecondary, lineHeight = 15.sp, style = KadeText.caption)
                         }
                     }
                 }
@@ -760,7 +757,7 @@ private fun ReadyStep(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = Spacing.xxl)
                 .verticalScroll(rememberScrollState())
         ) {
             Spacer(modifier = Modifier.height(12.dp))
@@ -784,19 +781,18 @@ private fun ReadyStep(
 
             Text(
                 "${draft.businessName.trim()} is ready",
-                fontSize = 26.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = TextPrimary
+                color = TextPrimary,
+                style = KadeText.headline,
             )
             Text(
                 "Here's how your app is set up. Change anything later in Settings.",
-                fontSize = 14.sp,
                 color = TextSecondary,
-                modifier = Modifier.padding(top = 4.dp, bottom = 20.dp)
+                modifier = Modifier.padding(top = 4.dp, bottom = 20.dp),
+                style = KadeText.body,
             )
 
             Card(
-                shape = RoundedCornerShape(18.dp),
+                shape = Shapes.md,
                 colors = CardDefaults.cardColors(containerColor = LightSurface),
                 border = BorderStroke(1.dp, LightBorder),
                 modifier = Modifier.fillMaxWidth()
@@ -872,13 +868,13 @@ private fun SummaryLine(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp),
+            .padding(vertical = Spacing.mdMinus),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(20.dp))
         Spacer(modifier = Modifier.width(12.dp))
-        Text(label, fontSize = 14.sp, color = TextSecondary, modifier = Modifier.weight(1f))
-        Text(value, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text(label, color = TextSecondary, modifier = Modifier.weight(1f), style = KadeText.body)
+        Text(value, color = TextPrimary, style = KadeText.buttonSmall)
     }
     if (!isLast) HorizontalDivider(color = LightBorder)
 }
@@ -906,7 +902,7 @@ private fun StepScaffold(
         containerColor = LightBackground,
         bottomBar = {
             Surface(color = LightSurface, shadowElevation = 8.dp) {
-                Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp)) {
+                Column(modifier = Modifier.padding(horizontal = Spacing.xxl, vertical = Spacing.mdPlus)) {
                     if (!canContinue) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -919,7 +915,7 @@ private fun StepScaffold(
                                 modifier = Modifier.size(15.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(blockedReason, fontSize = 12.sp, color = TextSecondary)
+                            Text(blockedReason, color = TextSecondary, style = KadeText.caption)
                         }
                     }
                     PrimaryActionButton(
@@ -937,21 +933,20 @@ private fun StepScaffold(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = Spacing.xxl)
                 .verticalScroll(scrollState)
                 // Keep the bottom of the form clear of the keyboard.
                 .keyboardPadding(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 title,
-                fontSize = 25.sp,
-                fontWeight = FontWeight.ExtraBold,
                 color = TextPrimary,
-                lineHeight = 31.sp
+                lineHeight = 31.sp,
+                style = KadeText.priceLarge,
             )
-            Text(subtitle, fontSize = 14.sp, color = TextSecondary, lineHeight = 20.sp)
+            Text(subtitle, color = TextSecondary, lineHeight = 20.sp, style = KadeText.body)
             Spacer(modifier = Modifier.height(2.dp))
             content(scrollState)
             Spacer(modifier = Modifier.height(20.dp))
@@ -966,7 +961,7 @@ private fun StepTopBar(step: Int, onBack: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = Spacing.sm, vertical = Spacing.smMinus),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack, modifier = Modifier.testTag("setup_back")) {
@@ -974,9 +969,8 @@ private fun StepTopBar(step: Int, onBack: () -> Unit) {
             }
             Text(
                 "Step $step of $TOTAL_STEPS",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = TextSecondary
+                color = TextSecondary,
+                style = KadeText.rowSubtitleStrong,
             )
         }
         LinearProgressIndicator(
@@ -994,13 +988,12 @@ private fun StepTopBar(step: Int, onBack: () -> Unit) {
 
 @Composable
 private fun QuestionBlock(question: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
         Text(
             question,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
             color = TextPrimary,
-            modifier = Modifier.padding(top = 6.dp)
+            modifier = Modifier.padding(top = 6.dp),
+            style = KadeText.button,
         )
         content()
     }
@@ -1024,7 +1017,7 @@ private fun SetupField(
     // shop deserves to be checked before it is saved.
     var revealed by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
+        Text(label, color = TextPrimary, style = KadeText.buttonSmall)
         Spacer(modifier = Modifier.height(6.dp))
         FocusRiser(scrollState = scrollState) { focusModifier ->
             OutlinedTextField(
@@ -1034,9 +1027,9 @@ private fun SetupField(
                     .fillMaxWidth()
                     .then(focusModifier)
                     .testTag(testTag),
-                shape = RoundedCornerShape(14.dp),
-                textStyle = TextStyle(color = TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Medium),
-                placeholder = { Text(placeholder, color = TextMuted, fontSize = 15.sp) },
+                shape = Shapes.sm,
+                textStyle = TextStyle(color = TextPrimary, style = KadeText.button),
+                placeholder = { Text(placeholder, color = TextMuted, style = KadeText.rowTitle) },
                 leadingIcon = { Icon(icon, contentDescription = null, tint = BrandPrimary) },
                 trailingIcon = {
                     when {
@@ -1054,7 +1047,7 @@ private fun SetupField(
                 },
                 isError = error != null,
                 supportingText = if (error != null) {
-                    { Text(error, color = StatusRed, fontSize = 12.sp) }
+                    { Text(error, color = StatusRed, style = KadeText.caption) }
                 } else {
                     null
                 },
