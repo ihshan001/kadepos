@@ -332,7 +332,7 @@ fun ProductsScreen(
                     }
                 },
                 shape = Shapes.chip,
-                textStyle = TextStyle(color = TextPrimary, style = KadeText.body),
+                textStyle = KadeText.body.copy(color = TextPrimary),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = TextPrimary,
                     unfocusedTextColor = TextPrimary,
@@ -905,7 +905,7 @@ fun QuickRestockDialog(
                     label = { Text("Quantity to Add (+)") },
                     shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth(),
-                    textStyle = TextStyle(color = TextPrimary, style = KadeText.rowTitle),
+                    textStyle = KadeText.rowTitle.copy(color = TextPrimary),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = TextPrimary,
                         unfocusedTextColor = TextPrimary,
@@ -925,7 +925,7 @@ fun QuickRestockDialog(
                     label = { Text("Purchase Unit Cost (Rs.)") },
                     shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth(),
-                    textStyle = TextStyle(color = TextPrimary, style = KadeText.rowTitle),
+                    textStyle = KadeText.rowTitle.copy(color = TextPrimary),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = TextPrimary,
                         unfocusedTextColor = TextPrimary,
@@ -946,7 +946,7 @@ fun QuickRestockDialog(
                     placeholder = { Text("e.g. Local Distributor", color = TextMuted) },
                     shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth(),
-                    textStyle = TextStyle(color = TextPrimary, style = KadeText.rowSubtitle),
+                    textStyle = KadeText.rowSubtitle.copy(color = TextPrimary),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = TextPrimary,
                         unfocusedTextColor = TextPrimary,

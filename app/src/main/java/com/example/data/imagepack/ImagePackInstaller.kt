@@ -64,8 +64,8 @@ class ImagePackInstaller(
      * Separate from [install] so the screen can show *what* will be installed
      * and refuse a pack for the wrong shop type before writing a single byte.
      */
-    suspend fun inspect(uri: Uri): Result<ImagePackFormat.Manifest> = withContext(Dispatchers.IO) {
-        val copied = copyToCache(uri) ?: return@withContext Result.failure(
+    suspend fun inspect(uri: Uri): kotlin.Result<ImagePackFormat.Manifest> = withContext(Dispatchers.IO) {
+        val copied = copyToCache(uri) ?: return@withContext kotlin.Result.failure(
             IllegalArgumentException("That file could not be opened. Choose it again.")
         )
         try {
@@ -87,16 +87,16 @@ class ImagePackInstaller(
         uri: Uri,
         expectedShopType: String,
         onProgress: (Progress) -> Unit = {}
-    ): Result<Result> = withContext(Dispatchers.IO) {
-        val cached = copyToCache(uri) ?: return@withContext Result.failure(
+    ): kotlin.Result<Result> = withContext(Dispatchers.IO) {
+        val cached = copyToCache(uri) ?: return@withContext kotlin.Result.failure(
             IllegalArgumentException("That file could not be opened. Choose it again.")
         )
         try {
             val manifest = ImagePackFormat.readFromZip(cached).getOrElse {
-                return@withContext Result.failure(it)
+                return@withContext kotlin.Result.failure(it)
             }
             if (!manifest.shopType.equals(expectedShopType, ignoreCase = true)) {
-                return@withContext Result.failure(
+                return@withContext kotlin.Result.failure(
                     IllegalArgumentException(
                         "That pack is for ${manifest.name}. " +
                             "Your shop is set up as ${com.example.data.model.ProductCatalogPresets.displayNameFor(expectedShopType)}."
@@ -114,7 +114,7 @@ class ImagePackInstaller(
         manifest: ImagePackFormat.Manifest,
         shopType: String,
         onProgress: (Progress) -> Unit
-    ): Result<Result> {
+    ): kotlin.Result<Result> {
         val filesDir = context.filesDir
         val destDir = ImagePackFormat.packDir(filesDir, shopType)
         if (!destDir.exists()) destDir.mkdirs()
@@ -184,7 +184,7 @@ class ImagePackInstaller(
             )
         }
 
-        return Result.success(
+        return kotlin.Result.success(
             Result(
                 assigned = assigned,
                 kept = kept,

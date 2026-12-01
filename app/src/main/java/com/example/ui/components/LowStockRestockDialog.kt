@@ -290,7 +290,7 @@ fun LowStockRestockDialog(
                                 onValueChange = { reorderQtyText = it },
                                 label = { Text("Order Quantity (${currentProduct.unit}) *") },
                                 shape = Shapes.chip,
-                                textStyle = TextStyle(color = TextPrimary, style = KadeText.button),
+                                textStyle = KadeText.button.copy(color = TextPrimary),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedTextColor = TextPrimary,
                                     unfocusedTextColor = TextPrimary,
@@ -308,7 +308,7 @@ fun LowStockRestockDialog(
                                 onValueChange = { unitCostText = it },
                                 label = { Text("Unit Cost (Rs.)") },
                                 shape = Shapes.chip,
-                                textStyle = TextStyle(color = TextPrimary, style = KadeText.button),
+                                textStyle = KadeText.button.copy(color = TextPrimary),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedTextColor = TextPrimary,
                                     unfocusedTextColor = TextPrimary,
@@ -412,7 +412,7 @@ fun LowStockRestockDialog(
                                     label = { Text("Supplier WhatsApp / Phone Number") },
                                     placeholder = { Text("e.g. 077 123 4567") },
                                     shape = Shapes.chip,
-                                    textStyle = TextStyle(color = TextPrimary, style = KadeText.buttonSmall),
+                                    textStyle = KadeText.buttonSmall.copy(color = TextPrimary),
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedTextColor = TextPrimary,
                                         unfocusedTextColor = TextPrimary,
@@ -433,7 +433,7 @@ fun LowStockRestockDialog(
                                     label = { Text("Purchase Note / Urgency (Optional)") },
                                     placeholder = { Text("e.g. Urgent morning delivery required") },
                                     shape = Shapes.chip,
-                                    textStyle = TextStyle(color = TextPrimary, style = KadeText.rowSubtitle),
+                                    textStyle = KadeText.rowSubtitle.copy(color = TextPrimary),
                                     colors = OutlinedTextFieldDefaults.colors(
                                         focusedTextColor = TextPrimary,
                                         unfocusedTextColor = TextPrimary,

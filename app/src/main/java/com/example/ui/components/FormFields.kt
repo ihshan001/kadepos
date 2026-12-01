@@ -176,7 +176,7 @@ fun AppTextField(
                 else -> null
             },
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-            textStyle = TextStyle(color = TextPrimary, style = KadeText.rowTitle),
+            textStyle = KadeText.rowTitle.copy(color = TextPrimary),
             shape = Shapes.chip,
             singleLine = singleLine,
             minLines = if (singleLine) 1 else minLines,

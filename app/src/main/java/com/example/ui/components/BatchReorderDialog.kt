@@ -175,7 +175,7 @@ fun BatchReorderDialog(
                             label = { Text("Supplier WhatsApp Number") },
                             placeholder = { Text("077 123 4567") },
                             shape = Shapes.xs,
-                            textStyle = TextStyle(color = TextPrimary, style = KadeText.rowSubtitleStrong),
+                            textStyle = KadeText.rowSubtitleStrong.copy(color = TextPrimary),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedTextColor = TextPrimary,
                                 unfocusedTextColor = TextPrimary,
@@ -245,7 +245,7 @@ fun BatchReorderDialog(
                                         label = { Text("Order Qty (${itemState.product.unit})") },
                                         shape = Shapes.tiny,
                                         modifier = Modifier.weight(1.2f),
-                                        textStyle = TextStyle(color = TextPrimary, style = KadeText.buttonSmall),
+                                        textStyle = KadeText.buttonSmall.copy(color = TextPrimary),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                         singleLine = true
                                     )
@@ -258,7 +258,7 @@ fun BatchReorderDialog(
                                         label = { Text("Cost (Rs.)") },
                                         shape = Shapes.tiny,
                                         modifier = Modifier.weight(1f),
-                                        textStyle = TextStyle(color = TextPrimary, style = KadeText.body),
+                                        textStyle = KadeText.body.copy(color = TextPrimary),
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                         singleLine = true
                                     )

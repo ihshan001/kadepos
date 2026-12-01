@@ -1028,7 +1028,7 @@ private fun SetupField(
                     .then(focusModifier)
                     .testTag(testTag),
                 shape = Shapes.sm,
-                textStyle = TextStyle(color = TextPrimary, style = KadeText.button),
+                textStyle = KadeText.button.copy(color = TextPrimary),
                 placeholder = { Text(placeholder, color = TextMuted, style = KadeText.rowTitle) },
                 leadingIcon = { Icon(icon, contentDescription = null, tint = BrandPrimary) },
                 trailingIcon = {

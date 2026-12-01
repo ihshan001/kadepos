@@ -91,7 +91,7 @@ fun DropdownField(
                 },
                 shape = Shapes.chip,
                 modifier = Modifier.fillMaxWidth(),
-                textStyle = TextStyle(color = TextPrimary, style = KadeText.rowSubtitle),
+                textStyle = KadeText.rowSubtitle.copy(color = TextPrimary),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = TextPrimary,
                     unfocusedTextColor = TextPrimary,

@@ -103,7 +103,7 @@ fun SuppliersPurchasesScreen(
                 }
             )
         },
-    ) { padding ->
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()

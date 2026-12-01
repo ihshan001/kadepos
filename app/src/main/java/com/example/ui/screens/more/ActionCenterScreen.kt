@@ -226,7 +226,7 @@ fun ActionCenterScreen(
                 onBack = onBack
             )
         },
-    ) { padding ->
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()

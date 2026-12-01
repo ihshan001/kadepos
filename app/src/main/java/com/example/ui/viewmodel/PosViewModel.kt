@@ -843,49 +843,47 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
 
+        val billDiscount = _billDiscount.value
+        val billNote = _billNote.value
         val customer = _selectedCustomer.value
         val cashier = profile.value?.activeStaffName ?: "Staff"
         val cashierId = profile.value?.activeStaffId ?: 1L
-        // A real per-day sequence, backed by a UNIQUE index (schema v9), so two
-        // bills can never share a number. Formatting only - the repository owns
-        // the counter.
-        val invoiceNo = repository.nextInvoiceNumber()
-
-        val sale = SaleEntity(
-            invoiceNumber = invoiceNo,
-            customerId = customer?.id,
-            customerName = customer?.name ?: "Walk-in",
-            customerPhone = customer?.phone ?: "",
-            cashierId = cashierId,
-            cashierName = cashier,
-            timestamp = System.currentTimeMillis(),
-            subtotal = subtotal,
-            discountAmount = _billDiscount.value,
-            totalAmount = finalTotal,
-            paymentMethod = paymentMethod,
-            cashReceived = if (paymentMethod == "CASH") cashReceived else 0.0,
-            changeGiven = changeGiven,
-            cardAmount = if (paymentMethod == "CARD") finalTotal else cardAmount,
-            creditAmount = if (paymentMethod == "CREDIT") finalTotal else creditAmount,
-            status = "COMPLETED",
-            notes = _billNote.value
-        )
-
-        val saleItems = cartItems.map {
-            SaleItemEntity(
-                saleId = 0,
-                productId = it.productId,
-                productName = it.name,
-                unitPrice = it.unitPrice,
-                costPrice = it.costPrice,
-                quantity = it.quantity,
-                discount = it.discount,
-                lineTotal = it.lineTotal,
-                unit = it.unit
-            )
-        }
-
         viewModelScope.launch {
+            // A real per-day sequence, backed by a UNIQUE index (schema v9), so
+            // two bills can never share a number.
+            val invoiceNo = repository.nextInvoiceNumber()
+            val sale = SaleEntity(
+                invoiceNumber = invoiceNo,
+                customerId = customer?.id,
+                customerName = customer?.name ?: "Walk-in",
+                customerPhone = customer?.phone ?: "",
+                cashierId = cashierId,
+                cashierName = cashier,
+                timestamp = System.currentTimeMillis(),
+                subtotal = subtotal,
+                discountAmount = billDiscount,
+                totalAmount = finalTotal,
+                paymentMethod = paymentMethod,
+                cashReceived = if (paymentMethod == "CASH") cashReceived else 0.0,
+                changeGiven = changeGiven,
+                cardAmount = if (paymentMethod == "CARD") finalTotal else cardAmount,
+                creditAmount = if (paymentMethod == "CREDIT") finalTotal else creditAmount,
+                status = "COMPLETED",
+                notes = billNote
+            )
+            val saleItems = cartItems.map {
+                SaleItemEntity(
+                    saleId = 0,
+                    productId = it.productId,
+                    productName = it.name,
+                    unitPrice = it.unitPrice,
+                    costPrice = it.costPrice,
+                    quantity = it.quantity,
+                    discount = it.discount,
+                    lineTotal = it.lineTotal,
+                    unit = it.unit
+                )
+            }
             val saleId = repository.completeSale(sale, saleItems)
             val storedSale = sale.copy(id = saleId)
             val storedItems = saleItems.map { it.copy(saleId = saleId) }
@@ -2499,7 +2497,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
                 val manifest = ImagePackFormat.buildManifest(appContext.filesDir, shopType, products)
                 if (manifest.entries.isEmpty()) {
                     _imagePackError.value = "There are no pack photos on this phone yet."
-                    return null
+                    return@withContext null
                 }
                 val out = java.io.File(
                     appContext.cacheDir,
