@@ -21,9 +21,12 @@ import com.example.data.model.SaleItemEntity
 import com.example.data.model.StaffEntity
 import com.example.data.model.StockMovementEntity
 import com.example.data.model.SupplierEntity
+import com.example.data.model.TodaySummary
 import com.example.data.model.VariantCatalog
+import com.example.ui.util.CurrencyUtils
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 
@@ -176,7 +179,10 @@ class PosRepository(private val dao: PosDao) {
     }
 
     /** Rebuilds every cached credit balance from the ledger. */
-    suspend fun refreshAllCredit() {
+    suspend fun refreshAllCredit() = dao.rebuildAllCreditCache()
+
+    /** The per-row version, kept for tests and as a reference implementation. */
+    suspend fun refreshAllCreditSlowly() {
         val totals = dao.sumAllCreditTransactions()
         for (row in totals) {
             dao.setCustomerCredit(row.customerId, row.total.coerceAtLeast(0.0))
@@ -497,14 +503,75 @@ class PosRepository(private val dao: PosDao) {
     }
 
     /**
-     * Rebuilds every cached stock figure. Cheap enough to run at startup and
-     * the repair path if a cache is ever found to have drifted.
+     * Rebuilds every cached stock figure from the ledger.
+     *
+     * This used to be a per-product loop (one UPDATE per row), which meant a
+     * 500-item shop paid 500 statements on every cold start - before the first
+     * screen could be used. It is now a single set-based UPDATE inside one
+     * transaction, so startup cost is flat in the size of the catalogue.
      */
-    suspend fun refreshAllStock() {
+    suspend fun refreshAllStock() = dao.rebuildAllStockCache()
+
+    /** The per-row version, kept for tests and as a reference implementation. */
+    suspend fun refreshAllStockSlowly() {
         val totals = dao.sumAllStockMovements()
         for (row in totals) {
             dao.setProductStock(row.productId, row.total.coerceAtLeast(0.0))
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Today at a glance
+    // ------------------------------------------------------------------
+
+    /**
+     * Today's takings, computed by SQLite over an indexed half-open range.
+     *
+     * The UI needs one number, so it asks the database for one number. Previously
+     * the screen pulled the entire sales history and filtered it in composition.
+     */
+    fun todaySummary(clock: () -> Long = { System.currentTimeMillis() }): Flow<TodaySummary> {
+        val (start, end) = dayRange(clock())
+        return combine(
+            dao.observeTotalBetween(start, end),
+            dao.observeCountBetween(start, end),
+            dao.observeTotalBetweenForMethod(start, end, "CASH"),
+            dao.observeTotalBetweenForMethod(start, end, "CREDIT")
+        ) { total, count, cash, credit ->
+            TodaySummary(total = total, count = count, cash = cash, credit = credit)
+        }
+    }
+
+    /** Midnight-to-midnight in the device's own timezone. */
+    private fun dayRange(now: Long): Pair<Long, Long> {
+        val cal = java.util.Calendar.getInstance()
+        cal.timeInMillis = now
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 0)
+        cal.set(java.util.Calendar.MINUTE, 0)
+        cal.set(java.util.Calendar.SECOND, 0)
+        cal.set(java.util.Calendar.MILLISECOND, 0)
+        val start = cal.timeInMillis
+        cal.add(java.util.Calendar.DAY_OF_MONTH, 1)
+        return start to cal.timeInMillis
+    }
+
+    /**
+     * The next bill number for today, as a zero-padded sequence.
+     *
+     * A UNIQUE index on `sales.invoiceNumber` backs this up: if two devices or
+     * two rapid taps ever produced the same number, the insert would fail loudly
+     * rather than quietly duplicating a receipt. In practice the sequence comes
+     * from the highest number already stored for today, so it always advances.
+     */
+    suspend fun nextInvoiceNumber(): String {
+        val stamp = CurrencyUtils.invoiceDateStamp()
+        val last = dao.latestInvoiceNumberForDay(stamp)
+        val nextSeq = last
+            ?.substringAfterLast('-')
+            ?.toIntOrNull()
+            ?.plus(1)
+            ?: 1
+        return CurrencyUtils.formatInvoiceNumber(stamp, nextSeq)
     }
 
     suspend fun receiveStockDirect(

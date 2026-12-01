@@ -70,6 +70,7 @@ import com.example.data.model.ProductSubOptionDraft
 import com.example.data.model.VariantCatalog
 import com.example.data.model.VariantCombination
 import com.example.ui.components.AppTextField
+import com.example.ui.design.ProductImagePicker
 import com.example.ui.components.DropdownField
 import com.example.ui.components.NumberTextField
 import com.example.ui.theme.BrandOnPrimary
@@ -131,7 +132,9 @@ data class ProductSaveRequest(
     val isTracked: Boolean,
     val isFavourite: Boolean,
     val variants: String,
-    val comboStock: Map<String, Double>
+    val comboStock: Map<String, Double>,
+    /** Absolute path to a photo in app storage, or "" for none. */
+    val imageUrl: String = ""
 )
 
 /**
@@ -154,7 +157,9 @@ private data class ProductForm(
     val openingStock: String = "",
     val lowStock: String = DEFAULT_LOW_STOCK,
     val favourite: Boolean = false,
-    val options: ProductOptionsDraft = ProductOptionsDraft()
+    val options: ProductOptionsDraft = ProductOptionsDraft(),
+    /** Absolute path to a photo copied into app storage, or "". */
+    val imageUrl: String = ""
 ) {
     val priceValue: Double get() = price.toDoubleOrNull() ?: 0.0
     val costValue: Double get() = cost.toDoubleOrNull() ?: 0.0
@@ -257,6 +262,7 @@ private fun loadForm(product: ProductEntity?, children: List<ProductEntity>): Pr
     }
     return ProductForm(
         name = product.name,
+        imageUrl = product.imageUrl,
         unit = product.unit.ifBlank { "Piece" },
         extraUnits = listOf(product.unit).filter { it.isNotBlank() && it !in UNIT_CHIPS },
         price = if (product.sellingPrice > 0) product.sellingPrice.money() else "",
@@ -310,7 +316,8 @@ private fun buildRequest(form: ProductForm, product: ProductEntity?): ProductSav
         isTracked = form.tracked,
         isFavourite = form.favourite,
         variants = ProductOptions.encode(options),
-        comboStock = ProductOptions.combinationStock(options)
+        comboStock = ProductOptions.combinationStock(options),
+        imageUrl = form.imageUrl
     )
 }
 
@@ -589,6 +596,15 @@ private fun NameAndUnitStep(
                 title = "What is the item called?",
                 subtitle = "Write it the way your customers ask for it."
             )
+
+            // A photo is the fastest way to find an item behind a counter, so it
+            // is offered first, before the name is even typed.
+            ProductImagePicker(
+                currentPath = form.imageUrl,
+                onPicked = { onChange(form.copy(imageUrl = it)) },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(14.dp))
 
             AppTextField(
                 value = form.name,
@@ -1252,6 +1268,12 @@ private fun NormalMode(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             FormCard(title = "Basics", icon = Icons.Default.ListAlt) {
+                ProductImagePicker(
+                    currentPath = form.imageUrl,
+                    onPicked = { onChange(form.copy(imageUrl = it)) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(12.dp))
                 AppTextField(
                     value = form.name,
                     onValueChange = { onChange(form.copy(name = it)) },

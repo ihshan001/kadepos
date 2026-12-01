@@ -117,6 +117,39 @@ interface PosDao {
     @Query("SELECT productId, COALESCE(SUM(changeQty), 0.0) AS total FROM stock_movements GROUP BY productId")
     suspend fun sumAllStockMovements(): List<ProductStockTotal>
 
+    /**
+     * Rebuilds every cached stock figure in one statement.
+     *
+     * A correlated subquery sums each product's ledger and writes it back to the
+     * cache column, so the whole repair is a single UPDATE instead of one per
+     * product. It runs inside a transaction so a half-repaired catalogue is never
+     * visible to the UI.
+     */
+    @Transaction
+    suspend fun rebuildAllStockCache() {
+        rebuildStockCache()
+    }
+
+    @Query(
+        "UPDATE products SET currentStock = MAX(0.0, COALESCE(" +
+            "(SELECT SUM(changeQty) FROM stock_movements WHERE stock_movements.productId = products.id), 0.0))"
+    )
+    suspend fun rebuildStockCache()
+
+    /**
+     * Rebuilds every cached credit balance in one statement, from the ledger.
+     */
+    @Transaction
+    suspend fun rebuildAllCreditCache() {
+        rebuildCreditCache()
+    }
+
+    @Query(
+        "UPDATE customers SET creditBalance = COALESCE(" +
+            "(SELECT SUM(amount) FROM credit_transactions WHERE credit_transactions.customerId = customers.id), 0.0)"
+    )
+    suspend fun rebuildCreditCache()
+
     /** Overwrites the cached figure with a known-correct value. */
     @Query("UPDATE products SET currentStock = :stock, updatedAt = :time WHERE id = :id")
     suspend fun setProductStock(id: Long, stock: Double, time: Long = System.currentTimeMillis())
@@ -134,6 +167,41 @@ interface PosDao {
 
     @Query("SELECT * FROM sales WHERE timestamp >= :startTime ORDER BY timestamp DESC")
     fun getSalesSince(startTime: Long): Flow<List<SaleEntity>>
+
+    /**
+     * Today's takings, added up in SQLite rather than in Kotlin.
+     *
+     * The Sell screen used to pull every sale the shop had ever made into memory
+     * and filter it by a formatted date string on every recomposition. This is one
+     * indexed aggregate over a half-open range, so it costs the same whether the
+     * shop has made ten bills or a hundred thousand.
+     */
+    @Query(
+        "SELECT COALESCE(SUM(totalAmount), 0.0) FROM sales " +
+            "WHERE timestamp >= :start AND timestamp < :end AND status != 'VOID'"
+    )
+    fun observeTotalBetween(start: Long, end: Long): Flow<Double>
+
+    @Query(
+        "SELECT COUNT(*) FROM sales " +
+            "WHERE timestamp >= :start AND timestamp < :end AND status != 'VOID'"
+    )
+    fun observeCountBetween(start: Long, end: Long): Flow<Int>
+
+    @Query(
+        "SELECT COALESCE(SUM(totalAmount), 0.0) FROM sales " +
+            "WHERE timestamp >= :start AND timestamp < :end AND status != 'VOID' " +
+            "AND paymentMethod = :method"
+    )
+    fun observeTotalBetweenForMethod(start: Long, end: Long, method: String): Flow<Double>
+
+    /** The highest bill number already used for a given day stamp. */
+    @Query(
+        "SELECT invoiceNumber FROM sales WHERE invoiceNumber LIKE 'INV-' || :dateStamp || '-%' " +
+            "ORDER BY invoiceNumber DESC LIMIT 1"
+    )
+    suspend fun latestInvoiceNumberForDay(dateStamp: String): String?
+
 
     @Query("SELECT * FROM sales WHERE id = :id")
     suspend fun getSaleById(id: Long): SaleEntity?

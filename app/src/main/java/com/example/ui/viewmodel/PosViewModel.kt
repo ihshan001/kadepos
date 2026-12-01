@@ -20,6 +20,7 @@ import com.example.data.model.PurchaseItemEntity
 import com.example.data.model.SaleEntity
 import com.example.data.model.SaleItemEntity
 import com.example.data.model.StaffEntity
+import com.example.data.model.TodaySummary
 import com.example.data.model.SupplierEntity
 import com.example.data.model.AuditLogEntity
 import com.example.data.model.NotificationEntity
@@ -257,6 +258,46 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _selectedCustomer = MutableStateFlow<CustomerEntity?>(null)
     val selectedCustomer = _selectedCustomer.asStateFlow()
+
+    /**
+     * What the floating cart bar needs to draw itself.
+     *
+     * The bar lives in the app shell (it is shared by every tab), but the numbers
+     * come from whichever screen owns the bill. Keeping it in one small state
+     * object avoids passing three separate flows through MainActivity.
+     */
+    data class CartBarState(
+        val visible: Boolean = false,
+        val itemCount: Int = 0,
+        val total: Double = 0.0
+    )
+
+    private val _cartBar = MutableStateFlow(CartBarState())
+    val cartBar = _cartBar.asStateFlow()
+
+    /** Set by the Sell screen so the app-level cart bar can open the cart sheet. */
+    var requestOpenCart: (() -> Unit)? = null
+
+    /** Set by the Sell screen so the raised centre Scan button can open the
+     *  scanner. A function rather than a flag because the scanner is screen state. */
+    var requestScan: (() -> Unit)? = null
+
+    fun updateCartBar(visible: Boolean, itemCount: Int, total: Double) {
+        val next = CartBarState(visible = visible, itemCount = itemCount, total = total)
+        if (_cartBar.value != next) _cartBar.value = next
+    }
+
+    /**
+     * Today's takings, aggregated in SQL.
+     *
+     * One flow, one query, independent of how much history the shop has. The Sell
+     * header reads this instead of filtering the whole sales list in composition.
+     */
+    val todaySummary: StateFlow<TodaySummary> = repository.todaySummary().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = TodaySummary()
+    )
 
     private val _billDiscount = MutableStateFlow(0.0)
     val billDiscount = _billDiscount.asStateFlow()
@@ -759,7 +800,10 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
         val customer = _selectedCustomer.value
         val cashier = profile.value?.activeStaffName ?: "Staff"
         val cashierId = profile.value?.activeStaffId ?: 1L
-        val invoiceNo = CurrencyUtils.generateInvoiceNumber()
+        // A real per-day sequence, backed by a UNIQUE index (schema v9), so two
+        // bills can never share a number. Formatting only - the repository owns
+        // the counter.
+        val invoiceNo = repository.nextInvoiceNumber()
 
         val sale = SaleEntity(
             invoiceNumber = invoiceNo,
@@ -1005,6 +1049,8 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
         isFavourite: Boolean,
         subCategory: String = "",
         variants: String = "",
+        /** Absolute path to a product photo copied into app storage, or "". */
+        imageUrl: String = "",
         /**
          * Opening count per purchasable combination, keyed by
          * [VariantCatalog.comboKey]. Comes straight from the combination table
@@ -1042,6 +1088,9 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
                         lowStockThreshold = lowStock,
                         isTracked = isTracked,
                         isFavourite = isFavourite,
+                        // An empty value means the owner removed the photo, which
+                        // must clear it rather than keep the old one.
+                        imageUrl = imageUrl,
                         updatedAt = System.currentTimeMillis()
                     )
                     repository.updateProduct(updated)
@@ -1080,7 +1129,8 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
                     currentStock = openingStock,
                     lowStockThreshold = lowStock,
                     isTracked = isTracked,
-                    isFavourite = isFavourite
+                    isFavourite = isFavourite,
+                    imageUrl = imageUrl
                 )
                 val parentId = repository.insertProductWithOpeningStock(parent)
 

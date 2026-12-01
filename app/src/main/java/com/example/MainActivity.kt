@@ -66,7 +66,14 @@ import com.example.ui.screens.onboarding.OnboardingFlow
 import com.example.ui.screens.products.ProductsScreen
 import com.example.ui.screens.sales.SalesHistoryScreen
 import com.example.ui.screens.sell.SellScreen
-import com.example.ui.theme.ArroPosTheme
+import com.example.ui.theme.KadeTheme
+import com.example.ui.theme.LocalKadeColors
+import com.example.ui.theme.Sizes
+import com.example.ui.design.FloatingCartBar
+import com.example.ui.design.KadeIcons
+import com.example.ui.design.KadeNavBar
+import com.example.ui.design.KadeNavItem
+import com.example.ui.util.CurrencyUtils
 import com.example.ui.theme.LightBackground
 import com.example.ui.theme.LightSurface
 import com.example.ui.theme.StatusRed
@@ -82,7 +89,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            ArroPosTheme {
+            KadeTheme {
                 ArroPosApp(viewModel = viewModel)
             }
         }
@@ -95,10 +102,12 @@ class MainActivity : ComponentActivity() {
  * sees three tabs, a full retail business sees five.
  */
 private data class NavEntry(
-    val tab: PosTab,
+    val tab: PosTab?,
     val label: String,
     val icon: ImageVector,
-    val badgeCount: Int = 0
+    val badgeCount: Int = 0,
+    /** The centre Scan action: raises out of the bar and does not switch tabs. */
+    val raised: Boolean = false
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -168,114 +177,124 @@ fun ArroPosApp(viewModel: PosViewModel) {
 
     // ---- Adaptive bottom navigation --------------------------------------
     val navEntries = buildList {
-        add(NavEntry(PosTab.SELL, "Sell", Icons.Default.PointOfSale))
+        add(NavEntry(PosTab.SELL, "POS", KadeIcons.Pos))
+
         if (permissions.can(Permission.VIEW_SALES_HISTORY)) {
-            add(NavEntry(PosTab.SALES, "Bills", Icons.Default.ReceiptLong))
+            add(NavEntry(PosTab.SALES, "Orders", KadeIcons.Orders))
         }
 
+        // Scanning is the fastest way to serve someone, so it gets the centre
+        // slot and the only raised button in the app. It is not a tab: it opens
+        // the scanner in place and stays where the owner is.
+        add(NavEntry(null, "Scan", KadeIcons.Scan, raised = true))
+
         val canSeeItems = permissions.can(Permission.MANAGE_PRODUCTS)
-        if (canSeeItems) {
-            add(NavEntry(PosTab.PRODUCTS, "Items", Icons.Default.Sell))
-        }
-        // The stock tab only exists for businesses that said yes to counting stock.
-        if (profile?.trackStock == true && permissions.can(Permission.MANAGE_INVENTORY)) {
-            add(
+        val canSeeStock = profile?.trackStock == true &&
+            permissions.can(Permission.MANAGE_INVENTORY)
+
+        // Items and Stock are two views of the same catalogue. A shop that only
+        // bills does not need either, so the slot is reused rather than wasted.
+        when {
+            canSeeStock -> add(
                 NavEntry(
                     PosTab.INVENTORY,
-                    "Stock",
-                    Icons.Default.Inventory2,
+                    "Inventory",
+                    KadeIcons.Inventory,
                     badgeCount = lowStockProducts.size
                 )
             )
+            canSeeItems -> add(NavEntry(PosTab.PRODUCTS, "Items", KadeIcons.Items))
         }
-        add(NavEntry(PosTab.MORE, "More", Icons.Default.Apps))
+
+        add(NavEntry(PosTab.MORE, "More", KadeIcons.More))
     }
 
     // If the current tab got hidden (e.g. a cashier signed in), fall back to Sell.
     LaunchedEffect(navEntries, selectedTab) {
-        if (navEntries.none { it.tab == selectedTab }) {
+        if (navEntries.none { it.tab == selectedTab && it.tab != null }) {
             viewModel.selectTab(PosTab.SELL)
         }
     }
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = LightBackground,
-        bottomBar = {
-            NavigationBar(
-                containerColor = LightSurface,
-                contentColor = BrandPrimary,
-                tonalElevation = 8.dp
-            ) {
-                val colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = BrandPrimary,
-                    selectedTextColor = BrandPrimary,
-                    unselectedIconColor = TextSecondary,
-                    unselectedTextColor = TextSecondary,
-                    indicatorColor = BrandSurface
-                )
-                navEntries.forEach { entry ->
-                    NavigationBarItem(
+    // The floating cart bar is shared by every tab, so it is owned here rather
+    // than by the Sell screen. It only appears when there is something on the
+    // bill, and it opens the cart sheet that SellScreen renders.
+    val cartBar by viewModel.cartBar.collectAsStateWithLifecycle()
+
+    Box(modifier = Modifier.fillMaxSize().background(LocalKadeColors.current.background)) {
+        when (selectedTab) {
+            PosTab.SELL -> SellScreen(
+                viewModel = viewModel,
+                profile = profile,
+                products = products,
+                cart = cart,
+                selectedCustomer = selectedCustomer,
+                billDiscount = billDiscount,
+                billNote = billNote,
+                onOpenMore = {
+                    viewModel.selectTab(PosTab.MORE)
+                    viewModel.clearMoreDestination()
+                }
+            )
+
+            PosTab.SALES -> SalesHistoryScreen(viewModel = viewModel)
+
+            PosTab.PRODUCTS -> ProductsScreen(
+                viewModel = viewModel,
+                onSellItem = { product -> viewModel.openVariantPickerOnSellTab(product.id) }
+            )
+
+            PosTab.INVENTORY -> InventoryScreen(viewModel = viewModel)
+
+            PosTab.MORE -> MoreManagementHubScreen(
+                viewModel = viewModel,
+                destination = moreDestination,
+                onSelectDestination = { viewModel.navigateMore(it) },
+                onBackToHub = { viewModel.clearMoreDestination() }
+            )
+        }
+
+        // ---- Floating cart bar --------------------------------------------
+        if (selectedTab == PosTab.SELL && cartBar.visible) {
+            FloatingCartBar(
+                itemCount = cartBar.itemCount,
+                totalText = CurrencyUtils.formatLkr(cartBar.total),
+                actionLabel = "View cart",
+                onClick = { viewModel.requestOpenCart?.invoke() },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = Sizes.navBar + 8.dp)
+            )
+        }
+
+        // ---- Navigation ----------------------------------------------------
+        KadeNavBar(modifier = Modifier.align(Alignment.BottomCenter)) {
+            navEntries.forEach { entry ->
+                if (entry.raised) {
+                    KadeNavItem(
+                        label = entry.label,
+                        icon = entry.icon,
+                        selected = false,
+                        raised = true,
+                        onClick = { viewModel.requestScan?.invoke() }
+                    )
+                } else {
+                    KadeNavItem(
+                        label = entry.label,
+                        icon = entry.icon,
                         selected = selectedTab == entry.tab,
+                        badgeCount = entry.badgeCount,
                         onClick = { viewModel.selectTab(entry.tab) },
-                        icon = {
-                            if (entry.badgeCount > 0) {
-                                BadgedBox(badge = {
-                                    Badge(containerColor = StatusRed) {
-                                        Text("${entry.badgeCount}", color = Color.White)
-                                    }
-                                }) {
-                                    Icon(entry.icon, contentDescription = entry.label)
-                                }
-                            } else {
-                                Icon(entry.icon, contentDescription = entry.label)
-                            }
-                        },
-                        label = { Text(entry.label, fontWeight = FontWeight.SemiBold) },
-                        colors = colors,
                         modifier = Modifier.testTag("nav_${entry.tab.name.lowercase()}")
                     )
                 }
             }
         }
-    ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            when (selectedTab) {
-                PosTab.SELL -> SellScreen(
-                    viewModel = viewModel,
-                    profile = profile,
-                    products = products,
-                    cart = cart,
-                    selectedCustomer = selectedCustomer,
-                    billDiscount = billDiscount,
-                    billNote = billNote,
-                    onOpenMore = {
-                        viewModel.selectTab(PosTab.MORE)
-                        viewModel.clearMoreDestination()
-                    }
-                )
 
-                PosTab.SALES -> SalesHistoryScreen(viewModel = viewModel)
-
-                PosTab.PRODUCTS -> ProductsScreen(
-                    viewModel = viewModel,
-                    onSellItem = { product -> viewModel.openVariantPickerOnSellTab(product.id) }
-                )
-
-                PosTab.INVENTORY -> InventoryScreen(viewModel = viewModel)
-
-                PosTab.MORE -> MoreManagementHubScreen(
-                    viewModel = viewModel,
-                    destination = moreDestination,
-                    onSelectDestination = { viewModel.navigateMore(it) },
-                    onBackToHub = { viewModel.clearMoreDestination() }
-                )
-            }
-
+        // ---- Transient messages -------------------------------------------
+        // These sit above everything, including the navigation, so a warning is
+        // never hidden behind the cart bar.
+        Box(modifier = Modifier.fillMaxSize()) {
             // Warnings: a banner at the top that stays until it is read and
             // tapped away. Real problems deserve the interruption.
             AnimatedVisibility(

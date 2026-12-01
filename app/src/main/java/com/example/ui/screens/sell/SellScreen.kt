@@ -79,6 +79,72 @@ import com.example.ui.util.ReceiptItemData
 import com.example.ui.util.receiptDesign
 import com.example.ui.viewmodel.CartItem
 import com.example.ui.viewmodel.PosViewModel
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import java.io.File
+import java.util.Locale
+import androidx.compose.material.icons.filled.LocalCafe
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Smartphone
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Cable
+import androidx.compose.material.icons.filled.LocalGroceryStore
+import androidx.compose.material.icons.filled.Checkroom
+import androidx.compose.material.icons.filled.Medication
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.CallSplit
+import androidx.compose.material.icons.filled.PauseCircleFilled
+import com.example.ui.design.HeroActionCard
+import com.example.ui.design.IconDisc
+import com.example.ui.design.KadeCard
+import com.example.ui.design.KadeFilterChip
+import com.example.ui.design.KadeIcons
+import com.example.ui.design.KadePrimaryButton
+import com.example.ui.design.KadeTextLink
+import com.example.ui.design.MediaTile
+import com.example.ui.design.PageScreen
+import com.example.ui.design.PillTone
+import com.example.ui.design.ShopHeader
+import com.example.ui.design.StatusPill
+import com.example.ui.theme.KadeText
+import com.example.ui.theme.LocalKadeColors
+import com.example.ui.theme.Screen
+import com.example.ui.theme.Shapes
+import com.example.ui.theme.Sizes
+import com.example.ui.theme.Spacing
+import com.example.ui.theme.tileColorFor
+import com.example.ui.viewmodel.PosTab
+import com.example.ui.viewmodel.MoreDestination
 
 /** Horizontal breathing room used by the sell canvas. */
 private val SCREEN_PADDING = 14.dp
@@ -118,6 +184,26 @@ private fun parseVariantOptions(product: ProductEntity): List<Pair<String, Doubl
             if (name.isBlank()) null else name to (parts.getOrNull(1)?.toDoubleOrNull() ?: product.sellingPrice)
         }
 
+// -------------------------------------------------------------------------------------
+// The Sell screen — the app's home.
+//
+// Rebuilt to the approved design: shop header, two hero actions, search field,
+// category pills, a two-up product grid and a floating cart bar over a floating
+// navigation bar.
+//
+// Three performance faults in the old version are fixed here structurally
+// rather than patched:
+//
+//  1. The grid is no longer a LazyVerticalGrid nested inside a LazyColumn. The
+//     whole screen is one LazyVerticalGrid with span-aware items, so both axes
+//     keep virtualisation and the cart/footers are items rather than a second
+//     scroll container.
+//  2. Cart quantities are a Map<Long, Double> built once per change, instead of
+//     a linear `cart.find { }` executed inside every card.
+//  3. Filtering and today's totals are derived state keyed only on what they
+//     actually depend on, not recomputed on every recomposition.
+// -------------------------------------------------------------------------------------
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SellScreen(
@@ -144,6 +230,7 @@ fun SellScreen(
     var showHeldListDialog by remember { mutableStateOf(false) }
     var showCheckoutSheet by remember { mutableStateOf(false) }
     var showShiftOverviewDialog by remember { mutableStateOf(false) }
+    var showCartSheet by remember { mutableStateOf(false) }
     var editingCartItemIndex by remember { mutableStateOf<Int?>(null) }
     var unknownBarcode by remember { mutableStateOf<String?>(null) }
     var variantPickerProduct by remember { mutableStateOf<ProductEntity?>(null) }
@@ -160,38 +247,39 @@ fun SellScreen(
         viewModel.consumePendingVariantProduct()
     }
 
-    val permissions by viewModel.permissions.collectAsState()
-
-    val lastCompletedSale by viewModel.lastCompletedSale.collectAsState()
-    val lastCompletedItems by viewModel.lastCompletedItems.collectAsState()
-    val showSaleSuccessDialog by viewModel.showSaleSuccessDialog.collectAsState()
-    val sales by viewModel.sales.collectAsState()
-    val lowStockProducts by viewModel.lowStockProducts.collectAsState()
-    val heldSales by viewModel.heldSales.collectAsState()
-    val suppliers by viewModel.suppliers.collectAsState()
+    val lastCompletedSale by viewModel.lastCompletedSale.collectAsStateWithLifecycle()
+    val lastCompletedItems by viewModel.lastCompletedItems.collectAsStateWithLifecycle()
+    val showSaleSuccessDialog by viewModel.showSaleSuccessDialog.collectAsStateWithLifecycle()
+    val lowStockProducts by viewModel.lowStockProducts.collectAsStateWithLifecycle()
+    val heldSales by viewModel.heldSales.collectAsStateWithLifecycle()
+    val suppliers by viewModel.suppliers.collectAsStateWithLifecycle()
+    // Read once at the top level: this used to be collected inside an `if`
+    // block further down, which silently breaks recomposition ordering.
+    val allCustomers by viewModel.customers.collectAsStateWithLifecycle()
 
     var productForLowStockRestock by remember { mutableStateOf<ProductEntity?>(null) }
     var showBatchReorderDialog by remember { mutableStateOf(false) }
 
-    val todayDate = remember { CurrencyUtils.formatDateOnly(System.currentTimeMillis()) }
-    val todaySalesList = remember(sales, todayDate) {
-        sales.filter { CurrencyUtils.formatDateOnly(it.timestamp) == todayDate && it.status != "VOID" }
+    // ---- Derived state ----------------------------------------------------
+    // Cart quantities by product id: one pass instead of one scan per card.
+    val cartQtyById = remember(cart) {
+        cart.mapNotNull { line -> line.productId?.let { it to line.quantity } }.toMap()
     }
-    val todayTotalSales = remember(todaySalesList) { todaySalesList.sumOf { it.totalAmount } }
-    val todayCashSales = remember(todaySalesList) { todaySalesList.filter { it.paymentMethod == "CASH" }.sumOf { it.totalAmount } }
-    val todayCreditSales = remember(todaySalesList) { todaySalesList.filter { it.paymentMethod == "CREDIT" }.sumOf { it.totalAmount } }
-    val todayOrderCount = todaySalesList.size
+    val cartItemCount = remember(cart) { cart.sumOf { it.quantity.toInt() } }
+    val subtotal = remember(cart) { cart.sumOf { it.lineTotal } }
+    val totalAmount = remember(subtotal, billDiscount) { (subtotal - billDiscount).coerceAtLeast(0.0) }
 
-    // Categories come from the shop's own products only, so a grocery never
-    // sees pharmacy sections. Sub-category paths are listed as their own chips,
-    // allowing deep drill-down (Food > Rice dishes > Biriyani) while the parent
-    // category chip still shows everything underneath it. The row scrolls.
+    // Today's takings come from the database aggregate, not from filtering the
+    // entire sales history in composition on every frame.
+    val todaySummary by viewModel.todaySummary.collectAsStateWithLifecycle()
+
+    // Categories from this shop's own products only.
     val categories = remember(products) {
         val paths = products.mapNotNull { p ->
-            val path = listOf(p.category, p.subCategory)
+            listOf(p.category, p.subCategory)
                 .filter { it.isNotBlank() }
                 .joinToString(" > ")
-            path.ifBlank { null }
+                .ifBlank { null }
         }
         buildList {
             add(ALL_CATEGORY)
@@ -201,36 +289,22 @@ fun SellScreen(
         }
     }
 
-    val categoryListState = rememberLazyListState()
+    val parentProducts = remember(products) { catalogParentRows(products) }
 
-    // If the chosen category disappears (shop type changed, product deleted),
-    // quietly fall back to All rather than showing an empty grid.
-    LaunchedEffect(categories) {
-        if (selectedCategory !in categories) selectedCategory = ALL_CATEGORY
-    }
-
-    // Scroll the chosen chip into view so the selection is never off-screen.
-    LaunchedEffect(selectedCategory, categories) {
-        val index = categories.indexOf(selectedCategory)
-        if (index >= 0) categoryListState.animateScrollToItem(index)
-    }
-
-    val filteredProducts = remember(products, searchQuery, selectedCategory) {
-        val base = catalogParentRows(products)
-        fun matches(p: ProductEntity): Boolean =
-            p.name.contains(searchQuery, ignoreCase = true) ||
-                p.barcode.contains(searchQuery, ignoreCase = true) ||
-                p.sku.contains(searchQuery, ignoreCase = true) ||
-                p.category.contains(searchQuery, ignoreCase = true) ||
-                p.subCategory.contains(searchQuery, ignoreCase = true)
+    val filteredProducts = remember(parentProducts, products, searchQuery, selectedCategory) {
+        val base = parentProducts
+        fun ProductEntity.matches(q: String) =
+            name.contains(q, ignoreCase = true) ||
+                barcode.contains(q, ignoreCase = true) ||
+                category.contains(q, ignoreCase = true) ||
+                subCategory.contains(q, ignoreCase = true)
 
         if (searchQuery.isNotBlank()) {
-            // A typed option like "Basmati" should surface the Rice parent so
-            // the shopkeeper can pick the size/portion through the normal dialog.
+            val q = searchQuery.trim()
             val parentsOfMatchedVariants = products
-                .filter { it.isVariant && matches(it) }
+                .filter { it.isVariant && it.matches(q) }
                 .mapNotNull { parentOfVariant(products, it) }
-            (base.filter { matches(it) } + parentsOfMatchedVariants)
+            (base.filter { it.matches(q) } + parentsOfMatchedVariants)
                 .distinctBy { it.id }
                 .sortedBy { it.name }
         } else {
@@ -249,550 +323,255 @@ fun SellScreen(
         }
     }
 
-    val subtotal = remember(cart) { cart.sumOf { it.lineTotal } }
-    val totalAmount = remember(subtotal, billDiscount) { (subtotal - billDiscount).coerceAtLeast(0.0) }
+    // A function so both the grid and the cart sheet add items the same way.
+    val addProduct: (ProductEntity) -> Unit = remember(products) {
+        { product ->
+            if (hasVariantOptions(products, product)) {
+                variantPickerProduct = product
+            } else {
+                viewModel.addToCart(product)
+            }
+        }
+    }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = profile?.name.orEmpty(),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = TextPrimary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(StatusGreen)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "${profile?.activeStaffName ?: "Staff"}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = TextSecondary
-                            )
-                        }
-                    }
+    val shopName = profile?.name.orEmpty().ifBlank { "Your shop" }
+    val staffName = profile?.activeStaffName.orEmpty()
+    val hasProducts = parentProducts.isNotEmpty()
+
+    // ---- Layout -----------------------------------------------------------
+    PageScreen(
+        // Cart bar (72) + nav bar (64) + the floating Scan disc overlap (14).
+        contentBottomPadding = if (cart.isNotEmpty()) Sizes.cartBar + Sizes.navBar + 20.dp else 0.dp,
+        header = {
+            ShopHeader(
+                shopName = shopName,
+                staffName = staffName,
+                isOnline = true,
+                onMenu = onOpenMore,
+                onSearch = { searchFocusRequester.requestFocus() },
+                onAlerts = {
+                    viewModel.selectTab(PosTab.MORE)
+                    viewModel.navigateMore(MoreDestination.ALERTS)
                 },
-                actions = {
-                    // Today's Sales Pill (Compact, opens full breakdown)
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = BrandSurface,
-                        border = CardDefaults.outlinedCardBorder(),
-                        modifier = Modifier
-                            .padding(end = 4.dp)
-                            .clickable { showShiftOverviewDialog = true }
-                            .testTag("today_shift_pill")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Assessment, contentDescription = "Today Sales", tint = BrandPrimary, modifier = Modifier.size(15.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                CurrencyUtils.formatLkr(todayTotalSales),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = BrandPrimary
-                            )
-                        }
-                    }
-
-                    // Low Stock Alert Pill (Only shown if low stock items exist)
-                    if (lowStockProducts.isNotEmpty()) {
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = StatusRedBg,
-                            border = CardDefaults.outlinedCardBorder(),
-                            modifier = Modifier
-                                .padding(end = 4.dp)
-                                .clickable { productForLowStockRestock = lowStockProducts.firstOrNull() }
-                                .testTag("low_stock_pill")
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.WarningAmber, contentDescription = "Low Stock Alert", tint = StatusRed, modifier = Modifier.size(14.dp))
-                                Spacer(modifier = Modifier.width(3.dp))
-                                Text(
-                                    "${lowStockProducts.size} Low",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = StatusRed
-                                )
-                            }
-                        }
-                    }
-
-                    IconButton(
-                        onClick = { quickPrefillName = ""; quickPrefillBarcode = null; showQuickSaleDialog = true },
-                        modifier = Modifier.testTag("quick_sale_icon_button")
-                    ) {
-                        Icon(Icons.Default.FlashOn, contentDescription = "Quick Add", tint = BrandPrimary)
-                    }
-
-                    IconButton(
-                        onClick = onOpenMore,
-                        modifier = Modifier.testTag("menu_button")
-                    ) {
-                        Icon(Icons.Default.Menu, contentDescription = "Menu", tint = TextPrimary)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+                alertCount = lowStockProducts.size,
+                onProfile = onOpenMore
             )
-        },
-        containerColor = LightBackground
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
+        }
+    ) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                start = Screen.gutter,
+                end = Screen.gutter,
+                top = Spacing.xs,
+                bottom = Spacing.xxl
+            ),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
-            // Main Sales Canvas
-            LazyColumn(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = SCREEN_PADDING, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                // 1. Search Bar with Barcode Scanner & Clear Buttons
-                item {
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("search_product_input"),
-                        placeholder = { Text("Search by name or barcode", fontSize = 13.sp) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(20.dp)) },
-                        trailingIcon = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (searchQuery.isNotBlank()) {
-                                    IconButton(onClick = { searchQuery = "" }) {
-                                        Icon(Icons.Default.Clear, contentDescription = "Clear", modifier = Modifier.size(18.dp))
-                                    }
-                                }
-                                IconButton(
-                                    onClick = { showBarcodeDialog = true },
-                                    modifier = Modifier.testTag("barcode_scanner_button")
-                                ) {
-                                    Icon(Icons.Default.QrCodeScanner, contentDescription = "Barcode Scan", tint = BrandPrimary, modifier = Modifier.size(20.dp))
-                                }
-                            }
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        singleLine = true,
-                        textStyle = TextStyle(color = Color.Black, fontWeight = FontWeight.Medium, fontSize = 14.sp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.Black,
-                            unfocusedTextColor = Color.Black,
-                            focusedContainerColor = LightSurface,
-                            unfocusedContainerColor = LightSurface
-                        )
+            // 1. Hero actions.
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    HeroActionCard(
+                        title = "Quick Add",
+                        subtitle = "Add product by barcode",
+                        icon = KadeIcons.Bolt,
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            quickPrefillName = ""
+                            quickPrefillBarcode = null
+                            showQuickSaleDialog = true
+                        }
+                    )
+                    HeroActionCard(
+                        title = "Walk In",
+                        subtitle = "New customer sale",
+                        icon = KadeIcons.WalkIn,
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            viewModel.selectCustomer(null)
+                            viewModel.showMessage("Walk-in customer")
+                        }
                     )
                 }
+            }
 
-                // 2. Quick action shortcuts: Quick Sale, Quick Item, Customer, Parked bills.
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = BrandSurface,
-                            border = CardDefaults.outlinedCardBorder(),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable {
-                                    quickPrefillName = ""
-                                    quickPrefillBarcode = null
-                                    showQuickSaleDialog = true
-                                }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.AddCircleOutline, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(15.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Quick Add", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = BrandPrimary)
-                            }
-                        }
+            // 2. Search field.
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                KadeSearchField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it; selectedCategory = ALL_CATEGORY },
+                    placeholder = "Search products, barcode or category…",
+                    onScan = { showBarcodeDialog = true },
+                    onCamera = { showCameraScannerDialog = true },
+                    focusRequester = searchFocusRequester
+                )
+            }
 
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = LightSurface,
-                            border = CardDefaults.outlinedCardBorder(),
-                            modifier = Modifier
-                                .weight(1.1f)
-                                .clickable { showCustomerPicker = true }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.PersonOutline, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(15.dp))
-                                Spacer(modifier = Modifier.width(3.dp))
-                                Text(
-                                    text = selectedCustomer?.name?.take(10) ?: "Walk-in",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = TextPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+            // 3. Category pills.
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    // The grid already applies the gutter; negate it so the row
+                    // can scroll edge to edge with its own padding inside.
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .layout { measurable, constraints ->
+                            val extra = Screen.gutter.roundToPx() * 2
+                            val placeable = measurable.measure(
+                                constraints.copy(
+                                    maxWidth = constraints.maxWidth + extra,
+                                    minWidth = constraints.maxWidth + extra
                                 )
-                            }
-                        }
-
-                        if (heldSales.isNotEmpty()) {
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = Color(0xFFEFF6FF),
-                                border = CardDefaults.outlinedCardBorder(),
-                                modifier = Modifier
-                                    .clickable { showHeldListDialog = true }
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(Icons.Default.PauseCircleFilled, contentDescription = null, tint = Color(0xFF2563EB), modifier = Modifier.size(15.dp))
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text("${heldSales.size} Parked", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2563EB))
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // 3. Category chips.
-                // The parent LazyColumn insets everything by 14dp, which boxed
-                // this row in and made the last chip look cut off. Negating that
-                // inset lets the row run the full width of the screen and scroll
-                // edge to edge, with the 14dp moved inside as content padding so
-                // the first and last chips still sit correctly when at rest.
-                item {
-                    LazyRow(
-                        state = categoryListState,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .layout { measurable, constraints ->
-                                val extra = SCREEN_PADDING.roundToPx() * 2
-                                val placeable = measurable.measure(
-                                    constraints.copy(
-                                        maxWidth = constraints.maxWidth + extra,
-                                        minWidth = constraints.maxWidth + extra
-                                    )
-                                )
-                                layout(placeable.width, placeable.height) {
-                                    placeable.place(-SCREEN_PADDING.roundToPx(), 0)
-                                }
-                            },
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        contentPadding = PaddingValues(horizontal = SCREEN_PADDING)
-                    ) {
-                        items(categories, key = { it }) { cat ->
-                            val isSelected = selectedCategory == cat
-                            Surface(
-                                shape = RoundedCornerShape(20.dp),
-                                color = if (isSelected) BrandPrimary else LightSurface,
-                                border = if (isSelected) null else CardDefaults.outlinedCardBorder(),
-                                modifier = Modifier
-                                    .height(36.dp)
-                                    .clickable {
-                                        selectedCategory = cat
-                                        searchQuery = ""
-                                    }
-                            ) {
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier
-                                        .fillMaxHeight()
-                                        .padding(horizontal = 16.dp)
-                                ) {
-                                    Text(
-                                        text = cat,
-                                        fontSize = 13.sp,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = TextOverflow.Visible,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) BrandOnPrimary else TextPrimary
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // 4. Products Grid Section
-                if (searchQuery.isNotBlank() && filteredProducts.isEmpty()) {
-                    item {
-                        Card(
-                            shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = BrandSurface),
-                            border = CardDefaults.outlinedCardBorder(),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Text(
-                                    text = "No exact product found for \"$searchQuery\"",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp,
-                                    color = TextPrimary
-                                )
-                                Text(
-                                    text = "It is not in your catalogue yet. Add it as a new item and categorise it later.",
-                                    fontSize = 11.sp,
-                                    color = TextSecondary,
-                                    modifier = Modifier.padding(top = 2.dp, bottom = 10.dp)
-                                )
-
-                                Button(
-                                    onClick = {
-                                        quickPrefillName = searchQuery
-                                        quickPrefillBarcode = null
-                                        showQuickSaleDialog = true
-                                    },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary)
-                                ) {
-                                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text("Add \"$searchQuery\" as a new item", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    item {
-                        LazyVerticalGrid(
-                            columns = GridCells.Fixed(2),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(max = if (cart.isEmpty()) 420.dp else 220.dp)
-                        ) {
-                            items(filteredProducts, key = { it.id }) { product ->
-                                val cartQty = cart.find { it.productId == product.id }?.quantity ?: 0.0
-                                val hasVariants = hasVariantOptions(products, product)
-                                ProductQuickCard(
-                                    product = product,
-                                    cartQty = cartQty,
-                                    hasVariants = hasVariants,
-                                    onAdd = {
-                                        if (hasVariants) {
-                                            variantPickerProduct = product
-                                        } else {
-                                            viewModel.addToCart(product)
-                                        }
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // 5. Current Bill Header & Controls
-                item {
-                    HorizontalDivider(color = LightBorder, modifier = Modifier.padding(vertical = 2.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                "CURRENT BILL",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = TextPrimary
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Badge(containerColor = if (cart.isNotEmpty()) BrandPrimary else TextMuted) {
-                                Text("${cart.sumOf { it.quantity.toInt() }} items", color = BrandOnPrimary, fontSize = 10.sp)
+                            layout(placeable.width, placeable.height) {
+                                placeable.place(-Screen.gutter.roundToPx(), 0)
                             }
-                        }
-
-                        if (cart.isNotEmpty()) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                AssistChip(
-                                    onClick = { showDiscountDialog = true },
-                                    label = { Text(if (billDiscount > 0) "-${CurrencyUtils.formatLkr(billDiscount)}" else "+ Disc", fontSize = 11.sp) },
-                                    leadingIcon = { Icon(Icons.Default.Percent, contentDescription = null, modifier = Modifier.size(12.dp)) }
-                                )
-                                AssistChip(
-                                    onClick = { showBillNoteDialog = true },
-                                    label = { Text(if (billNote.isBlank()) "Note" else "Note ✓", fontSize = 11.sp) },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Description,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(12.dp)
-                                        )
-                                    }
-                                )
-                                AssistChip(
-                                    onClick = { showHoldDialog = true },
-                                    label = { Text("Hold", fontSize = 11.sp) },
-                                    leadingIcon = { Icon(Icons.Default.Pause, contentDescription = null, modifier = Modifier.size(12.dp)) }
-                                )
-                                TextButton(
-                                    onClick = { viewModel.clearCart() },
-                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
-                                ) {
-                                    Text("Clear", color = StatusRed, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                }
+                        },
+                    contentPadding = PaddingValues(horizontal = Screen.gutter)
+                ) {
+                    items(categories, key = { it }) { cat ->
+                        KadeFilterChip(
+                            label = cat,
+                            selected = selectedCategory == cat,
+                            icon = categoryIcon(cat),
+                            onClick = {
+                                selectedCategory = cat
+                                searchQuery = ""
                             }
-                        }
-                    }
-
-                    // The note stays with the bill, so say so where it is set.
-                    if (billNote.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = BrandSurface,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { showBillNoteDialog = true }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    Icons.Default.Description,
-                                    contentDescription = null,
-                                    tint = BrandPrimary,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    billNote,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = BrandPrimaryDark,
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // 6. Cart Items List
-                if (cart.isEmpty()) {
-                    item {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = LightSurface,
-                            border = CardDefaults.outlinedCardBorder(),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = TextMuted, modifier = Modifier.size(24.dp))
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Column {
-                                    Text("Cart is empty", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TextPrimary)
-                                    Text("Tap any product above, scan barcode, or use Quick Add to sell.", fontSize = 11.sp, color = TextSecondary)
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    itemsIndexed(cart) { index, item ->
-                        CartItemRow(
-                            item = item,
-                            onQtyChange = { newQty -> viewModel.updateCartItemQuantity(index, newQty) },
-                            onRemove = { viewModel.removeFromCart(index) },
-                            onEdit = { editingCartItemIndex = index }
                         )
                     }
                 }
             }
 
-            // 7. Sticky checkout bar. Sits flush against the bottom navigation
-            // with no gap: the parent Scaffold already reserves that space, so
-            // this Surface must not add an inset of its own.
-            Surface(
-                color = LightSurface,
-                shadowElevation = 12.dp,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                    HorizontalDivider(color = LightBorder, thickness = 1.dp)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    if (billDiscount > 0) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text("Subtotal: ${CurrencyUtils.formatLkr(subtotal)}", fontSize = 11.sp, color = TextSecondary)
-                            Text("Discount: -${CurrencyUtils.formatLkr(billDiscount)}", fontSize = 11.sp, color = StatusGreen, fontWeight = FontWeight.Bold)
+            // 4. "Products" header with a manage link.
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = Spacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        if (searchQuery.isNotBlank()) "Results" else "Products",
+                        style = KadeText.section,
+                        color = LocalKadeColors.current.textPrimary
+                    )
+                    KadeTextLink(
+                        text = "See all",
+                        icon = KadeIcons.ChevronRight,
+                        onClick = {
+                            viewModel.selectTab(PosTab.PRODUCTS)
                         }
-                        Spacer(modifier = Modifier.height(2.dp))
-                    }
+                    )
+                }
+            }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text("TOTAL AMOUNT", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = TextSecondary)
-                            Text(
-                                CurrencyUtils.formatLkr(totalAmount),
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                                color = BrandPrimary
-                            )
-                        }
+            // 5. Empty states.
+            if (filteredProducts.isEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    NoProductsCard(
+                        query = searchQuery,
+                        hasAnyProducts = hasProducts,
+                        onAdd = {
+                            quickPrefillName = searchQuery.trim()
+                            quickPrefillBarcode = null
+                            showQuickSaleDialog = true
+                        },
+                        onOpenItems = { viewModel.selectTab(PosTab.PRODUCTS) }
+                    )
+                }
+            }
 
-                        Button(
-                            onClick = { showCheckoutSheet = true },
-                            enabled = cart.isNotEmpty(),
-                            colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .height(48.dp)
-                                .testTag("charge_button")
-                        ) {
-                            Text(
-                                if (cart.isNotEmpty()) "CHARGE ${CurrencyUtils.formatLkr(totalAmount)}" else "CHARGE",
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(Icons.Default.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
-                        }
-                    }
+            // 6. The grid.
+            items(filteredProducts, key = { it.id }) { product ->
+                ProductGridCard(
+                    product = product,
+                    cartQty = cartQtyById[product.id] ?: 0.0,
+                    hasVariants = hasVariantOptions(products, product),
+                    onClick = { addProduct(product) },
+                    onFavourite = {
+                        viewModel.saveProduct(
+                            id = product.id,
+                            name = product.name,
+                            sellingPrice = product.sellingPrice,
+                            costPrice = product.costPrice,
+                            barcode = product.barcode,
+                            sku = product.sku,
+                            category = product.category,
+                            unit = product.unit,
+                            openingStock = product.currentStock,
+                            lowStock = product.lowStockThreshold,
+                            isTracked = product.isTracked,
+                            isFavourite = !product.isFavourite,
+                            subCategory = product.subCategory,
+                            variants = product.variants,
+                            imageUrl = product.imageUrl
+                        )
+                    },
+                    onMore = { viewModel.selectTab(PosTab.PRODUCTS) }
+                )
+            }
+
+            // 7. Parked bills, if any. Kept at the bottom of the catalogue so
+            //    it never pushes the products down.
+            if (heldSales.isNotEmpty()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    ParkedBillsBanner(count = heldSales.size) { showHeldListDialog = true }
                 }
             }
         }
     }
 
-    // --- Dialogs & BottomSheets ---
+    // ---- Floating cart + navigation ---------------------------------------
+    // The cart bar and nav bar live in the app-level shell; this screen only
+    // needs to hand the current totals up. They are rendered by ArroPosApp so
+    // every tab shares the same bar.
+    LaunchedEffect(cartItemCount, totalAmount, cart.isNotEmpty()) {
+        viewModel.updateCartBar(
+            visible = cart.isNotEmpty(),
+            itemCount = cartItemCount,
+            total = totalAmount
+        )
+    }
+    LaunchedEffect(Unit) {
+        viewModel.requestOpenCart = { showCartSheet = true }
+        viewModel.requestScan = { showCameraScannerDialog = true }
+    }
+    // Clear the callbacks when the screen leaves so the app-level buttons never
+    // hold a reference to a disposed composition.
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.requestOpenCart = null
+            viewModel.requestScan = null
+        }
+    }
 
-    // Tapping a bill line opens the editor: quantity, real selling price, discount.
+    // ---- Cart sheet -------------------------------------------------------
+    if (showCartSheet) {
+        CartSheet(
+            cart = cart,
+            billDiscount = billDiscount,
+            billNote = billNote,
+            selectedCustomer = selectedCustomer,
+            subtotal = subtotal,
+            total = totalAmount,
+            onQuantity = { index, qty -> viewModel.updateCartItemQuantity(index, qty) },
+            onEdit = { editingCartItemIndex = it },
+            onRemove = { viewModel.removeFromCart(it) },
+            onDiscount = { showDiscountDialog = true },
+            onNote = { showBillNoteDialog = true },
+            onHold = { showHoldDialog = true },
+            onCustomer = { showCustomerPicker = true },
+            onClear = { viewModel.clearCart() },
+            onCheckout = { showCartSheet = false; showCheckoutSheet = true },
+            onDismiss = { showCartSheet = false }
+        )
+    }
+
+    // ---- Dialogs & sheets -------------------------------------------------
     editingCartItemIndex?.let { index ->
         cart.getOrNull(index)?.let { line ->
             EditCartLineSheet(
@@ -810,12 +589,11 @@ fun SellScreen(
 
     if (showShiftOverviewDialog) {
         TodayShiftOverviewDialog(
-            todayDate = todayDate,
-            totalSales = todayTotalSales,
-            orderCount = todayOrderCount,
-            cashSales = todayCashSales,
-            creditSales = todayCreditSales,
-            sales = sales,
+            todayDate = CurrencyUtils.formatDateOnly(System.currentTimeMillis()),
+            totalSales = todaySummary.total,
+            orderCount = todaySummary.count,
+            cashSales = todaySummary.cash,
+            creditSales = todaySummary.credit,
             onDismiss = { showShiftOverviewDialog = false }
         )
     }
@@ -834,17 +612,9 @@ fun SellScreen(
     if (showBarcodeDialog) {
         BarcodeEntryDialog(
             onBarcodeEntered = { barcode ->
-                // Looks the code up in this shop's own catalogue. If it isn't
-                // there we open Quick Add pre-filled instead of inventing a price.
                 viewModel.addProductByBarcode(
                     barcode,
-                    onFound = { found ->
-                        if (hasVariantOptions(products, found)) {
-                            variantPickerProduct = found
-                        } else {
-                            viewModel.addToCart(found)
-                        }
-                    },
+                    onFound = addProduct,
                     onMissing = { missing ->
                         unknownBarcode = missing
                         quickPrefillBarcode = missing
@@ -867,13 +637,7 @@ fun SellScreen(
             onCodeScanned = { code ->
                 viewModel.addProductByBarcode(
                     code,
-                    onFound = { found ->
-                        if (hasVariantOptions(products, found)) {
-                            variantPickerProduct = found
-                        } else {
-                            viewModel.addToCart(found)
-                        }
-                    },
+                    onFound = addProduct,
                     onMissing = { missing ->
                         unknownBarcode = missing
                         quickPrefillBarcode = missing
@@ -895,17 +659,16 @@ fun SellScreen(
         VariantPickerDialog(
             parent = parent,
             children = variantChildrenOf(products, parent),
-            addedCount = cart.count { it.productId == parent.id || it.name.startsWith(parent.name) },
+            addedCount = cart.filter { line ->
+                line.productId == parent.id ||
+                    variantChildrenOf(products, parent).any { it.id == line.productId }
+            }.sumOf { it.quantity }.toInt(),
             onAddVariant = { child, qty ->
                 viewModel.addToCart(child, qty)
                 variantPickerProduct = null
             },
             onAddDefinition = { lineName, variantPrice, qty ->
-                viewModel.addQuickItemToCart(
-                    name = lineName,
-                    price = variantPrice,
-                    quantity = qty
-                )
+                viewModel.addQuickItemToCart(name = lineName, price = variantPrice, quantity = qty)
                 variantPickerProduct = null
             },
             onDismiss = { variantPickerProduct = null }
@@ -956,7 +719,7 @@ fun SellScreen(
 
     if (showCustomerPicker) {
         CustomerPickerDialog(
-            customers = viewModel.customers.collectAsState().value,
+            customers = allCustomers,
             selected = selectedCustomer,
             onSelect = {
                 viewModel.selectCustomer(it)
@@ -1059,9 +822,346 @@ fun SellScreen(
     }
 }
 
-// -------------------------------------------------------------------------------------
-// Component Views
-// -------------------------------------------------------------------------------------
+/** A small icon guess per category chip, with a neutral fallback. */
+private fun categoryIcon(category: String): ImageVector = when {
+    category.equals(ALL_CATEGORY, ignoreCase = true) -> KadeIcons.Grid
+    category.equals(FAVOURITES_CATEGORY, ignoreCase = true) -> KadeIcons.Star
+    category.contains("drink", true) || category.contains("bever", true) -> Icons.Default.LocalCafe
+    category.contains("food", true) || category.contains("rice", true) -> Icons.Default.Restaurant
+    category.contains("electron", true) || category.contains("phone", true) -> Icons.Default.Smartphone
+    category.contains("light", true) -> Icons.Default.Lightbulb
+    category.contains("cable", true) -> Icons.Default.Cable
+    category.contains("grocer", true) -> Icons.Default.LocalGroceryStore
+    category.contains("cloth", true) -> Icons.Default.Checkroom
+    category.contains("medicine", true) || category.contains("pharm", true) -> Icons.Default.Medication
+    else -> Icons.Default.Category
+}
+
+/**
+ * The search field from the design: a white pill with a leading magnifier and a
+ * scan button on the right, sitting on the pale canvas.
+ */
+@Composable
+private fun KadeSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    onScan: () -> Unit,
+    onCamera: () -> Unit,
+    focusRequester: FocusRequester
+) {
+    val colors = LocalKadeColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(Sizes.field)
+            .clip(Shapes.md)
+            .background(colors.surface)
+            .padding(start = Spacing.lg, end = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(KadeIcons.Search, contentDescription = null, tint = colors.textMuted, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(Spacing.sm))
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focusRequester)
+                .testTag("search_product_input"),
+            textStyle = KadeText.rowTitle.copy(color = colors.textPrimary),
+            cursorBrush = SolidColor(colors.brand),
+            decorationBox = { inner ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    if (value.isEmpty()) {
+                        Text(placeholder, style = KadeText.rowTitle, color = colors.placeholder, maxLines = 1)
+                    }
+                    inner()
+                }
+            }
+        )
+        if (value.isNotEmpty()) {
+            IconDisc(
+                icon = KadeIcons.Close,
+                contentDescription = "Clear search",
+                size = 32.dp,
+                tint = colors.textMuted,
+                background = Color.Transparent,
+                onClick = { onValueChange("") }
+            )
+        }
+        IconDisc(
+            icon = KadeIcons.Scan,
+            contentDescription = "Scan a barcode",
+            size = 40.dp,
+            tint = colors.brand,
+            background = Color.Transparent,
+            onClick = onScan
+        )
+        IconDisc(
+            icon = KadeIcons.Camera,
+            contentDescription = "Scan with the camera",
+            size = 40.dp,
+            tint = colors.textSecondary,
+            background = Color.Transparent,
+            onClick = onCamera
+        )
+    }
+}
+
+/**
+ * The product card from the design.
+ *
+ * A pale media tile holds the photo (or a drawn stand-in when the shop has none
+ * yet), the favourite heart sits top-left, an overflow dots button top-right, and
+ * a round blue add button overlaps the bottom-right of the media. Price and stock
+ * read as the two facts that matter at a glance.
+ */
+@Composable
+fun ProductGridCard(
+    product: ProductEntity,
+    cartQty: Double = 0.0,
+    hasVariants: Boolean = false,
+    onClick: () -> Unit,
+    onFavourite: () -> Unit,
+    onMore: () -> Unit
+) {
+    val colors = LocalKadeColors.current
+    val tile = tileColorFor(product.id)
+    val inCart = cartQty > 0
+    val outOfStock = product.isTracked && product.currentStock <= 0.0
+    val lowStock = product.isTracked && !outOfStock &&
+        product.currentStock <= product.lowStockThreshold
+
+    KadeCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("product_card_${product.id}")
+            .then(if (outOfStock) Modifier.alpha(0.72f) else Modifier),
+        onClick = onClick
+    ) {
+        Box(modifier = Modifier.padding(Spacing.sm)) {
+            MediaTile(
+                color = if (outOfStock) colors.surfaceVariant else tile,
+                shape = Shapes.sm,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(Sizes.productMedia)
+            ) {
+                ProductImage(product = product, modifier = Modifier.fillMaxSize())
+            }
+
+            // Favourite heart, top-left.
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(Spacing.sm)
+                    .size(30.dp)
+                    .clip(Shapes.pill)
+                    .background(Color.White.copy(alpha = 0.92f))
+                    .clickable(onClick = onFavourite)
+                    .testTag("favourite_${product.id}"),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    if (product.isFavourite) KadeIcons.Favourite else KadeIcons.FavouriteBorder,
+                    contentDescription = if (product.isFavourite) "Remove from favourites" else "Add to favourites",
+                    tint = if (product.isFavourite) colors.favourite else colors.textMuted,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+
+            // Overflow dots, top-right.
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(Spacing.sm)
+                    .size(30.dp)
+                    .clip(Shapes.pill)
+                    .background(Color.White.copy(alpha = 0.92f))
+                    .clickable(onClick = onMore),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    KadeIcons.MoreVert,
+                    contentDescription = "More options",
+                    tint = colors.textSecondary,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+
+            // The add button, overlapping the media's bottom-right corner.
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .offset(x = 4.dp, y = 18.dp)
+                    .size(42.dp)
+                    .shadow(6.dp, Shapes.pill, ambientColor = colors.floatingShadow, spotColor = colors.floatingShadow)
+                    .clip(Shapes.pill)
+                    .background(if (inCart) colors.green else colors.brand)
+                    .clickable(onClick = onClick)
+                    .testTag("add_${product.id}"),
+                contentAlignment = Alignment.Center
+            ) {
+                if (inCart) {
+                    Text(
+                        cartQty.trimZeros(),
+                        style = KadeText.button,
+                        color = Color.White
+                    )
+                } else {
+                    Icon(KadeIcons.Add, contentDescription = "Add to bill", tint = Color.White, modifier = Modifier.size(22.dp))
+                }
+            }
+        }
+
+        Column(modifier = Modifier.padding(start = Spacing.md, end = Spacing.md, bottom = Spacing.md)) {
+            Text(
+                product.name,
+                style = KadeText.productName,
+                color = colors.textPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                minLines = 1
+            )
+            Spacer(Modifier.height(Spacing.xs))
+            Text(
+                CurrencyUtils.formatCompact(product.sellingPrice),
+                style = KadeText.price,
+                color = colors.brand,
+                maxLines = 1
+            )
+            if (product.isTracked) {
+                Spacer(Modifier.height(Spacing.sm))
+                StatusPill(
+                    text = "${product.currentStock.trimZeros()} ${product.unit}",
+                    tone = when {
+                        outOfStock -> PillTone.RED
+                        lowStock -> PillTone.AMBER
+                        else -> PillTone.GREEN
+                    },
+                    icon = KadeIcons.Inventory
+                )
+            } else if (hasVariants) {
+                Spacer(Modifier.height(Spacing.sm))
+                StatusPill(text = "Tap to choose", tone = PillTone.BLUE, icon = Icons.Default.CallSplit)
+            }
+        }
+    }
+}
+
+/**
+ * The product image. Uses the stored image when the shop has one; otherwise
+ * draws the item's initial on the pale tile, which keeps the grid visually
+ * complete before any image bundle is imported.
+ */
+@Composable
+private fun ProductImage(product: ProductEntity, modifier: Modifier = Modifier) {
+    val colors = LocalKadeColors.current
+    if (product.imageUrl.isNotBlank()) {
+        AsyncImage(
+            model = File(product.imageUrl),
+            contentDescription = product.name,
+            contentScale = ContentScale.Fit,
+            modifier = modifier.padding(Spacing.sm)
+        )
+    } else {
+        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            Text(
+                text = product.name.firstOrNull()?.uppercase() ?: "?",
+                style = KadeText.priceLarge.copy(fontSize = 40.sp, lineHeight = 44.sp),
+                color = colors.textPrimary.copy(alpha = 0.22f)
+            )
+        }
+    }
+}
+
+/** Shown when the search or filter produced nothing. Offers the useful next step. */
+@Composable
+private fun NoProductsCard(
+    query: String,
+    hasAnyProducts: Boolean,
+    onAdd: () -> Unit,
+    onOpenItems: () -> Unit
+) {
+    val colors = LocalKadeColors.current
+    KadeCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Spacing.xxl),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            IconDisc(
+                icon = if (query.isBlank()) KadeIcons.Inventory else KadeIcons.Search,
+                contentDescription = null,
+                size = 56.dp
+            )
+            Spacer(Modifier.height(Spacing.md))
+            Text(
+                when {
+                    query.isNotBlank() -> "Nothing found for \u201C$query\u201D"
+                    !hasAnyProducts -> "No items yet"
+                    else -> "Nothing in this category"
+                },
+                style = KadeText.rowTitle,
+                color = colors.textPrimary,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(Spacing.xs))
+            Text(
+                if (hasAnyProducts) {
+                    "Try another word, or add it as a new item."
+                } else {
+                    "Add your first item and it will appear here."
+                },
+                style = KadeText.caption,
+                color = colors.textSecondary,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(Spacing.lg))
+            if (query.isNotBlank()) {
+                KadePrimaryButton(
+                    text = "Add \u201C$query\u201D as an item",
+                    icon = KadeIcons.Add,
+                    onClick = onAdd
+                )
+            } else {
+                KadePrimaryButton(text = "Open items", icon = KadeIcons.Add, onClick = onOpenItems)
+            }
+        }
+    }
+}
+
+/** A quiet strip that tells the owner bills are parked and can be resumed. */
+@Composable
+private fun ParkedBillsBanner(count: Int, onClick: () -> Unit) {
+    val colors = LocalKadeColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(Shapes.md)
+            .background(colors.blueBg)
+            .clickable(onClick = onClick)
+            .padding(Spacing.md),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Default.PauseCircleFilled, contentDescription = null, tint = colors.blue, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(Spacing.sm))
+        Text(
+            "$count ${if (count == 1) "bill is" else "bills are"} parked",
+            style = KadeText.rowSubtitle,
+            color = colors.blue,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(KadeIcons.ChevronRight, contentDescription = null, tint = colors.blue, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** Formats a stock quantity without a trailing ".0". */
+private fun Double.trimZeros(): String =
+    if (this % 1.0 == 0.0) this.toInt().toString() else String.format(Locale.US, "%.2f", this)
 
 @Composable
 fun ProductQuickCard(

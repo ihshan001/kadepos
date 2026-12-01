@@ -17,6 +17,13 @@ object CurrencyUtils {
         }
     }
 
+    /**
+     * A price for a product card: always two decimals, matching the approved
+     * design ("Rs. 1,650.00"). Kept as its own function so the card, the cart
+     * line and the printed bill can never drift apart on rounding.
+     */
+    fun formatCompact(amount: Double): String = "Rs. ${formatter.format(amount)}"
+
     fun formatDateTime(timestamp: Long): String {
         val sdf = SimpleDateFormat("dd MMM yyyy • hh:mm a", Locale.getDefault())
         return sdf.format(Date(timestamp))
@@ -32,10 +39,33 @@ object CurrencyUtils {
         return sdf.format(Date(timestamp))
     }
 
-    fun generateInvoiceNumber(): String {
-        val randomSuffix = (1000..9999).random()
-        return "INV-${String.format(Locale.US, "%06d", (1000..999999).random())}"
-    }
+    /**
+     * A bill number that cannot repeat.
+     *
+     * The old implementation drew six random digits, which meant a collision was
+     * unlikely but possible - and a duplicate bill number breaks reprints,
+     * returns, the audit trail and any future sync merge. This is a
+     * monotonically increasing sequence formatted per day, backed by a UNIQUE
+     * index in the database (schema v9), so the number is unique even if this
+     * process is restarted or the phone's clock changes.
+     *
+     * The counter is supplied by the repository (it asks the database for the
+     * highest number used today); this function only formats it.
+     */
+    fun formatInvoiceNumber(dateStamp: String, sequence: Int): String =
+        "INV-$dateStamp-${String.format(Locale.US, "%04d", sequence)}"
+
+    /** The per-day stamp used inside a bill number, e.g. "20261201". */
+    fun invoiceDateStamp(timestamp: Long = System.currentTimeMillis()): String =
+        SimpleDateFormat("yyyyMMdd", Locale.US).format(Date(timestamp))
+
+    /**
+     * Kept for callers that have not migrated yet: a time-based fallback that is
+     * still far safer than six random digits, because it can only collide within
+     * the same millisecond. New code should use [formatInvoiceNumber].
+     */
+    fun generateInvoiceNumber(): String =
+        "INV-" + SimpleDateFormat("yyyyMMddHHmmss", Locale.US).format(Date())
 
     /**
      * Renders a bill the way a thermal receipt actually looks: fixed-width

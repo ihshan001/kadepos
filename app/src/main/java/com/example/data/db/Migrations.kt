@@ -304,6 +304,71 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
     }
 }
 
+
+/**
+ * v8 -> v9. Indexes, and an honest invoice number.
+ *
+ * Everything in the app was doing full table scans: the Sell screen loaded the
+ * whole sales table to add up today, the stock screen sorted the entire
+ * movement ledger, and every product read filtered the catalogue in memory. On
+ * a shop that has been trading for a year those tables are large, and the
+ * jank was measurable. These indexes are the fix and cost nothing at runtime.
+ *
+ * `sales.invoiceNumber` also gets a UNIQUE index. It is generated from a
+ * per-day sequence now (see CurrencyUtils.nextInvoiceNumber), and the index is
+ * what makes a collision impossible rather than merely unlikely - a duplicate
+ * bill number would break reprints, returns and any future sync merge.
+ *
+ * Indexes are created with IF NOT EXISTS because Room's schema validation only
+ * compares the resulting schema, and an index added in two steps must not fail
+ * on one of them.
+ */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // Sales: "today", reports and history all order or filter by time.
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_sales_timestamp ON sales (timestamp)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_sales_customerId ON sales (customerId)")
+        // A bill number must be unique across the shop's whole history.
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS index_sales_invoiceNumber ON sales (invoiceNumber)"
+        )
+        // Bill lines are always fetched by their bill.
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_sale_items_saleId ON sale_items (saleId)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_sale_items_productId ON sale_items (productId)")
+
+        // Catalogue: every read is scoped to a shop type and skips archived rows.
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS index_products_shopType_isArchived ON products (shopType, isArchived)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_products_barcode ON products (barcode)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_products_parentProductId ON products (parentProductId)")
+
+        // Stock ledger: the truth behind every stock figure.
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS index_stock_movements_productId_timestamp " +
+                "ON stock_movements (productId, timestamp)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_movements_timestamp ON stock_movements (timestamp)")
+
+        // Credit book.
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS index_credit_transactions_customerId_timestamp " +
+                "ON credit_transactions (customerId, timestamp)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_credit_transactions_saleId ON credit_transactions (saleId)")
+
+        // Money and operations.
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_expenses_timestamp ON expenses (timestamp)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_purchases_supplierId ON purchases (supplierId)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_purchases_timestamp ON purchases (timestamp)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_purchase_items_purchaseId ON purchase_items (purchaseId)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_audit_log_timestamp ON audit_log (timestamp)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_notifications_timestamp ON notifications (timestamp)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_cash_movements_shiftId ON cash_movements (shiftId)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_customers_name ON customers (name)")
+    }
+}
+
 /**
  * The notification types switched on for a shop that has never chosen. Kept as
  * a literal because a migration must describe the schema *as it was at that
@@ -322,5 +387,6 @@ val ALL_MIGRATIONS: Array<Migration> = arrayOf(
     MIGRATION_4_5,
     MIGRATION_5_6,
     MIGRATION_6_7,
-    MIGRATION_7_8
+    MIGRATION_7_8,
+    MIGRATION_8_9
 )

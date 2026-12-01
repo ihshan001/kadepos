@@ -539,6 +539,7 @@ fun ProductsScreen(
                     isFavourite = request.isFavourite,
                     subCategory = request.subCategory,
                     variants = request.variants,
+                    imageUrl = request.imageUrl,
                     comboStock = request.comboStock
                 )
                 showAddDialog = false
