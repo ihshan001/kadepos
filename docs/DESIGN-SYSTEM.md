@@ -276,3 +276,44 @@ fun ThingsScreen(onBack: () -> Unit) {
 
 That is the whole pattern: `PageScreen`, `KadeTopBar`, `LazyColumn`, `KadeCard`,
 tokens. No `Scaffold`, no `TopAppBar`, no hex, no literal dp.
+
+---
+
+## 8. Checking the system, not trusting it
+
+The repo has no JVM in CI worth relying on, so the design system is guarded by
+two static checkers that need only Python. Run both before opening a PR.
+
+```bash
+python3 tools/tokenize_design.py --check        # literal sizes/radii/paddings left in screens
+python3 tools/tokenize_design.py --typography   # Material slots still are design roles
+python3 tools/check_sources.py                  # parses, and every cross-file import resolves
+```
+
+`--write` applies the mechanical half of `--check`. It rewrites call sites, so
+**read the diff**: a token rewrite can corrupt an argument list while still
+parsing.
+
+### What `--typography` is for
+
+It is the guard for the trap in §4. It parses `theme/Type.kt` and fails if any
+`Typography(slot = …)` assignment is not literally `KadeText.<role>`, or if the
+named role does not exist, or if any of the 15 slots is unmapped.
+
+Without it, the failure mode is invisible: someone adds
+
+```kotlin
+bodyLarge = kadeText(16, FontWeight.Normal),
+```
+
+and every `Text()` in the app that has no `style` argument silently moves to
+16sp. Nothing errors, nothing looks broken in review, and the app quietly has
+two type scales again.
+
+Current status:
+
+```
+TYPOGRAPHY: every Material slot names a KadeText role
+WOULD REWRITE: 0 file(s)
+checked 70 file(s), 1 problem(s)   # the known false positive in SetupValidationTest.kt
+```

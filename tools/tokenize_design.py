@@ -334,15 +334,88 @@ def migrate_file(path, write):
     return report, changed
 
 
+
+# ---------------------------------------------------------------------------
+# Typography slots
+# ---------------------------------------------------------------------------
+
+TYPE_KT = os.path.join(ROOT, "app/src/main/java/com/example/ui/theme/Type.kt")
+
+
+def check_typography_slots():
+    """Every `Typography(slot = ...)` assignment must be `KadeText.<role>`.
+
+    This is the design system's one silently-failing rule. A `Text()` with no
+    `style` does not get a neutral default: Compose resolves it to
+    `MaterialTheme.typography.bodyLarge`. So if a slot is built inline —
+    `bodyLarge = kadeText(16, ...)` — every unstyled `Text` in the app renders at
+    a size nobody chose, and nothing anywhere reports a problem.
+
+    The check is textual on purpose: it needs no compiler, and it fails loudly if
+    somebody retypes a slot instead of pointing it at a role.
+    """
+    src = open(TYPE_KT, encoding="utf-8").read()
+
+    block = re.search(r"val\s+Typography\s*=\s*Typography\s*\((.*?)\n\)", src, re.S)
+    if not block:
+        return ["Type.kt: could not find `val Typography = Typography(...)`"]
+
+    roles = set(re.findall(r"^\s*val\s+(\w+)\s*=\s*kadeText\(", src, re.M))
+    if not roles:
+        return ["Type.kt: could not find any `val <role> = kadeText(...)` in KadeText"]
+
+    problems, seen = [], set()
+    for slot, value in re.findall(r"(\w+)\s*=\s*([^,\n]+)", block.group(1)):
+        if slot in ("defaultFontFamily",):
+            continue
+        seen.add(slot)
+        value = re.sub(r"//.*$", "", value).strip()
+        m = re.fullmatch(r"KadeText\.(\w+)", value)
+        if not m:
+            problems.append(
+                f"Type.kt: typography.{slot} = {value!r} is not a KadeText role"
+            )
+        elif m.group(1) not in roles:
+            problems.append(
+                f"Type.kt: typography.{slot} names KadeText.{m.group(1)}, which does not exist"
+            )
+
+    required = {
+        "displayLarge", "displayMedium", "displaySmall",
+        "headlineLarge", "headlineMedium", "headlineSmall",
+        "titleLarge", "titleMedium", "titleSmall",
+        "bodyLarge", "bodyMedium", "bodySmall",
+        "labelLarge", "labelMedium", "labelSmall",
+    }
+    missing = required - seen
+    if missing:
+        problems.append(f"Type.kt: typography slots not mapped: {sorted(missing)}")
+    return problems
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument(
+        "--typography", action="store_true",
+        help="only verify that every Material typography slot names a KadeText role",
+    )
     args = ap.parse_args()
     write = args.write
 
     totals = collections.defaultdict(collections.Counter)
     problems = []
+    if args.typography:
+        problems = check_typography_slots()
+        if problems:
+            print(f"{len(problems)} typography problem(s):")
+            for p in problems:
+                print(f"  {p}")
+            return 1
+        print("TYPOGRAPHY: every Material slot names a KadeText role")
+        return 0
+
     changed_files = 0
     for path in kotlin_files():
         if path.startswith(THEME_DIR):
@@ -374,6 +447,9 @@ def main():
             print(f"  {p}")
         if len(problems) > 40:
             print(f"  ... and {len(problems) - 40} more")
+
+    if args.typography:
+        return 0
 
     if args.check:
         remaining = totals["type"] or totals["radius"] or totals["radius-unmapped"] or problems
