@@ -226,7 +226,6 @@ fun ActionCenterScreen(
                 onBack = onBack
             )
         },
-        containerColor = LightBackground
     ) { padding ->
         LazyColumn(
             modifier = Modifier

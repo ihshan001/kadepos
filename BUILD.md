@@ -106,9 +106,22 @@ python3 tools/check_sources.py
 ```
 
 It is a heuristic, not a compiler — treat its output as hints, not verdicts.
-(At the time of writing it reports 2 known false positives: `SuggestionChip` in
-`LowStockRestockDialog.kt`, which is actually Material3's chip, and `timestamp`
-in `SetupValidationTest.kt`, which is a constructor argument.)
+(At the time of writing it reports 1 known false positive: `timestamp` in
+`SetupValidationTest.kt`, which is a constructor argument.)
+
+Then run the call checker, which catches the mistake a large refactor actually
+makes — an argument a function no longer has, or a required parameter left
+unfilled. Imports can all be correct while the call will not compile.
+
+```bash
+python3 tools/check_calls.py
+```
+
+It models every top-level function in the repository and checks each call site:
+unknown named arguments, too many arguments, unfilled required parameters, and a
+trailing lambda with no function-type slot. It skips what it cannot decide
+(overloads, extension functions, library calls) rather than guessing. Run both
+before pushing; CI still does the real compile.
 
 ---
 

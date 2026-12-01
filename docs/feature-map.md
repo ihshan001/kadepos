@@ -197,5 +197,10 @@ brace balance and flag symbols used from another package without an import. It
 exists because Gradle cannot run in every environment.
 
 ```
-python3 tools/check_sources.py
+python3 tools/check_sources.py   # parses, and checks imports
+python3 tools/check_calls.py     # checks call sites against signatures
 ```
+
+`check_calls.py` is the one that catches signature drift: it builds a parameter
+table from the repository's own top-level functions and reports unknown named
+arguments, too many arguments, and required parameters that are never supplied.

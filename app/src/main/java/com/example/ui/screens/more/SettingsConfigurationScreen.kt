@@ -221,7 +221,6 @@ fun SettingsConfigurationScreen(
                 onBack = onBack
             )
         },
-        containerColor = LightBackground
     ) { padding ->
         LazyColumn(
             modifier = Modifier

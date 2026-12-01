@@ -70,7 +70,6 @@ fun NotificationsScreen(
                 onBack = onBack
             )
         },
-        containerColor = LightBackground
     ) { padding ->
         Column(
             modifier = Modifier

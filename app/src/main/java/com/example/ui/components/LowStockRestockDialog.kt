@@ -29,6 +29,7 @@ import androidx.compose.ui.window.Dialog
 import com.example.data.model.BusinessProfileEntity
 import com.example.data.model.ProductEntity
 import com.example.data.model.SupplierEntity
+import com.example.ui.design.KadeFilterChip
 import com.example.ui.theme.*
 import com.example.ui.util.CurrencyUtils
 import com.example.ui.util.WhatsAppHelper
@@ -337,14 +338,17 @@ fun LowStockRestockDialog(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             listOf(5, 10, 20, 50, 100).forEach { inc ->
-                                SuggestionChip(
+                                // Shared chip rather than Material's SuggestionChip:
+                                // one chip look across the app, and no ambiguity
+                                // with the private helper of the same name.
+                                KadeFilterChip(
+                                    label = "+$inc",
+                                    selected = false,
                                     onClick = {
                                         val currentVal = reorderQtyText.toDoubleOrNull() ?: 0.0
                                         val nextVal = (currentVal + inc).coerceAtLeast(1.0)
                                         reorderQtyText = if (nextVal % 1.0 == 0.0) nextVal.toInt().toString() else nextVal.toString()
-                                    },
-                                    label = { Text("+$inc", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
-                                    modifier = Modifier.height(28.dp)
+                                    }
                                 )
                             }
                         }

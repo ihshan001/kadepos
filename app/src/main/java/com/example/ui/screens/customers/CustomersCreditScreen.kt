@@ -35,6 +35,7 @@ import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.PosViewModel
 import com.example.ui.design.KadeTopBar
 import com.example.ui.design.PageScreen
+import com.example.ui.design.IconDisc
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
@@ -91,21 +92,20 @@ fun CustomersCreditScreen(
             KadeTopBar(
                 title = "Credit book",
                 subtitle = "${customers.count { it.creditBalance > 0 }} customers owe you",
-                onBack = onBack
+                onBack = onBack,
+                actions = {
+                    IconDisc(
+                        icon = Icons.Default.PersonAdd,
+                        contentDescription = "New customer",
+                        size = 44.dp,
+                        tint = BrandOnPrimary,
+                        background = LocalKadeColors.current.brand,
+                        modifier = Modifier.testTag("add_customer_fab"),
+                        onClick = { showAddCustomer = true }
+                    )
+                }
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { showAddCustomer = true },
-                containerColor = BrandPrimary,
-                contentColor = BrandOnPrimary,
-                modifier = Modifier.testTag("add_customer_fab")
-            ) {
-                Icon(Icons.Default.PersonAdd, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("New customer", fontWeight = FontWeight.Bold)
-            }
-        }
     ) { padding ->
         LazyColumn(
             modifier = Modifier

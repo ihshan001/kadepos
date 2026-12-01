@@ -36,6 +36,7 @@ import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.PosViewModel
 import com.example.ui.design.KadeTopBar
 import com.example.ui.design.PageScreen
+import com.example.ui.design.IconDisc
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
@@ -88,21 +89,20 @@ fun SuppliersPurchasesScreen(
         topBar = {
             KadeTopBar(
                 title = "Suppliers",
-                onBack = onBack
+                onBack = onBack,
+                actions = {
+                    IconDisc(
+                        icon = Icons.Default.Add,
+                        contentDescription = "New supplier",
+                        size = 44.dp,
+                        tint = BrandOnPrimary,
+                        background = LocalKadeColors.current.brand,
+                        modifier = Modifier.testTag("add_supplier_fab"),
+                        onClick = { showAddSupplier = true }
+                    )
+                }
             )
         },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { showAddSupplier = true },
-                containerColor = BrandPrimary,
-                contentColor = BrandOnPrimary,
-                modifier = Modifier.testTag("add_supplier_fab")
-            ) {
-                Icon(Icons.Default.Add, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("New supplier", fontWeight = FontWeight.Bold)
-            }
-        }
     ) { padding ->
         LazyColumn(
             modifier = Modifier
