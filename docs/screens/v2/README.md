@@ -81,7 +81,9 @@ But the *feel* also needs:
 
 | # | File | Screen |
 |---|---|---|
-| 00 | `00-all.png` | Contact sheet |
+| 00 | `00-all.png` | Index — all 22 |
+| 00a | `00-sheet-a.png` | Sheets 01–12, readable |
+| 00b | `00-sheet-b.png` | Sheets 13–22, readable |
 | 01 | `01-cart.png` | Cart / bill builder |
 | 02 | `02-products.png` | Products grid + floating cart |
 | 03 | `03-bill-detail.png` | Bill detail (the reference screen) |
@@ -119,6 +121,18 @@ send.
 - 22 screens. Not drawn: the 7-step onboarding tour, split-charge and discount
   dialogs, customer picker, receipt preview, and ~25 other dialogs.
 - Emoji and some glyphs are approximated with vectors.
+
+## Regenerating
+
+```bash
+for f in tools/screens/s_*.py; do python3 "$f"; done   # redraw every screen
+python3 tools/screens/sheets.py                        # rebuild the 3 sheets
+```
+
+The PNGs in this folder are the **only** design set in the repository. The
+earlier drafts (the original 21 mockups and the short-lived iOS-styled pass) have
+been deleted — they described a design that is no longer being built and were
+actively misleading.
 
 ## Source
 
