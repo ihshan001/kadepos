@@ -9,7 +9,9 @@ import com.revenuecat.purchases.interfaces.GetStoreProductsCallback
 import com.revenuecat.purchases.models.StoreProduct
 import com.revenuecat.purchases.models.StoreTransaction
 import com.revenuecat.purchases.PurchaseParams
+import com.revenuecat.purchases.getCustomerInfoWith
 import com.revenuecat.purchases.purchaseWith
+import com.revenuecat.purchases.restorePurchasesWith
 import com.example.config.AppConfig
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
@@ -50,7 +52,7 @@ object RevenueCatBilling {
         val builder = PurchasesConfiguration.Builder(context, publicKey)
         // The Google account is the shop identity, so RevenueCat sees the same
         // customer across a reinstall and across the owner's second phone.
-        if (!appUserId.isNullOrBlank()) builder.appUserId(appUserId)
+        if (!appUserId.isNullOrBlank()) builder.appUserID(appUserId)
         Purchases.configure(builder.build())
         configured = true
     }
@@ -78,7 +80,7 @@ object RevenueCatBilling {
             cont.resume(Result.failure(IllegalStateException("RevenueCat is not configured in this build.")))
             return@suspendCancellableCoroutine
         }
-        Purchases.sharedInstance.getCustomerInfo(
+        Purchases.sharedInstance.getCustomerInfoWith(
             onError = { cont.resume(Result.failure(IllegalStateException(it.message))) },
             onSuccess = { cont.resume(Result.success(entitlementFrom(it))) },
         )
@@ -144,7 +146,7 @@ object RevenueCatBilling {
             cont.resume(Result.failure(IllegalStateException("RevenueCat is not configured in this build.")))
             return@suspendCancellableCoroutine
         }
-        Purchases.sharedInstance.restorePurchases(
+        Purchases.sharedInstance.restorePurchasesWith(
             onError = { cont.resume(Result.failure(IllegalStateException(it.message))) },
             onSuccess = { cont.resume(Result.success(entitlementFrom(it))) },
         )

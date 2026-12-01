@@ -49,7 +49,7 @@ android {
 
     // Licensing
     buildConfigField("String", "BANK_LICENSE_SECRET", "\"" + env("BANK_LICENSE_SECRET") + "\"")
-    buildConfigField("int", "TRIAL_DAYS", env("TRIAL_DAYS", "14"))
+    buildConfigField("String", "TRIAL_DAYS", "\"" + env("TRIAL_DAYS", "14") + "\"")
     buildConfigField("String", "BANK_ACCOUNT_NAME", "\"" + env("BANK_ACCOUNT_NAME") + "\"")
     buildConfigField("String", "BANK_ACCOUNT_NUMBER", "\"" + env("BANK_ACCOUNT_NUMBER") + "\"")
     buildConfigField("String", "BANK_NAME", "\"" + env("BANK_NAME") + "\"")

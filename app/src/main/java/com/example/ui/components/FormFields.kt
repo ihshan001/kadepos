@@ -194,7 +194,6 @@ fun AppTextField(
                 errorBorderColor = StatusRed,
                 focusedContainerColor = LightSurface,
                 unfocusedContainerColor = LightSurface,
-                errorBorderColor = StatusRed,
                 cursorColor = BrandPrimary
             )
         )

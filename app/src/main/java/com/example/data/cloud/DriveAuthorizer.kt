@@ -50,7 +50,7 @@ class DriveAuthorizer(private val context: Context) {
         data class Failed(val message: String) : Result
     }
 
-    private private val scope: Scope get() = Scope(SCOPE_DRIVE_FILE)
+    private val scope: Scope get() = Scope(SCOPE_DRIVE_FILE)
 
     private fun clientFor(email: String): GoogleSignInClient {
         val options = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
@@ -75,7 +75,7 @@ class DriveAuthorizer(private val context: Context) {
             // No silent sign-in (common on a fresh phone) — fall through to the
             // explicit consent screen.
         }
-        client.scope(scope).signInIntent
+        client.signInIntent
     }
 
     /**
