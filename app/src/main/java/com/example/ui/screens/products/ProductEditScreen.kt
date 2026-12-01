@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.Sell
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -71,6 +70,8 @@ import com.example.data.model.VariantCatalog
 import com.example.data.model.VariantCombination
 import com.example.ui.components.AppTextField
 import com.example.ui.design.ProductImagePicker
+import com.example.ui.design.KadeCard
+import com.example.ui.design.KadePrimaryButton
 import com.example.ui.components.DropdownField
 import com.example.ui.components.NumberTextField
 import com.example.ui.theme.BrandOnPrimary
@@ -82,6 +83,10 @@ import com.example.ui.theme.LightSurface
 import com.example.ui.theme.LightSurfaceVariant
 import com.example.ui.theme.StatusAmber
 import com.example.ui.theme.StatusGreen
+import androidx.compose.ui.platform.testTag
+import com.example.ui.theme.KadeText
+import com.example.ui.theme.LocalKadeColors
+import com.example.ui.theme.Spacing
 import com.example.ui.theme.StatusRed
 import com.example.ui.theme.TextMuted
 import com.example.ui.theme.TextPrimary
@@ -478,17 +483,14 @@ private fun WizardButtons(
                     Text("Back", fontWeight = FontWeight.Bold)
                 }
             }
-            Button(
+            KadePrimaryButton(
+                text = nextLabel,
                 onClick = onNext,
                 enabled = nextEnabled,
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp)
-            ) {
-                Text(nextLabel, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            }
+                fillWidth = false,
+                height = 56.dp,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
@@ -1305,7 +1307,7 @@ private fun NormalMode(
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                Text("Unit", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
+                Text("UNIT", style = KadeText.label, color = LocalKadeColors.current.textMuted)
                 Spacer(modifier = Modifier.height(6.dp))
                 UnitChipRow(
                     units = form.unitChoices,
@@ -1638,19 +1640,13 @@ private fun NormalMode(
                 .background(LightSurface)
                 .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
-            Button(
+            KadePrimaryButton(
+                text = "Save item",
+                icon = Icons.Default.Check,
                 onClick = onSave,
                 enabled = form.name.trim().isNotBlank(),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
-            ) {
-                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text("Save item", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            }
+                modifier = Modifier.testTag("save_item")
+            )
             if (onDelete != null) {
                 TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
                     Text("Remove this item", color = StatusRed, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -1670,18 +1666,22 @@ private fun FormCard(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     content: @Composable () -> Unit
 ) {
-    Card(
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = LightSurfaceVariant),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+    // One card look for the whole app: white, 22dp corners, soft shadow. The
+    // grey version made the wizard look like a different product from the Sell
+    // screen it sits on top of.
+    KadeCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(Spacing.lg)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(title, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TextPrimary)
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = LocalKadeColors.current.brand,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(Spacing.sm))
+                Text(title, style = KadeText.rowTitle, color = LocalKadeColors.current.textPrimary)
             }
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(Modifier.height(Spacing.md))
             content()
         }
     }
@@ -1958,7 +1958,8 @@ private fun UnitChipRow(
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Button(
+                KadePrimaryButton(
+                    text = "Add",
                     onClick = {
                         if (text.isNotBlank()) {
                             onAddUnit(text.trim())
@@ -1967,10 +1968,9 @@ private fun UnitChipRow(
                         }
                     },
                     enabled = text.isNotBlank(),
-                    modifier = Modifier.height(52.dp)
-                ) {
-                    Text("Add")
-                }
+                    fillWidth = false,
+                    height = 56.dp
+                )
             }
         }
     }

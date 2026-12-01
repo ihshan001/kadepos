@@ -250,7 +250,9 @@ fun ArroPosApp(viewModel: PosViewModel) {
                 viewModel = viewModel,
                 destination = moreDestination,
                 onSelectDestination = { viewModel.navigateMore(it) },
-                onBackToHub = { viewModel.clearMoreDestination() }
+                // Back one step, not all the way out: each sub-screen's own
+                // arrow and the system back gesture both land here.
+                onBackToHub = { viewModel.goBackInMore() }
             )
         }
 

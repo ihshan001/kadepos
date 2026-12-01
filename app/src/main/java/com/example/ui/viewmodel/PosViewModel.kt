@@ -262,8 +262,19 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
     private val _selectedTab = MutableStateFlow(PosTab.SELL)
     val selectedTab = _selectedTab.asStateFlow()
 
-    private val _moreDestination = MutableStateFlow<MoreDestination?>(null)
-    val moreDestination = _moreDestination.asStateFlow()
+    /**
+     * Screens the owner has opened from the More hub, most recent last.
+     *
+     * A single value cannot express "Reports, then a cash drawer, then a bill":
+     * going back would jump straight to the hub and lose the place they were
+     * reading. Keeping the trail means the back gesture does what it says.
+     */
+    private val _moreStack = MutableStateFlow<List<MoreDestination>>(emptyList())
+
+    /** The sub-screen currently showing, or null for the hub itself. */
+    val moreDestination = _moreStack
+        .map { it.lastOrNull() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** An option item the Items tab asked the Sell tab to open. */
     private val _pendingVariantProductId = MutableStateFlow<Long?>(null)
@@ -586,7 +597,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
         val who = permissions.value
         _signedInStaffId.value = null
         _selectedTab.value = PosTab.SELL
-        _moreDestination.value = null
+        _moreStack.value = emptyList()
         viewModelScope.launch {
             repository.recordAudit(who.staffId, who.staffName, "LOGOUT", "${who.staffName} signed out")
         }
@@ -611,7 +622,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectTab(tab: PosTab) {
         _selectedTab.value = tab
-        _moreDestination.value = null
+        _moreStack.value = emptyList()
     }
 
     /**
@@ -623,7 +634,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
     fun openVariantPickerOnSellTab(productId: Long) {
         _pendingVariantProductId.value = productId
         _selectedTab.value = PosTab.SELL
-        _moreDestination.value = null
+        _moreStack.value = emptyList()
     }
 
     /** The Sell tab has taken over the request; drop it so it fires once. */
@@ -632,11 +643,25 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun navigateMore(dest: MoreDestination) {
-        _moreDestination.value = dest
+        // Re-selecting something already on the trail is navigation, not a new
+        // entry: it moves to the top rather than growing the stack.
+        _moreStack.value = _moreStack.value.filter { it != dest } + dest
     }
 
+    /**
+     * Back one step. Returns false when there was nowhere to go, so the caller
+     * can let the system handle back instead of swallowing it.
+     */
+    fun goBackInMore(): Boolean {
+        val current = _moreStack.value
+        if (current.isEmpty()) return false
+        _moreStack.value = current.dropLast(1)
+        return true
+    }
+
+    /** Straight to the hub, whatever depth the owner had reached. */
     fun clearMoreDestination() {
-        _moreDestination.value = null
+        _moreStack.value = emptyList()
     }
 
     fun setOnboardingStep(step: Int) {
@@ -2128,7 +2153,7 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
             _showSaleSuccessDialog.value = false
             clearCart()
             _selectedTab.value = PosTab.SELL
-            _moreDestination.value = null
+            _moreStack.value = emptyList()
             _onboardingStep.value = 1
             showMessage("All data removed. Let's set the shop up again.")
         }
