@@ -207,10 +207,14 @@ class ImagePackInstaller(
      * caller can count it instead of pointing a product at a broken file.
      */
     private fun decodeDownsampled(input: java.io.InputStream, target: File): Boolean {
-        // The stream cannot be rewound, so it is buffered into a byte array once.
-        // Photos in a pack are already small; a cap keeps a malicious pack from
-        // exhausting memory.
-        val bytes = input.readNBytes(MAX_ENTRY_BYTES)
+        // The stream cannot be rewound, so it is read into a byte array once.
+        // Photos in a pack are already small; the cap stops a malicious pack
+        // from exhausting memory.
+        //
+        // Read by hand rather than with readNBytes(): that is Java 9, which only
+        // reached Android in API 33, and this app supports API 24. Calling it
+        // here would be a NoSuchMethodError on most phones still in use.
+        val bytes = readAtMost(input, MAX_ENTRY_BYTES)
         if (bytes.isEmpty()) return false
 
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -234,6 +238,20 @@ class ImagePackInstaller(
         } finally {
             bitmap.recycle()
         }
+    }
+
+    /** Reads up to [limit] bytes, or everything if the stream ends first. */
+    private fun readAtMost(input: java.io.InputStream, limit: Int): ByteArray {
+        val buffer = java.io.ByteArrayOutputStream(minOf(limit, 64 * 1024))
+        val chunk = ByteArray(16 * 1024)
+        var total = 0
+        while (total < limit) {
+            val read = input.read(chunk, 0, minOf(chunk.size, limit - total))
+            if (read <= 0) break
+            buffer.write(chunk, 0, read)
+            total += read
+        }
+        return buffer.toByteArray()
     }
 
     /** Copies a content URI into the cache so a ZipFile can be opened on it. */
