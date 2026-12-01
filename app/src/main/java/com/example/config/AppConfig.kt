@@ -34,7 +34,7 @@ object AppConfig {
 
     // ----------------------------------------------------------------- licensing
     val bankLicenseSecret: String = BuildConfig.BANK_LICENSE_SECRET
-    val trialDays: Int = BuildConfig.TRIAL_DAYS
+    val trialDays: Int = BuildConfig.TRIAL_DAYS.toIntOrNull() ?: 14
 
     val bankAccountName: String = BuildConfig.BANK_ACCOUNT_NAME
     val bankAccountNumber: String = BuildConfig.BANK_ACCOUNT_NUMBER

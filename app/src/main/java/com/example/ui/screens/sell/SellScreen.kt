@@ -250,7 +250,6 @@ fun SellScreen(
     var variantPickerProduct by remember { mutableStateOf<ProductEntity?>(null) }
 
     val variantChildren = remember(products) { variantChildIndex(products) }
-    val rootProductsById = remember(parentProducts) { parentProducts.associateBy { it.id } }
 
     // The Items tab sends an item with options here rather than leaving the
     // owner to find it again; open its picker as soon as we arrive.
@@ -315,6 +314,7 @@ fun SellScreen(
     }
 
     val parentProducts = remember(products) { catalogParentRows(products) }
+    val rootProductsById = remember(parentProducts) { parentProducts.associateBy { it.id } }
 
     // Both indexes are derived once per catalogue change, never per frame.
 
@@ -684,12 +684,13 @@ fun SellScreen(
     }
 
     variantPickerProduct?.let { parent ->
+        val children = variantChildren[parent.id].orEmpty()
         VariantPickerDialog(
             parent = parent,
-            children = variantChildrenOf(products, parent),
+            children = children,
             addedCount = cart.filter { line ->
                 line.productId == parent.id ||
-                    variantChildrenOf(products, parent).any { it.id == line.productId }
+                    children.any { it.id == line.productId }
             }.sumOf { it.quantity }.toInt(),
             onAddVariant = { child, qty ->
                 viewModel.addToCart(child, qty)

@@ -54,6 +54,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.Immutable
 
+private const val PIN_MAX_ATTEMPTS = 5
+private const val PIN_LOCKOUT_MS = 30_000L
+
 /**
  * One line on the current bill.
  *
