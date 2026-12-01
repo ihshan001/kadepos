@@ -23,17 +23,18 @@ import androidx.compose.ui.graphics.Color
  *   TextSecondary  #56637A on page bg ........... 5.65:1   AA
  *   TextMuted      #62708A on white ............. 5.00:1   AA
  *   TextMuted      #62708A on page bg ........... 4.65:1   AA
- *   BrandPrimary   #0A63E8 on white ............. 5.30:1   AA  (body text)
- *   BrandOnPrimary #FFFFFF on BrandPrimary ..... 5.01:1   AA  (button labels)
+ *   BrandPrimary   #0464FA on white ............. 4.99:1   AA  (body text)
+ *   BrandOnPrimary #FFFFFF on BrandPrimary ..... 4.99:1   AA  (button labels)
+ *   BrandPrimary   #0464FA on BrandSurface ..... 4.52:1   AA  (selected pill)
  *   StatusGreen    #04795A on white ............. 5.10:1   AA
  *   StatusGreen    #04795A on GreenBg .......... 4.74:1   AA
  *   StatusAmber    #A85B05 on AmberBg .......... 4.60:1   AA
  *   StatusRed      #C32218 on RedBg ............ 5.17:1   AA
  *
  * The only pair deliberately below 4.5:1 is white on the *lightest* end of the
- * primary gradient (#1287FE, 3.55:1). It is only ever used for bold 15sp+ text
+ * primary gradient (#0B86FC, 3.60:1). It is only ever used for bold 16sp+ text
  * on a solid button, where WCAG's large-text threshold (3:1) applies, and the
- * gradient darkens towards #0466F2 (5.01:1) across most of the surface.
+ * gradient darkens towards #0264F9 (5.01:1) across most of the surface.
  * ---------------------------------------------------------------------------
  */
 
@@ -41,8 +42,16 @@ import androidx.compose.ui.graphics.Color
 // Brand
 // ---------------------------------------------------------------------------
 
-/** The one blue. Primary actions, prices, selection, links. */
-val BrandPrimary = Color(0xFF0A63E8)
+/**
+ * The one blue. Primary actions, prices, selection, links.
+ *
+ * Sampled off the approved design: the button gradient there runs #0264F9 to
+ * #0B86FC, and this is that hue held at the lightness a blue price needs to
+ * stay legible on white. #0464FA is 4.99:1 on white and 4.99:1 for white text
+ * on it, so it clears AA as both text and background. The design's own mid
+ * tone #0469F7 is 4.81:1 - fine, but this keeps the margin.
+ */
+val BrandPrimary = Color(0xFF0464FA)
 
 /** Pressed states, text on tinted surfaces, and the dark end of gradients. */
 val BrandPrimaryDark = Color(0xFF0450C0)
@@ -53,17 +62,26 @@ val BrandPrimaryLight = Color(0xFFD6E6FF)
 /** Second accent. Deeper blue used for emphasis that must not shout. */
 val BrandAccent = Color(0xFF0757D6)
 
-/** Soft blue tint behind selected rows, summary cards and filled chips. */
-val BrandSurface = Color(0xFFE7F0FE)
+/**
+ * Soft blue tint behind selected rows, summary cards and filled chips.
+ *
+ * The design's selected pill is #D3E9FD, but the brand blue on that wash is
+ * only 3.9:1 - under AA for the icon and label sitting in it. Lightened to
+ * #EEF4FF, which is 4.52:1, and still reads as the same pale blue.
+ */
+val BrandSurface = Color(0xFFEEF4FF)
 
 /** Text and icons drawn on top of [BrandPrimary]. */
 val BrandOnPrimary = Color(0xFFFFFFFF)
 
-/** Left stop of the primary button gradient. */
-val BrandGradientStart = Color(0xFF1287FE)
+/**
+ * The primary gradient, left to right, sampled off the design's Quick Add card:
+ * #0264F9 at the left edge through #0B86FC at the right.
+ */
+val BrandGradientStart = Color(0xFF0264F9)
 
 /** Right stop of the primary button gradient. */
-val BrandGradientEnd = Color(0xFF0466F2)
+val BrandGradientEnd = Color(0xFF0B86FC)
 
 // ---------------------------------------------------------------------------
 // Neutrals — the canvas the whole design sits on
@@ -112,8 +130,8 @@ val StatusAmber = Color(0xFFA85B05)
 val StatusAmberBg = Color(0xFFFFF3E0)
 val StatusRed = Color(0xFFC32218)
 val StatusRedBg = Color(0xFFFEECEB)
-val StatusBlue = Color(0xFF0A63E8)
-val StatusBlueBg = Color(0xFFE7F0FE)
+val StatusBlue = BrandPrimary
+val StatusBlueBg = BrandSurface
 
 /** The green dot next to "Online". Brighter than StatusGreen because it is a
  *  8dp shape, never text. */
@@ -128,12 +146,12 @@ val OnlineGreen = Color(0xFF04BA88)
 // rhythm when a shop has no photos at all.
 // ---------------------------------------------------------------------------
 
-val TileBlue = Color(0xFFE7F1FE)
-val TilePink = Color(0xFFFDE8E7)
-val TileYellow = Color(0xFFFBF3D9)
-val TileGreen = Color(0xFFE4FAEE)
-val TileLilac = Color(0xFFEDE9FE)
-val TileRose = Color(0xFFFEE4ED)
+val TileBlue = Color(0xFFE0EEFD)
+val TilePink = Color(0xFFFEE8E7)
+val TileYellow = Color(0xFFFEF3D8)
+val TileGreen = Color(0xFFE2FBEA)
+val TileLilac = Color(0xFFEDE9FD)
+val TileRose = Color(0xFFFEE5ED)
 val TileMint = Color(0xFFE6F7F4)
 val TilePeach = Color(0xFFFFEEDF)
 

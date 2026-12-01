@@ -38,10 +38,10 @@ import a constant are fine.
 
 | Token | Value | Used for |
 |---|---|---|
-| `BrandPrimary` | `#0A63E8` | Primary actions, prices, selection, links |
+| `BrandPrimary` | `#0464FA` | Primary actions, prices, selection, links |
 | `BrandPrimaryDark` | `#0450C0` | Pressed states, text on tinted surfaces |
-| `BrandSurface` | `#E7F0FE` | Selected rows, tinted chips, filled backgrounds |
-| `BrandGradientStart` → `BrandGradientEnd` | `#1287FE` → `#0466F2` | Every primary button, the cart bar, the raised Scan disc |
+| `BrandSurface` | `#EEF4FF` | Selected rows, tinted chips, filled backgrounds |
+| `BrandGradientStart` → `BrandGradientEnd` | `#0264F9` → `#0B86FC` | Every primary button, the cart bar, the raised Scan disc |
 | `LightBackground` | `#F3F7FE` | The app canvas |
 | `LightSurface` | `#FFFFFF` | Cards and sheets |
 | `LightSurfaceVariant` | `#EEF3FC` | Inset wells, steppers, unselected segments |
