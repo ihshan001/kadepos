@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Which private files may be handed to another app.
+
+  Only the cache folder, where an exported image pack is built. Product photos
+  live in files/product_images and files/image_packs and are never exposed: the
+  only way one leaves the phone is inside a pack the owner exports on purpose.
+-->
+<paths>
+    <cache-path name="shared_packs" path="." />
+</paths>

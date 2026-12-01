@@ -8,6 +8,8 @@ import com.example.data.cloud.CloudSettings
 import com.example.data.cloud.CloudSettingsRepository
 import com.example.data.cloud.CloudSyncScheduler
 import com.example.data.db.PosDatabase
+import com.example.data.imagepack.ImagePackFormat
+import com.example.data.imagepack.ImagePackInstaller
 import com.example.data.model.BusinessProfileEntity
 import com.example.data.model.CashRegisterShiftEntity
 import com.example.data.model.CustomerEntity
@@ -109,6 +111,8 @@ enum class MoreDestination {
     PRINTER,
     ACTIVITY_LOG,
     CLOUD,
+    /** Install or share the product photo pack for this shop type. */
+    PRODUCT_IMAGES,
     SETTINGS
 }
 
@@ -129,9 +133,16 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
     /** Real Bluetooth / Wi-Fi thermal printing. */
     val printerService = PrinterService(application)
 
+    /**
+     * Installs image packs, sharing the same DAO as the repository so a pack
+     * install is the same transaction log as every other product write.
+     */
+    private val imagePackInstaller: ImagePackInstaller
+
     init {
         val db = PosDatabase.getDatabase(application)
         repository = PosRepository(db.posDao())
+        imagePackInstaller = ImagePackInstaller(application, db.posDao())
 
         viewModelScope.launch {
             // Make sure a profile row always exists so the setup wizard has
@@ -2389,4 +2400,103 @@ class PosViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Google accounts on this phone, so the owner does not need to type an address. */
     fun googleAccounts(): List<String> = cloudRepo.googleAccounts()
+    // ------------------------------------------------------------------
+    // Product image packs
+    // ------------------------------------------------------------------
+
+    /** How far a pack install has got, or null when nothing is running. */
+    private val _imagePackProgress = MutableStateFlow<ImagePackInstaller.Progress?>(null)
+    val imagePackProgress: StateFlow<ImagePackInstaller.Progress?> =
+        _imagePackProgress.asStateFlow()
+
+    private val _imagePackResult = MutableStateFlow<ImagePackInstaller.Result?>(null)
+    val imagePackResult: StateFlow<ImagePackInstaller.Result?> = _imagePackResult.asStateFlow()
+
+    private val _imagePackError = MutableStateFlow<String?>(null)
+    val imagePackError: StateFlow<String?> = _imagePackError.asStateFlow()
+
+    fun clearImagePackMessage() {
+        _imagePackError.value = null
+        _imagePackResult.value = null
+    }
+
+    /** Reads a chosen pack so the screen can show what it contains first. */
+    suspend fun inspectImagePack(uri: android.net.Uri): ImagePackFormat.Manifest? =
+        imagePackInstaller.inspect(uri).getOrElse { failure ->
+            _imagePackError.value = failure.message ?: "That pack could not be read."
+            null
+        }
+
+    /**
+     * Installs a chosen pack for the shop type this shop is set up as.
+     *
+     * The type comes from the saved profile rather than the screen, so a pack
+     * can never be installed against a different catalogue.
+     */
+    fun installImagePack(uri: android.net.Uri) {
+        val shopType = profile.value?.shopTypeKey.orEmpty()
+        if (shopType.isBlank()) {
+            _imagePackError.value = "Finish setting up your shop type first."
+            return
+        }
+        viewModelScope.launch {
+            clearImagePackMessage()
+            _imagePackProgress.value = ImagePackInstaller.Progress(0, 0)
+            val outcome = imagePackInstaller.install(uri, shopType) { done ->
+                _imagePackProgress.value = done
+            }
+            _imagePackProgress.value = null
+            outcome
+                .onSuccess { _imagePackResult.value = it }
+                .onFailure { _imagePackError.value = it.message ?: "That pack could not be installed." }
+        }
+    }
+
+    /**
+     * Writes the photos this phone already has into a shareable pack file.
+     *
+     * One counter installs a pack, then exports it to the second counter. No
+     * internet and no account needed.
+     */
+    suspend fun exportImagePack(): android.net.Uri? {
+        val shopType = profile.value?.shopTypeKey.orEmpty()
+        if (shopType.isBlank()) {
+            _imagePackError.value = "Finish setting up your shop type first."
+            return null
+        }
+        return runCatching {
+            val db = PosDatabase.getDatabase(appContext)
+            val products = db.posDao().getAllProductsSync()
+            val manifest = ImagePackFormat.buildManifest(appContext.filesDir, shopType, products)
+            if (manifest.entries.isEmpty()) {
+                _imagePackError.value = "There are no pack photos on this phone yet."
+                return null
+            }
+            val out = java.io.File(
+                appContext.cacheDir,
+                "kadepos_${shopType.lowercase()}_photos.zip"
+            )
+            java.util.zip.ZipOutputStream(out.outputStream().buffered()).use { zip ->
+                zip.putNextEntry(java.util.zip.ZipEntry(ImagePackFormat.MANIFEST_NAME))
+                zip.write(runCatching { ImagePackFormat.toJson(manifest) }.getOrThrow().toByteArray())
+                zip.closeEntry()
+                for (entry in manifest.entries) {
+                    val source = java.io.File(appContext.filesDir, entry.file)
+                    if (!source.exists()) continue
+                    zip.putNextEntry(java.util.zip.ZipEntry(entry.file))
+                    source.inputStream().use { it.copyTo(zip) }
+                    zip.closeEntry()
+                }
+            }
+            androidx.core.content.FileProvider.getUriForFile(
+                appContext,
+                appContext.packageName + ".fileprovider",
+                out
+            )
+        }.getOrElse {
+            _imagePackError.value = "Could not build the pack file."
+            null
+        }
+    }
+
 }

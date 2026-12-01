@@ -44,10 +44,13 @@ import java.io.File
  *  - A gallery URI is a *permission grant*, not a permanent path. It can expire
  *    when the app restarts or the owner clears the gallery app's data. A product
  *    photo has to survive for years.
- *  - The shop's own data lives under the app's private files directory, which is
- *    exactly what the Google Drive backup already knows how to copy — so photos
- *    are backed up for free, with no new permission and no shared storage.
+ *  - App-private storage needs no permission and is invisible to other apps, so
+ *    a photo cannot be deleted from under a product by clearing a gallery.
  *
+ * Photos are NOT included in the Drive backup: CloudBackupManager zips the
+ * database only, and there is no restore path yet. That is a known gap, tracked
+ * in docs/SYSTEM-ANALYSIS.md — do not assume a restored phone has its photos.
+
  * The result is an absolute path in `ProductEntity.imageUrl`. An empty string
  * means "no photo", and the card falls back to a drawn placeholder, so the grid
  * always looks complete.

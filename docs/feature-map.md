@@ -199,7 +199,11 @@ exists because Gradle cannot run in every environment.
 ```
 python3 tools/check_sources.py   # parses, and checks imports
 python3 tools/check_calls.py     # checks call sites against signatures
+python3 tools/build_image_pack.py --shop-type ELECTRONICS --photos ./photos --check
 ```
+
+`build_image_pack.py` builds and reviews product-image packs; the format is
+documented in `docs/IMAGE-PACKS.md`.
 
 `check_calls.py` is the one that catches signature drift: it builds a parameter
 table from the repository's own top-level functions and reports unknown named

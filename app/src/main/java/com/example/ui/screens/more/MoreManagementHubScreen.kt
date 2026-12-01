@@ -78,6 +78,11 @@ fun MoreManagementHubScreen(
             )
             MoreDestination.SETTINGS -> SettingsConfigurationScreen(viewModel = viewModel, onBack = onBackToHub)
             MoreDestination.CLOUD -> CloudBackupScreen(viewModel = viewModel, onBack = onBackToHub)
+            MoreDestination.PRODUCT_IMAGES ->
+                com.example.ui.screens.images.ProductImagePackScreen(
+                    viewModel = viewModel,
+                    onBack = onBackToHub
+                )
             MoreDestination.PRINTER -> com.example.ui.screens.printer.PrinterSetupScreen(
                 viewModel = viewModel,
                 profile = viewModel.profile.collectAsStateWithLifecycle().value,
@@ -290,6 +295,17 @@ fun HubMenuScreen(
                         },
                         icon = Icons.Default.Badge,
                         onClick = { onSelectDestination(MoreDestination.STAFF) }
+                    )
+                }
+            }
+
+            if (permissions.can(Permission.MANAGE_PRODUCTS)) {
+                item {
+                    HubActionCard(
+                        title = "Product photos",
+                        subtitle = "Install the photo pack for your shop type",
+                        icon = Icons.Default.Image,
+                        onClick = { onSelectDestination(MoreDestination.PRODUCT_IMAGES) }
                     )
                 }
             }
