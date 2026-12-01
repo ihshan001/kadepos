@@ -170,6 +170,10 @@ class PosRepository(private val dao: PosDao) {
      * phone both land, instead of the second overwriting the first.
      */
     suspend fun refreshCustomerCredit(customerId: Long) {
+        // The single place a cached balance is recomputed. The signed convention
+        // (payments reduce the debt) lives in the DAO so this cannot drift from
+        // rebuildCreditCache, which applies the same rule to every customer at
+        // startup.
         val customer = dao.getCustomerById(customerId) ?: return
         if (dao.countCreditTransactions(customerId) == 0) return
         val total = dao.sumCreditTransactions(customerId).coerceAtLeast(0.0)
@@ -180,14 +184,6 @@ class PosRepository(private val dao: PosDao) {
 
     /** Rebuilds every cached credit balance from the ledger. */
     suspend fun refreshAllCredit() = dao.rebuildAllCreditCache()
-
-    /** The per-row version, kept for tests and as a reference implementation. */
-    suspend fun refreshAllCreditSlowly() {
-        val totals = dao.sumAllCreditTransactions()
-        for (row in totals) {
-            dao.setCustomerCredit(row.customerId, row.total.coerceAtLeast(0.0))
-        }
-    }
 
     suspend fun recordCustomerCreditPayment(
         customerId: Long,
@@ -202,6 +198,8 @@ class PosRepository(private val dao: PosDao) {
                 customerId = customerId,
                 type = "PAYMENT",
                 amount = amount,
+                // Provisional: the authoritative figure is read back from the
+                // ledger by refreshCustomerCredit below, after this row lands.
                 balanceAfter = newBalance,
                 paymentMethod = paymentMethod,
                 note = note
@@ -511,14 +509,6 @@ class PosRepository(private val dao: PosDao) {
      * transaction, so startup cost is flat in the size of the catalogue.
      */
     suspend fun refreshAllStock() = dao.rebuildAllStockCache()
-
-    /** The per-row version, kept for tests and as a reference implementation. */
-    suspend fun refreshAllStockSlowly() {
-        val totals = dao.sumAllStockMovements()
-        for (row in totals) {
-            dao.setProductStock(row.productId, row.total.coerceAtLeast(0.0))
-        }
-    }
 
     // ------------------------------------------------------------------
     // Today at a glance
