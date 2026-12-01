@@ -211,7 +211,7 @@ fun ArroPosApp(viewModel: PosViewModel) {
 
     // If the current tab got hidden (e.g. a cashier signed in), fall back to Sell.
     LaunchedEffect(navEntries, selectedTab) {
-        if (navEntries.none { it.tab == selectedTab && it.tab != null }) {
+        if (navEntries.none { it.tab != null && it.tab == selectedTab }) {
             viewModel.selectTab(PosTab.SELL)
         }
     }
@@ -279,13 +279,18 @@ fun ArroPosApp(viewModel: PosViewModel) {
                         onClick = { viewModel.requestScan?.invoke() }
                     )
                 } else {
+                    // Only the raised entry has a null tab, and it never reaches
+                    // this branch. Bind it to a local so the null-check is explicit
+                    // rather than relying on a smart cast that will not happen on
+                    // another class's property.
+                    val tab = entry.tab ?: return@forEach
                     KadeNavItem(
                         label = entry.label,
                         icon = entry.icon,
-                        selected = selectedTab == entry.tab,
+                        selected = selectedTab == tab,
                         badgeCount = entry.badgeCount,
-                        onClick = { viewModel.selectTab(entry.tab) },
-                        modifier = Modifier.testTag("nav_${entry.tab.name.lowercase()}")
+                        onClick = { viewModel.selectTab(tab) },
+                        modifier = Modifier.testTag("nav_${tab.name.lowercase()}")
                     )
                 }
             }
