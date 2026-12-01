@@ -152,7 +152,7 @@ fun BatchReorderDialog(
                         if (suppliers.isNotEmpty()) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                             ) {
                                 suppliers.take(3).forEach { sup ->
                                     val isSel = selectedSupplier?.id == sup.id
@@ -195,7 +195,7 @@ fun BatchReorderDialog(
                 // Low stock items list with quantities
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus)
                 ) {
                     itemsIndexed(itemStates) { index, itemState ->
                         Card(
@@ -234,7 +234,7 @@ fun BatchReorderDialog(
 
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     OutlinedTextField(
@@ -290,7 +290,7 @@ fun BatchReorderDialog(
                             "${itemStates.size} Items",
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(horizontal = Spacing.smMinus, vertical = Spacing.xxs)
                         )
                     }
                 }
@@ -298,7 +298,7 @@ fun BatchReorderDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Actions: WhatsApp Dispatch & 1-Tap Bulk Intake
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     Button(
                         onClick = {
                             val storeName = profile?.name ?: "Our Store"

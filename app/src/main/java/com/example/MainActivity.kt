@@ -80,6 +80,7 @@ import com.example.ui.theme.StatusRed
 import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.KadeText
 import com.example.ui.theme.Shapes
+import com.example.ui.theme.Spacing
 import com.example.ui.viewmodel.MoreDestination
 import com.example.ui.viewmodel.PosTab
 import com.example.ui.viewmodel.PosViewModel
@@ -318,13 +319,13 @@ fun ArroPosApp(viewModel: PosViewModel) {
                     shadowElevation = 6.dp,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp)
+                        .padding(horizontal = Spacing.mdPlus)
                         .clickable { viewModel.clearMessage() }
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.mdMinus),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         Icon(
                             Icons.Default.Warning,
@@ -369,9 +370,9 @@ fun ArroPosApp(viewModel: PosViewModel) {
                     modifier = Modifier.clickable { viewModel.clearMessage() }
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.mdMinus),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         Icon(
                             Icons.Default.CheckCircle,

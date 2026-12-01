@@ -219,7 +219,7 @@ fun ProductsScreen(
                         )
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         if (lowStockCount > 0) {
                             Surface(
                                 shape = Shapes.xs,
@@ -227,7 +227,7 @@ fun ProductsScreen(
                                 modifier = Modifier.clickable { selectedFilter = "LOW_STOCK" }
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(Icons.Default.Warning, contentDescription = null, tint = StatusAmber, modifier = Modifier.size(14.dp))
@@ -244,7 +244,7 @@ fun ProductsScreen(
                             Text(
                                 "${parentRows.count { it.isFavourite }} Pinned",
                                 color = BrandPrimaryDark,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
                                 style = KadeText.badge,
                             )
                         }
@@ -349,7 +349,7 @@ fun ProductsScreen(
 
             // 3. Filter Carousel (All, Favourites, Low Stock, Out of Stock, Categories)
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 item {
@@ -421,7 +421,7 @@ fun ProductsScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     items(filteredProducts, key = { it.id }) { product ->
                         ProductItemCard(
@@ -481,7 +481,7 @@ fun ProductsScreen(
                     Spacer(modifier = Modifier.height(18.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)
                     ) {
                         OutlinedButton(
                             onClick = { showRemoveConfirm = false },
@@ -591,7 +591,7 @@ fun ProductFilterChip(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+            modifier = Modifier.padding(horizontal = Spacing.mdMinus, vertical = Spacing.smMinus)
         ) {
             if (icon != null) {
                 Icon(
@@ -676,7 +676,7 @@ fun ProductItemCard(
 
                     Spacer(modifier = Modifier.height(3.dp))
 
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)) {
                         Surface(
                             shape = Shapes.badge,
                             color = LightSurfaceVariant
@@ -687,7 +687,7 @@ fun ProductItemCard(
                                     .joinToString(" > ")
                                     .ifBlank { "General" },
                                 color = TextSecondary,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.smMinus, vertical = Spacing.xxs),
                                 style = KadeText.captionStrong,
                             )
                         }
@@ -709,7 +709,7 @@ fun ProductItemCard(
                             Text(
                                 VariantCatalog.summary(product.variants),
                                 color = BrandPrimary,
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.xsPlus, vertical = Spacing.xxs),
                                 style = KadeText.captionStrong,
                             )
                         }
@@ -755,7 +755,7 @@ fun ProductItemCard(
                         }
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                            modifier = Modifier.padding(horizontal = Spacing.smMinusMinus, vertical = Spacing.xxsPlus),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Box(
@@ -791,7 +791,7 @@ fun ProductItemCard(
                 }
 
                 // Action buttons
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)) {
                     if (product.isTracked) {
                         OutlinedButton(
                             onClick = onRestock,
@@ -884,7 +884,7 @@ fun QuickRestockDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Quick Increment Presets
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)) {
                     listOf(5, 10, 25, 50, 100).forEach { amount ->
                         OutlinedButton(
                             onClick = { qtyText = amount.toString() },

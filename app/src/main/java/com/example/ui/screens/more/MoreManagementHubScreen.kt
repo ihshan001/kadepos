@@ -446,7 +446,7 @@ private fun MyAccessDialog(
                     items(allowed, key = { "y" + it.name }) { perm ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(vertical = 3.dp)
+                            modifier = Modifier.padding(vertical = Spacing.xxsPlus)
                         ) {
                             Icon(
                                 Icons.Default.Check,
@@ -470,7 +470,7 @@ private fun MyAccessDialog(
                         items(blocked, key = { "n" + it.name }) { perm ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(vertical = 3.dp)
+                                modifier = Modifier.padding(vertical = Spacing.xxsPlus)
                             ) {
                                 Icon(
                                     Icons.Default.Lock,
@@ -645,7 +645,7 @@ fun ReportsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.mdPlus)
         ) {
             item {
                 Card(
@@ -661,7 +661,7 @@ fun ReportsScreen(
                             style = KadeText.headline,
                         )
                         Spacer(modifier = Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                             Text("Total Bills: ${sales.size}", color = BrandOnPrimary, style = KadeText.caption)
                             Text("Net Profit (Est.): ${CurrencyUtils.formatLkr(estimatedProfit)}", color = BrandOnPrimary, style = KadeText.badge)
                         }
@@ -687,7 +687,7 @@ fun ReportsScreen(
                     border = CardDefaults.outlinedCardBorder(),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                         ReportMetricRow(label = "Cash Sales", value = CurrencyUtils.formatLkr(cashSales), color = StatusGreen)
                         ReportMetricRow(label = "Card Sales", value = CurrencyUtils.formatLkr(cardSales), color = BrandPrimary)
                         ReportMetricRow(label = "Credit Sales (Receivables)", value = CurrencyUtils.formatLkr(creditSales), color = StatusAmber)
@@ -764,7 +764,7 @@ fun CashRegisterScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.mdPlus)
         ) {
             Card(
                 shape = Shapes.input,
@@ -787,7 +787,7 @@ fun CashRegisterScreen(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus), modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = {
                         movementType = "CASH_IN"
@@ -991,7 +991,7 @@ fun StaffScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus)
         ) {
             item {
                 Text(
@@ -1130,7 +1130,7 @@ private fun StaffCard(
                                 Text(
                                     "AT THE TILL",
                                     color = BrandOnPrimary,
-                                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+                                    modifier = Modifier.padding(horizontal = Spacing.xsPlus, vertical = Spacing.xxs),
                                     style = KadeText.badge,
                                 )
                             }
@@ -1159,7 +1159,7 @@ private fun StaffCard(
             )
 
             Spacer(modifier = Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 OutlinedButton(
                     onClick = onPermissions,
                     shape = Shapes.xs,
@@ -1281,7 +1281,7 @@ private fun StaffEditorDialog(
                         border = CardDefaults.outlinedCardBorder(),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 3.dp)
+                            .padding(vertical = Spacing.xxsPlus)
                             .clickable { role = option }
                     ) {
                         Row(
@@ -1289,7 +1289,7 @@ private fun StaffEditorDialog(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(selected = selected, onClick = { role = option })
-                            Column(modifier = Modifier.padding(start = 4.dp)) {
+                            Column(modifier = Modifier.padding(start = Spacing.xs)) {
                                 Text(
                                     option.friendlyName,
                                     color = TextPrimary,
@@ -1354,7 +1354,7 @@ private fun StaffEditorDialog(
                 }
 
                 Spacer(modifier = Modifier.height(18.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     OutlinedButton(
                         onClick = onDismiss,
                         shape = Shapes.chip,
@@ -1419,7 +1419,7 @@ private fun StaffPermissionsDialog(
 
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
                 ) {
                     Permission.grouped().forEach { (group, perms) ->
                         item(key = "hdr_" + group.name) {
@@ -1439,7 +1439,7 @@ private fun StaffPermissionsDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 2.dp)
+                                    .padding(vertical = Spacing.xxs)
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1479,7 +1479,7 @@ private fun StaffPermissionsDialog(
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     if (!isOwner && resolved.isCustomised()) {
                         OutlinedButton(
                             onClick = onReset,
@@ -1550,7 +1550,7 @@ fun ActivityLogScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             items(entries, key = { it.id }) { entry ->
                 Card(

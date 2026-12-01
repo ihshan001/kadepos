@@ -107,8 +107,8 @@ fun SuppliersPurchasesScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus),
             contentPadding = PaddingValues(top = 12.dp, bottom = 96.dp)
         ) {
             item {
@@ -333,7 +333,7 @@ private fun SupplierSheet(
                 .fillMaxWidth()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Spacing.xl)
                 .padding(bottom = 28.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -389,7 +389,7 @@ private fun SupplierSheet(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                 if (supplier.outstandingBalance > 0) {
                     Button(
                         onClick = onPay,
@@ -423,7 +423,7 @@ private fun SupplierSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = Spacing.sm),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -463,7 +463,7 @@ private fun SupplierSheet(
                             style = KadeText.buttonSmall,
                         )
                         Spacer(modifier = Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                             Button(
                                 onClick = onDelete,
                                 colors = ButtonDefaults.buttonColors(containerColor = StatusRed, contentColor = Color.White),
@@ -507,7 +507,7 @@ private fun SupplierBillSheet(
                 .fillMaxWidth()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Spacing.xl)
                 .padding(bottom = 28.dp)
         ) {
             Text(
@@ -550,7 +550,7 @@ private fun SupplierBillSheet(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 TextButton(onClick = { paidText = totalText }) { Text("Paid in full") }
                 TextButton(onClick = { paidText = "0" }) { Text("Paying later") }
             }
@@ -608,7 +608,7 @@ private fun AddSupplierSheet(
                 .fillMaxWidth()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Spacing.xl)
                 .padding(bottom = 28.dp)
         ) {
             Text("New supplier", color = TextPrimary, style = KadeText.topBar)

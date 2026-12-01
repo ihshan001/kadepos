@@ -150,7 +150,7 @@ fun LowStockRestockDialog(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         items(lowStockList, key = { it.id }) { prod ->
@@ -164,7 +164,7 @@ fun LowStockRestockDialog(
                                 }
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    modifier = Modifier.padding(horizontal = Spacing.mdMinus, vertical = Spacing.smMinus),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
@@ -188,7 +188,7 @@ fun LowStockRestockDialog(
 
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md)
                 ) {
                     // Product Summary Card
                     item {
@@ -224,7 +224,7 @@ fun LowStockRestockDialog(
                                         Text(
                                             "DEFICIT",
                                             color = Color.White,
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                                            modifier = Modifier.padding(horizontal = Spacing.smMinus, vertical = Spacing.xxsPlus),
                                             style = KadeText.badge,
                                         )
                                     }
@@ -283,7 +283,7 @@ fun LowStockRestockDialog(
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)
                         ) {
                             OutlinedTextField(
                                 value = reorderQtyText,
@@ -326,7 +326,7 @@ fun LowStockRestockDialog(
 
                         // Quick increment pills
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             listOf(5, 10, 20, 50, 100).forEach { inc ->
@@ -384,7 +384,7 @@ fun LowStockRestockDialog(
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                                     ) {
                                         suppliers.take(3).forEach { sup ->
                                             val isSel = selectedSupplier?.id == sup.id
@@ -453,7 +453,7 @@ fun LowStockRestockDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 4.dp),
+                                .padding(horizontal = Spacing.xs),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -470,7 +470,7 @@ fun LowStockRestockDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // Action Buttons: WhatsApp Reorder & Direct Restock
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     // 1-Tap WhatsApp Reorder
                     Button(
                         onClick = {
@@ -506,7 +506,7 @@ fun LowStockRestockDialog(
                     // Direct Receive / Restock Into Database
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         Button(
                             onClick = {

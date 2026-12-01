@@ -108,7 +108,38 @@ RADIUS = {
     16: "input", 18: "md", 20: "panel", 22: "card", 24: "sheet", 26: "lg", 32: "xl",
 }
 
-SPACING = {2: "xxs", 4: "xs", 8: "sm", 12: "md", 16: "lg", 20: "xl", 24: "xxl", 32: "huge"}
+# dp -> Spacing member. 3, 5, 6, 9, 10, 14 and 18 are on here because the app
+# already rounds by them; snapping to the nearest neighbour would shift layouts
+# for no visible gain. A new value has to come with a token.
+SPACING = {
+    1: "hairline", 2: "xxs", 3: "xxsPlus", 4: "xs", 5: "xsPlus", 6: "smMinus", 8: "sm",
+    7: "smMinusMinus", 9: "smPlus", 10: "mdMinus", 12: "md", 13: "mdPlusMinus",
+    14: "mdPlus", 15: "mdPlusPlus", 16: "lg", 18: "lgPlus", 20: "xl",
+    24: "xxl", 28: "xxlPlus", 32: "huge",
+}
+
+# Only these call shapes are rewritten. `Modifier.padding(10.dp)` could be a
+# layout inset rather than a spacing rhythm decision, so bare single-value
+# padding is left alone and reported.
+PADDING_PATTERNS = [
+    # The combined form first, so the single-value patterns below cannot eat
+    # half of it and leave `vertical = 10.dp` behind.
+    (re.compile(r"padding\(horizontal\s*=\s*(\d+)\.dp\s*,\s*vertical\s*=\s*(\d+)\.dp\)"),
+     lambda m: (f"padding(horizontal = Spacing.{SPACING[int(m.group(1))]}, "
+                f"vertical = Spacing.{SPACING[int(m.group(2))]})")),
+    (re.compile(r"padding\(vertical\s*=\s*(\d+)\.dp\s*,\s*horizontal\s*=\s*(\d+)\.dp\)"),
+     lambda m: (f"padding(vertical = Spacing.{SPACING[int(m.group(1))]}, "
+                f"horizontal = Spacing.{SPACING[int(m.group(2))]})")),
+    (re.compile(r"padding\(horizontal\s*=\s*(\d+)\.dp\)(,?)"),
+     lambda m: f"padding(horizontal = Spacing.{SPACING[int(m.group(1))]}){m.group(2)}"),
+    (re.compile(r"padding\(vertical\s*=\s*(\d+)\.dp\)(,?)"),
+     lambda m: f"padding(vertical = Spacing.{SPACING[int(m.group(1))]}){m.group(2)}"),
+    (re.compile(r"padding\(start\s*=\s*(\d+)\.dp\)(,?)"),
+     lambda m: f"padding(start = Spacing.{SPACING[int(m.group(1))]}){m.group(2)}"),
+    (re.compile(r"padding\(end\s*=\s*(\d+)\.dp\)(,?)"),
+     lambda m: f"padding(end = Spacing.{SPACING[int(m.group(1))]}){m.group(2)}"),
+    (re.compile(r"spacedBy\((\d+)\.dp\)"), lambda m: f"spacedBy(Spacing.{SPACING[int(m.group(1))]})"),
+]
 
 WEIGHTS = ["Thin", "ExtraLight", "Light", "Normal", "Medium", "SemiBold",
            "Bold", "ExtraBold", "Black"]
@@ -286,6 +317,17 @@ def migrate_file(path, write):
 
     src = re.sub(r"RoundedCornerShape\((\d+)\.dp\)", radius_sub, src)
 
+    for pattern, build in PADDING_PATTERNS:
+        def spacing_sub(m, build=build):
+            dp = int(m.group(1))
+            if dp not in SPACING:
+                report.setdefault("spacing-unmapped", collections.Counter())[dp] += 1
+                return m.group(0)
+            report.setdefault("spacing", collections.Counter())[f"{dp}->{SPACING[dp]}"] += 1
+            return build(m)
+
+        src = pattern.sub(spacing_sub, src)
+
     changed = src != original
     if write and changed:
         open(path, "w", encoding="utf-8").write(src)
@@ -315,12 +357,12 @@ def main():
                 totals[k].update(v)
 
     print(f"{'REWROTE' if write else 'WOULD REWRITE'}: {changed_files} file(s)")
-    for kind in ("type", "radius"):
+    for kind in ("type", "radius", "spacing"):
         if totals[kind]:
             print(f"\n{kind}:")
             for k, n in sorted(totals[kind].items()):
                 print(f"  {k:<28} x{n}")
-    for kind in ("radius-unmapped",):
+    for kind in ("radius-unmapped", "spacing-unmapped"):
         if totals[kind]:
             print(f"\n{kind} (left alone, needs a decision):")
             for k, n in sorted(totals[kind].items()):

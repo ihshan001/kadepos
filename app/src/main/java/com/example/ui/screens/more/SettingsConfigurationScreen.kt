@@ -225,8 +225,8 @@ fun SettingsConfigurationScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             contentPadding = PaddingValues(top = 12.dp, bottom = 48.dp)
         ) {
             // Search field
@@ -258,7 +258,7 @@ fun SettingsConfigurationScreen(
             // Section Filter Chips
             item {
                 LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     items(SettingsSection.values().toList(), key = { it.name }) { section ->
@@ -302,7 +302,7 @@ fun SettingsConfigurationScreen(
                         Spacer(modifier = Modifier.height(10.dp))
                         Text("Business Type / Model", color = TextSecondary, style = KadeText.captionStrong)
                         Spacer(modifier = Modifier.height(4.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus), modifier = Modifier.fillMaxWidth()) {
                             listOf("Retail", "Service", "Both", "Food", "Repairs").forEach { type ->
                                 FilterChip(
                                     selected = businessType == type,
@@ -336,7 +336,7 @@ fun SettingsConfigurationScreen(
                         )
 
                         Spacer(modifier = Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                             OutlinedTextField(
                                 value = currencySymbol,
                                 onValueChange = { currencySymbol = it },
@@ -580,7 +580,7 @@ fun SettingsConfigurationScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text("Thermal Paper Width", color = TextPrimary, style = KadeText.rowSubtitleStrong)
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)) {
                                 FilterChip(
                                     selected = printerWidth == "58mm",
                                     onClick = { printerWidth = "58mm" },
@@ -609,7 +609,7 @@ fun SettingsConfigurationScreen(
                             Switch(checked = autoPrint, onCheckedChange = { autoPrint = it })
                         }
 
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = LightBorder)
+                        HorizontalDivider(modifier = Modifier.padding(vertical = Spacing.sm), color = LightBorder)
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -692,7 +692,7 @@ fun SettingsConfigurationScreen(
                         }
 
                         Spacer(modifier = Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                             OutlinedTextField(
                                 value = maxCashierDiscount,
                                 onValueChange = { maxCashierDiscount = it },
@@ -790,7 +790,7 @@ fun SettingsConfigurationScreen(
                             Spacer(modifier = Modifier.height(12.dp))
                         }
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
                             OutlinedButton(
                                 onClick = {
                                     viewModel.backupNow {
@@ -820,7 +820,7 @@ fun SettingsConfigurationScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
                             OutlinedButton(
                                 onClick = {
                                     templateLauncher.launch("arro-pos-products-template.csv")
@@ -1198,7 +1198,7 @@ private fun CloudAndBackupCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = { viewModel.backupNow { } },
                     shape = Shapes.xs,
@@ -1274,7 +1274,7 @@ private fun ReceiptToggle(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp)
+            .padding(vertical = Spacing.xxs)
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(title, color = TextPrimary, style = KadeText.rowSubtitle)

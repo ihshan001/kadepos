@@ -52,6 +52,7 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.KadeText
 import com.example.ui.theme.Shapes
+import com.example.ui.theme.Spacing
 import com.example.ui.util.Country
 import com.example.ui.util.CountryCodes
 import com.example.ui.util.PhoneValidator
@@ -93,7 +94,7 @@ fun PhoneField(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
         ) {
             // The country button: pick from a list, never type a code.
             Surface(
@@ -103,7 +104,7 @@ fun PhoneField(
                 modifier = Modifier.clickable { showPicker = true }
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 15.dp),
+                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.mdPlusPlus),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -259,7 +260,7 @@ private fun CountryPickerDialog(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 10.dp, vertical = 12.dp),
+                                    .padding(horizontal = Spacing.mdMinus, vertical = Spacing.md),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {

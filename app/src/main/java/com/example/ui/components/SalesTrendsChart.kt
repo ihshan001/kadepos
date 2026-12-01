@@ -255,7 +255,7 @@ fun SalesTrendsChart(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs)
                         ) {
                             Icon(
                                 if (growthRate > 0) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
@@ -287,7 +287,7 @@ fun SalesTrendsChart(
                         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth(),
+                            modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm).fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -506,7 +506,7 @@ private fun PeriodToggleButton(
             .clip(Shapes.tiny)
             .background(if (isSelected) BrandPrimary else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = Spacing.mdMinus, vertical = Spacing.xs),
         contentAlignment = Alignment.Center
     ) {
         Text(

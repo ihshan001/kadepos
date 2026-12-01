@@ -14,17 +14,26 @@ import androidx.compose.ui.unit.dp
  * the screen's own gutter. Do not invent a number.
  */
 object Spacing {
+    /** 1dp — a true hairline, e.g. beside a divider. */
+    val hairline = 1.dp
+
     /** 2dp — hairline separation. */
     val xxs = 2.dp
 
     /** 4dp — icon-to-label. */
     val xs = 4.dp
 
+    /** 7dp — a compact row inset. */
+    val smMinusMinus = 7.dp
+
     /** 8dp — the default small gap. */
     val sm = 8.dp
 
     /** 12dp — gap between stacked cards. */
     val md = 12.dp
+
+    /** 15dp — a dialog footer inset. */
+    val mdPlusPlus = 15.dp
 
     /** 16dp — card padding, the most common value in the app. */
     val lg = 16.dp
@@ -34,6 +43,9 @@ object Spacing {
 
     /** 24dp — between major sections. */
     val xxl = 24.dp
+
+    /** 28dp — a generous inset above a footer. */
+    val xxlPlus = 28.dp
 
     /** 32dp — around an empty state or a full-screen message. */
     val huge = 32.dp

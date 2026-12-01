@@ -125,8 +125,8 @@ fun InventoryScreen(viewModel: PosViewModel) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus),
             contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp)
         ) {
             // The one sentence that matters.
@@ -172,7 +172,7 @@ fun InventoryScreen(viewModel: PosViewModel) {
             }
 
             item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     items(StockFilter.entries.toList(), key = { it.name }) { option ->
                         val selected = filter == option
                         Surface(
@@ -191,7 +191,7 @@ fun InventoryScreen(viewModel: PosViewModel) {
                                 },
                                 color = if (selected) BrandOnPrimary else TextSecondary,
                                 maxLines = 1,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.smPlus),
                                 style = KadeText.rowSubtitleStrong,
                             )
                         }
@@ -212,14 +212,14 @@ fun InventoryScreen(viewModel: PosViewModel) {
                             Spacer(modifier = Modifier.height(6.dp))
                             recentStock.forEach { movement ->
                                 Row(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xxsPlus),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(movement.productName, color = TextPrimary, maxLines = 1, modifier = Modifier.weight(1f), style = KadeText.caption)
                                     Text(
                                         CurrencyUtils.formatDateOnly(movement.timestamp),
                                         color = TextMuted,
-                                        modifier = Modifier.padding(end = 8.dp),
+                                        modifier = Modifier.padding(end = Spacing.sm),
                                         style = KadeText.caption,
                                     )
                                     Text(
@@ -368,7 +368,7 @@ private fun StockRow(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                 Button(
                     onClick = onReceive,
                     shape = Shapes.xs,
@@ -414,7 +414,7 @@ private fun ReceiveStockSheet(
                 .fillMaxWidth()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Spacing.xl)
                 .padding(bottom = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -440,7 +440,7 @@ private fun ReceiveStockSheet(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 listOf(6, 12, 24, 50).forEach { preset ->
                     Surface(
                         shape = Shapes.panel,
@@ -450,7 +450,7 @@ private fun ReceiveStockSheet(
                         Text(
                             "+$preset",
                             color = BrandPrimary,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
                             style = KadeText.rowSubtitleStrong,
                         )
                     }
@@ -521,7 +521,7 @@ private fun RecountSheet(
                 .fillMaxWidth()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Spacing.xl)
                 .padding(bottom = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

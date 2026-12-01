@@ -1249,7 +1249,7 @@ fun ProductQuickCard(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(horizontal = Spacing.xsPlus, vertical = Spacing.xxs)
                         ) {
                             Icon(
                                 Icons.Default.Check,
@@ -1298,7 +1298,7 @@ fun ProductQuickCard(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        modifier = Modifier.padding(horizontal = Spacing.smMinus, vertical = Spacing.xxs)
                     ) {
                         Icon(
                             Icons.Default.CallSplit,
@@ -1425,7 +1425,7 @@ fun VariantPickerDialog(
                             Text(
                                 "$addedCount in bill",
                                 color = StatusGreen,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xs),
                                 style = KadeText.badge,
                             )
                         }
@@ -1477,8 +1477,8 @@ fun VariantPickerDialog(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                .padding(vertical = Spacing.xs),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                         ) {
                             pair.forEach { option ->
                                 val prefix = chosen.take(level) + option
@@ -1553,7 +1553,7 @@ fun VariantPickerDialog(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         Surface(
                             shape = Shapes.chip,
@@ -1743,7 +1743,7 @@ fun TodayShiftOverviewDialog(
                 // Summary Metric Cards
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     Card(
                         shape = Shapes.chip,
@@ -1889,7 +1889,7 @@ fun HeldSalesPickerDialog(
 
                 LazyColumn(
                     modifier = Modifier.heightIn(max = 280.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     items(heldSales.size) { idx ->
                         val held = heldSales[idx]
@@ -1933,7 +1933,7 @@ fun HeldSalesPickerDialog(
                                         Text(
                                             "RESUME",
                                             color = BrandOnPrimary,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xxsPlus),
                                             style = KadeText.badge,
                                         )
                                     }
@@ -2012,7 +2012,7 @@ fun CartItemRow(
                 modifier = Modifier
                     .clip(Shapes.tiny)
                     .background(LightSurfaceVariant)
-                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                    .padding(horizontal = Spacing.xs, vertical = Spacing.xxs)
             ) {
                 IconButton(
                     onClick = { onQtyChange(item.quantity - 1.0) },
@@ -2023,7 +2023,7 @@ fun CartItemRow(
 
                 Text(
                     text = "${item.quantity.toInt()}",
-                    modifier = Modifier.padding(horizontal = 6.dp),
+                    modifier = Modifier.padding(horizontal = Spacing.smMinus),
                     style = KadeText.buttonSmall,
                 )
 
@@ -2220,7 +2220,7 @@ fun CameraScannerDialog(
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         OutlinedButton(
                             onClick = onUseManual,
@@ -2368,7 +2368,7 @@ fun QuickSaleDialog(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     QuickModeButton("ITEM", "Name it, price it", mode == "ITEM", { mode = "ITEM" }, Modifier.weight(1f))
                     QuickModeButton("TOTAL", "Just the amount", mode == "TOTAL", { mode = "TOTAL" }, Modifier.weight(1f))
@@ -2396,7 +2396,7 @@ fun QuickSaleDialog(
                         value = priceText,
                         onValueChange = { priceText = it.filter { c -> c.isDigit() || c == '.' } },
                         label = { Text("Price (Rs.)") },
-                        leadingIcon = { Text("Rs.", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp), color = Color.Black) },
+                        leadingIcon = { Text("Rs.", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = Spacing.sm), color = Color.Black) },
                         shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
                         textStyle = TextStyle(color = Color.Black, style = KadeText.button),
@@ -2463,7 +2463,7 @@ fun QuickSaleDialog(
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         listOf("500", "1000", "2500", "5000").forEach { preset ->
                             OutlinedButton(
@@ -2510,7 +2510,7 @@ private fun QuickModeButton(
         border = if (selected) null else CardDefaults.outlinedCardBorder()
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 10.dp),
+            modifier = Modifier.padding(vertical = Spacing.mdMinus),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(label, color = if (selected) BrandOnPrimary else TextPrimary, style = KadeText.badge)
@@ -2586,11 +2586,11 @@ fun CustomerPickerDialog(
                         }
                     }
 
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    HorizontalDivider(modifier = Modifier.padding(vertical = Spacing.xs))
 
                     LazyColumn(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         items(filtered.size) { idx ->
                             val c = filtered[idx]
@@ -2715,7 +2715,7 @@ fun DiscountDialog(
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     listOf(50.0, 100.0, 200.0, 500.0).forEach { disc ->
                         OutlinedButton(
                             onClick = { discountText = disc.toInt().toString() },
@@ -2730,7 +2730,7 @@ fun DiscountDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     OutlinedButton(
                         onClick = { onApply(0.0) },
                         modifier = Modifier.weight(1f),
@@ -2808,7 +2808,7 @@ private fun BillNoteDialog(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     OutlinedButton(
                         onClick = { onSave("") },
@@ -2916,7 +2916,7 @@ fun CheckoutSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 8.dp)
+                .padding(horizontal = Spacing.xxl, vertical = Spacing.sm)
                 .padding(bottom = 32.dp)
         ) {
             Row(
@@ -2937,7 +2937,7 @@ fun CheckoutSheet(
             // Payment modes
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
             ) {
                 PaymentModeButton(
                     modifier = Modifier.weight(1f),
@@ -2979,7 +2979,7 @@ fun CheckoutSheet(
                         value = cashReceivedText,
                         onValueChange = { cashReceivedText = it },
                         modifier = Modifier.fillMaxWidth().testTag("cash_received_input"),
-                        leadingIcon = { Text("Rs.", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp), color = Color.Black) },
+                        leadingIcon = { Text("Rs.", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = Spacing.sm), color = Color.Black) },
                         shape = Shapes.chip,
                         textStyle = TextStyle(color = Color.Black, style = KadeText.topBar),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -2993,7 +2993,7 @@ fun CheckoutSheet(
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                     ) {
                         listOf(totalAmount.toInt(), 500, 1000, 2000, 5000).distinct().forEach { amt ->
                             OutlinedButton(
@@ -3147,14 +3147,14 @@ fun CheckoutSheet(
                         Spacer(modifier = Modifier.height(10.dp))
                         Text("Rest of bill (${CurrencyUtils.formatLkr(remaining)}):", color = TextSecondary, style = KadeText.badge)
                         Spacer(modifier = Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), modifier = Modifier.fillMaxWidth()) {
                             Surface(
                                 shape = Shapes.xs,
                                 color = if (splitRemainingMethod == "CARD") BrandPrimary else LightSurfaceVariant,
                                 modifier = Modifier.weight(1f).clickable { splitRemainingMethod = "CARD" }
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(vertical = 10.dp),
+                                    modifier = Modifier.padding(vertical = Spacing.mdMinus),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Icon(Icons.Default.CreditCard, contentDescription = null, tint = if (splitRemainingMethod == "CARD") BrandOnPrimary else TextSecondary, modifier = Modifier.size(18.dp))
@@ -3167,7 +3167,7 @@ fun CheckoutSheet(
                                 modifier = Modifier.weight(1f).clickable { splitRemainingMethod = "CREDIT" }
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(vertical = 10.dp),
+                                    modifier = Modifier.padding(vertical = Spacing.mdMinus),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, tint = if (splitRemainingMethod == "CREDIT") Color.White else TextSecondary, modifier = Modifier.size(18.dp))
@@ -3333,7 +3333,7 @@ fun PaymentModeButton(
         border = if (isSelected) null else CardDefaults.outlinedCardBorder()
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 10.dp),
+            modifier = Modifier.padding(vertical = Spacing.mdMinus),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Icon(
@@ -3460,7 +3460,7 @@ fun SaleCompleteDialog(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .verticalScroll(rememberScrollState())
-                                .padding(horizontal = 10.dp, vertical = 14.dp),
+                                .padding(horizontal = Spacing.mdMinus, vertical = Spacing.mdPlus),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
@@ -3478,10 +3478,10 @@ fun SaleCompleteDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // Printing / Sharing Actions
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                     ) {
                         OutlinedButton(
                             onClick = {
@@ -3562,7 +3562,7 @@ fun EditCartLineSheet(
                 .fillMaxWidth()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Spacing.xl)
                 .padding(bottom = 28.dp)
         ) {
             Text(item.name, color = TextPrimary, style = KadeText.topBar)
@@ -3651,7 +3651,7 @@ fun EditCartLineSheet(
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     TextButton(onClick = { priceText = item.listPrice.trimZeros() }) {
                         Text("Normal price", style = KadeText.caption)
                     }

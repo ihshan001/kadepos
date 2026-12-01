@@ -94,7 +94,7 @@ fun PrinterSetupScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg)
         ) {
             ConnectionStatusCard(
                 status = status,
@@ -107,7 +107,7 @@ fun PrinterSetupScreen(
             // Paper size
             Column {
                 SectionLabel("Paper size")
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     listOf("58mm", "80mm").forEach { width ->
                         val selected = (profile?.printerPaperWidth ?: "58mm") == width
                         Card(
@@ -299,7 +299,7 @@ private fun ConnectionStatusCard(
 
             if (isLive) {
                 Spacer(modifier = Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                     Button(
                         onClick = onTestPrint,
                         shape = Shapes.chip,
@@ -338,7 +338,7 @@ private fun BluetoothSection(
     onConnect: (PrinterDevice) -> Unit,
     onOpenSettings: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         if (!hasPermission) {
             HintCard(
                 text = "Arro-POS needs permission to use Bluetooth so it can talk to your printer.",
@@ -402,7 +402,7 @@ private fun WifiSection(
     onConnect: (PrinterDevice) -> Unit,
     onConnectManual: () -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         HintCard(
             text = "Your printer and this phone must be on the same Wi-Fi. Most network printers use port 9100.",
             tone = HintTone.INFO
@@ -412,7 +412,7 @@ private fun WifiSection(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = Spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
@@ -456,7 +456,7 @@ private fun WifiSection(
 
         SectionLabel("Or type the address")
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
             OutlinedTextField(
                 value = manualIp,
                 onValueChange = onManualIpChange,
@@ -538,7 +538,7 @@ private fun PrinterRow(
                     Text(
                         "Connected",
                         color = StatusGreen,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = Spacing.mdMinus, vertical = Spacing.xs),
                         style = KadeText.badge,
                     )
                 }

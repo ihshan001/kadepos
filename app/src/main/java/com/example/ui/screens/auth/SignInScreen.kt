@@ -48,7 +48,7 @@ fun SignInScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 28.dp),
+                .padding(horizontal = Spacing.xxlPlus),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.weight(0.6f))
@@ -81,7 +81,7 @@ fun SignInScreen(
             Spacer(modifier = Modifier.height(28.dp))
 
             // PIN dots
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lg)) {
                 repeat(4) { index ->
                     Box(
                         modifier = Modifier
@@ -113,9 +113,9 @@ fun SignInScreen(
                 listOf("7", "8", "9"),
                 listOf("", "0", "del")
             )
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.mdPlus)) {
                 rows.forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lgPlus)) {
                         row.forEach { key ->
                             when (key) {
                                 "" -> Spacer(modifier = Modifier.size(72.dp))

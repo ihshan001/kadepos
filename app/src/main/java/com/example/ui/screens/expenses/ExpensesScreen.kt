@@ -118,8 +118,8 @@ fun ExpensesScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus),
             contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp)
         ) {
             item {
@@ -138,9 +138,9 @@ fun ExpensesScreen(
 
             // A grid of taps. No form until an amount is needed.
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                     expenseKinds.chunked(3).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                             row.forEach { kind ->
                                 ExpenseTile(
                                     kind = kind,

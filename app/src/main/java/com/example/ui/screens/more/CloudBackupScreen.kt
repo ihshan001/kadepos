@@ -106,8 +106,8 @@ fun CloudBackupScreen(
         }
     ) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             if (!cloud.providerEnabled) {
                 item {
@@ -279,7 +279,7 @@ fun CloudBackupScreen(
                         Column(modifier = Modifier.padding(16.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)
                             ) {
                                 OutlinedButton(
                                     onClick = { viewModel.backupNow() },
@@ -337,7 +337,7 @@ fun CloudBackupScreen(
                     Text(
                         "Google Drive holds the shop's backup copies. The shop keeps working on this phone even with no internet, and selling never waits for the cloud.",
                         color = TextSecondary,
-                        modifier = Modifier.padding(horizontal = 4.dp),
+                        modifier = Modifier.padding(horizontal = Spacing.xs),
                         style = KadeText.caption,
                     )
                 }
@@ -426,7 +426,7 @@ private fun LinkedAccountsCard(
                 linked.forEach { email ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                        modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xxsPlus)
                     ) {
                         Icon(Icons.Default.AccountCircle, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -511,7 +511,7 @@ private fun SyncHistoryCard(
 private fun HistoryRow(name: String, whenText: String, detail: String = "", ok: Boolean = true) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+        modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xxsPlus)
     ) {
         Box(
             modifier = Modifier.size(8.dp).clip(CircleShape)
@@ -589,10 +589,10 @@ fun ConnectAccountDialog(
                         Surface(
                             shape = Shapes.xs,
                             color = if (settings.ownerGmail.equals(email, true)) BrandSurface else LightSurfaceVariant,
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { onSelect(email) }
+                            modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xxsPlus).clickable { onSelect(email) }
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.mdMinus),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(Icons.Default.AccountCircle, contentDescription = null, tint = BrandPrimary)
@@ -655,10 +655,10 @@ private fun LinkGmailDialog(
                         Surface(
                             shape = Shapes.xs,
                             color = LightSurfaceVariant,
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { onSelect(email) }
+                            modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xxsPlus).clickable { onSelect(email) }
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.mdMinus),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(Icons.Default.AccountCircle, contentDescription = null, tint = BrandPrimary)

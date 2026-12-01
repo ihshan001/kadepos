@@ -41,6 +41,7 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.KadeText
 import com.example.ui.theme.Shapes
+import com.example.ui.theme.Spacing
 
 private const val ADD_NEW = "＋ Add new…"
 
@@ -112,7 +113,7 @@ fun DropdownField(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 13.dp),
+                            .padding(horizontal = Spacing.md, vertical = Spacing.mdPlusMinus),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -127,7 +128,7 @@ fun DropdownField(
                             Icons.Default.ArrowDropDown,
                             contentDescription = "Open $label options",
                             tint = TextSecondary,
-                            modifier = Modifier.padding(start = 4.dp)
+                            modifier = Modifier.padding(start = Spacing.xs)
                         )
                     }
                 }

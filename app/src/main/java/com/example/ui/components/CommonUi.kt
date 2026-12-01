@@ -52,6 +52,7 @@ import com.example.ui.theme.TextPrimary
 import com.example.ui.theme.TextSecondary
 import com.example.ui.theme.KadeText
 import com.example.ui.theme.Shapes
+import com.example.ui.theme.Spacing
 
 /**
  * A big, obvious choice card. Used everywhere the app asks the shopkeeper a
@@ -281,7 +282,7 @@ fun EmptyState(
             message,
             color = TextSecondary,
             lineHeight = 19.sp,
-            modifier = Modifier.padding(horizontal = 8.dp),
+            modifier = Modifier.padding(horizontal = Spacing.sm),
             style = KadeText.rowSubtitle,
         )
         if (actionText != null && onAction != null) {

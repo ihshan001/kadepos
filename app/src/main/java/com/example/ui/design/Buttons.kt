@@ -250,7 +250,7 @@ fun StatusPill(
         modifier = modifier
             .clip(Shapes.xs)
             .background(bg)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
+            .padding(horizontal = Spacing.mdMinus, vertical = Spacing.xsPlus),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {

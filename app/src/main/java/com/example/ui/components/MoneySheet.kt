@@ -65,7 +65,7 @@ fun MoneySheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Spacing.xl)
                 .padding(bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -113,7 +113,7 @@ fun MoneySheet(
 
             if (shortcuts.isNotEmpty()) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     shortcuts.forEach { (label, value) ->
@@ -129,7 +129,7 @@ fun MoneySheet(
                                 color = BrandPrimaryDark,
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
-                                modifier = Modifier.padding(vertical = 9.dp, horizontal = 4.dp),
+                                modifier = Modifier.padding(vertical = Spacing.smPlus, horizontal = Spacing.xs),
                                 style = KadeText.badge,
                             )
                         }
@@ -145,9 +145,9 @@ fun MoneySheet(
                 listOf("7", "8", "9"),
                 listOf("00", "0", "del")
             )
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                 rows.forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                         row.forEach { key ->
                             MoneyKey(
                                 key = key,

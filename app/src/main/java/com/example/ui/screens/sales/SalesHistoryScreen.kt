@@ -186,7 +186,7 @@ fun SalesHistoryScreen(
                             Text(
                                 text = "${validSales.size} Orders",
                                 color = BrandOnPrimary,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                modifier = Modifier.padding(horizontal = Spacing.mdMinus, vertical = Spacing.xs),
                                 style = KadeText.badge,
                             )
                         }
@@ -258,7 +258,7 @@ fun SalesHistoryScreen(
 
             // 3. Time Period Chips Carousel
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 val periods = listOf(
@@ -279,7 +279,7 @@ fun SalesHistoryScreen(
                         Text(
                             text = label,
                             color = if (isSelected) BrandOnPrimary else TextPrimary,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.padding(horizontal = Spacing.mdMinus, vertical = Spacing.smMinus),
                             style = KadeText.caption,
                         )
                     }
@@ -290,7 +290,7 @@ fun SalesHistoryScreen(
 
             // 4. Payment Method & Status Filter Chips
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 // Real vector icons, not emoji: emoji are a different size and
@@ -313,7 +313,7 @@ fun SalesHistoryScreen(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                            modifier = Modifier.padding(horizontal = Spacing.mdMinus, vertical = Spacing.xsPlus)
                         ) {
                             if (icon != null) {
                                 Icon(
@@ -384,7 +384,7 @@ fun SalesHistoryScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     items(filteredSales, key = { it.id }) { sale ->
                         SaleHistoryCard(
@@ -505,7 +505,7 @@ fun SaleHistoryCard(
                                 Text(
                                     "-${CurrencyUtils.formatLkr(sale.discountAmount)}",
                                     color = BrandPrimary,
-                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp),
+                                    modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.hairline),
                                     style = KadeText.badge,
                                 )
                             }
@@ -548,7 +548,7 @@ fun SaleHistoryCard(
                             sale.status == "COMPLETED" -> StatusGreen
                             else -> StatusAmber
                         },
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        modifier = Modifier.padding(horizontal = Spacing.smMinus, vertical = Spacing.xxs),
                         style = KadeText.badge,
                     )
                 }
@@ -572,7 +572,7 @@ fun PaymentBadge(method: String) {
         Text(
             text = method,
             color = fg,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            modifier = Modifier.padding(horizontal = Spacing.smMinus, vertical = Spacing.xxs),
             style = KadeText.badge,
         )
     }

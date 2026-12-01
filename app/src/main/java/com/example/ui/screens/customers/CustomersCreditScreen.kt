@@ -110,8 +110,8 @@ fun CustomersCreditScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .padding(horizontal = Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus),
             contentPadding = PaddingValues(top = 12.dp, bottom = 96.dp)
         ) {
             item {
@@ -305,7 +305,7 @@ private fun CustomerSheet(
                 .fillMaxWidth()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Spacing.xl)
                 .padding(bottom = 28.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -356,7 +356,7 @@ private fun CustomerSheet(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                 if (customer.creditBalance > 0) {
                     Button(
                         onClick = onSettle,
@@ -404,7 +404,7 @@ private fun CustomerSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = Spacing.sm),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -451,7 +451,7 @@ private fun CustomerSheet(
                             style = KadeText.buttonSmall,
                         )
                         Spacer(modifier = Modifier.height(10.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
                             Button(
                                 onClick = onDelete,
                                 colors = ButtonDefaults.buttonColors(containerColor = StatusRed, contentColor = Color.White),
@@ -491,7 +491,7 @@ private fun AddCustomerSheet(
                 .fillMaxWidth()
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Spacing.xl)
                 .padding(bottom = 28.dp)
         ) {
             Text("New customer", color = TextPrimary, style = KadeText.topBar)

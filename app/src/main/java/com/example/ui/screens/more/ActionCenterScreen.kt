@@ -231,13 +231,13 @@ fun ActionCenterScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             // Priority Filter Chips
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm)
                 ) {
                     FilterChip(
                         selected = selectedPriorityFilter == null,
@@ -503,7 +503,7 @@ fun ActionItemCard(
                         Text(
                             item.priority.name,
                             color = badgeColor,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            modifier = Modifier.padding(horizontal = Spacing.smMinus, vertical = Spacing.xxs),
                             style = KadeText.badge,
                         )
                     }

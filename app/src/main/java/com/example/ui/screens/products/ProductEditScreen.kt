@@ -344,7 +344,7 @@ private fun ScreenHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = Spacing.lg, vertical = Spacing.md)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -388,7 +388,7 @@ private fun ScreenHeader(
                     shape = Shapes.xs
                 ) {
                     Row(
-                        modifier = Modifier.padding(vertical = 10.dp),
+                        modifier = Modifier.padding(vertical = Spacing.mdMinus),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -445,7 +445,7 @@ private fun WizardButtons(
         modifier = Modifier
             .fillMaxWidth()
             .background(LightSurface)
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .padding(horizontal = Spacing.lg, vertical = Spacing.mdMinus)
     ) {
         if (!nextEnabled && blockedReason != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -462,7 +462,7 @@ private fun WizardButtons(
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (canGoBack) {
@@ -588,7 +588,7 @@ private fun NameAndUnitStep(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(scroll)
-                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.mdPlus)
         ) {
             StepHeader(
                 step = 1,
@@ -674,7 +674,7 @@ private fun FirstOptionsStep(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(scroll)
-                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.mdPlus)
         ) {
             StepHeader(
                 step = 2,
@@ -742,7 +742,7 @@ private fun FirstOptionsStep(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                 ) {
                     ProductOptions.GROUP_NAME_SUGGESTIONS.forEach { suggestion ->
                         SuggestionChip(
@@ -780,7 +780,7 @@ private fun FirstOptionsStep(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     draft.options.forEachIndexed { index, option ->
@@ -921,7 +921,7 @@ private fun SplitAgainStep(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(scroll)
-                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.mdPlus)
         ) {
             StepHeader(
                 step = 3,
@@ -951,7 +951,7 @@ private fun SplitAgainStep(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                 ) {
                     ProductOptions.SUB_GROUP_NAME_SUGGESTIONS.forEach { suggestion ->
                         SuggestionChip(
@@ -1064,7 +1064,7 @@ private fun ReviewStep(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(scroll)
-                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.mdPlus)
         ) {
             StepHeader(
                 step = 4,
@@ -1139,7 +1139,7 @@ private fun ReviewStep(
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                                modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.xsPlus)
                             ) {
                                 Icon(
                                     Icons.Default.Tune,
@@ -1162,7 +1162,7 @@ private fun ReviewStep(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 4.dp),
+                                    .padding(vertical = Spacing.xs),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -1253,8 +1253,8 @@ private fun NormalMode(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(scrollState)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.mdPlus),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             FormCard(title = "Basics", icon = Icons.Default.ListAlt) {
                 ProductImagePicker(
@@ -1273,7 +1273,7 @@ private fun NormalMode(
                     testTag = "product_name_input"
                 )
                 Spacer(modifier = Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     DropdownField(
                         value = form.category,
                         options = categoryOptions,
@@ -1333,7 +1333,7 @@ private fun NormalMode(
             }
 
             FormCard(title = "Pricing", icon = Icons.Default.Sell) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     NumberTextField(
                         value = form.price,
                         onValueChange = { onChange(form.copy(price = it)) },
@@ -1359,7 +1359,7 @@ private fun NormalMode(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                                .padding(horizontal = Spacing.mdMinus, vertical = Spacing.sm),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
@@ -1422,7 +1422,7 @@ private fun NormalMode(
                         modifier = Modifier
                             .fillMaxWidth()
                             .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                     ) {
                         ProductOptions.GROUP_NAME_SUGGESTIONS.forEach { suggestion ->
                             SuggestionChip(
@@ -1572,7 +1572,7 @@ private fun NormalMode(
                 }
                 if (form.tracked) {
                     Spacer(modifier = Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         NumberTextField(
                             value = form.openingStock,
                             onValueChange = { onChange(form.copy(openingStock = it)) },
@@ -1622,7 +1622,7 @@ private fun NormalMode(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(LightSurface)
-                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .padding(horizontal = Spacing.lg, vertical = Spacing.mdMinus)
         ) {
             KadePrimaryButton(
                 text = "Save item",
@@ -1699,7 +1699,7 @@ private fun YesNoRow(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(Spacing.mdMinus)
     ) {
         BigChoiceButton(
             label = "Yes",
@@ -1739,7 +1739,7 @@ private fun BigChoiceButton(
         )
     ) {
         Column(
-            modifier = Modifier.padding(vertical = 14.dp, horizontal = 10.dp),
+            modifier = Modifier.padding(vertical = Spacing.mdPlus, horizontal = Spacing.mdMinus),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(label, color = tint, style = KadeText.price)
@@ -1771,7 +1771,7 @@ private fun SuggestionChip(
         Text(
             label,
             color = if (selected) BrandOnPrimary else TextPrimary,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+            modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.smMinusMinus),
             style = KadeText.captionStrong,
         )
     }
@@ -1788,7 +1788,7 @@ private fun RemovableChip(
         border = BorderStroke(1.dp, BrandPrimary)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = Spacing.mdMinus, vertical = Spacing.smMinus),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -1822,7 +1822,7 @@ private fun AddChip(
         modifier = Modifier.clickable(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+            modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.smMinusMinus),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -1858,8 +1858,8 @@ private fun UnitChipRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 3.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    .padding(vertical = Spacing.xxsPlus),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
             ) {
                 row.forEach { unit ->
                     Surface(
@@ -1880,7 +1880,7 @@ private fun UnitChipRow(
                             textAlign = TextAlign.Center,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(vertical = 9.dp, horizontal = 4.dp),
+                            modifier = Modifier.padding(vertical = Spacing.smPlus, horizontal = Spacing.xs),
                             style = KadeText.captionStrong,
                         )
                     }
@@ -1894,8 +1894,8 @@ private fun UnitChipRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 3.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                .padding(vertical = Spacing.xxsPlus),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
         ) {
             Surface(
                 shape = Shapes.xs,
@@ -1904,7 +1904,7 @@ private fun UnitChipRow(
                 modifier = Modifier.clickable { onAddingUnitChange(!addingUnit) }
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                    modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.smPlus),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
@@ -2035,8 +2035,8 @@ private fun QuickVariantPresets(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        .padding(vertical = Spacing.xxsPlus),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                 ) {
                     row.forEach { choice ->
                         val exists = draft.options.any { it.name.equals(choice, ignoreCase = true) }
@@ -2078,14 +2078,14 @@ private fun QuickVariantPresets(
                 border = BorderStroke(1.dp, if (expanded) BrandPrimary else LightBorder),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 3.dp)
+                    .padding(vertical = Spacing.xxsPlus)
             ) {
                 Column {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { expandedKey = if (expanded) null else run.key }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = Spacing.md, vertical = Spacing.mdMinus),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -2119,9 +2119,9 @@ private fun QuickVariantPresets(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                                    .padding(horizontal = Spacing.sm, vertical = Spacing.xxsPlus),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                             ) {
                                 SuggestionChip(
                                     label = value,
@@ -2177,14 +2177,14 @@ private fun QuickVariantPresets(
                 border = BorderStroke(1.dp, if (expanded) BrandPrimary else LightBorder),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 3.dp)
+                    .padding(vertical = Spacing.xxsPlus)
             ) {
                 Column {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { expandedModel = if (expanded) null else pack.key }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                            .padding(horizontal = Spacing.md, vertical = Spacing.mdMinus),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
@@ -2216,8 +2216,8 @@ private fun QuickVariantPresets(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 3.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                .padding(horizontal = Spacing.sm, vertical = Spacing.xxsPlus),
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                         ) {
                             SuggestionChip(
                                 label = if (allPresent) "Clear all" else "Add all",
@@ -2234,9 +2234,9 @@ private fun QuickVariantPresets(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                                    .padding(horizontal = Spacing.sm, vertical = Spacing.xxsPlus),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                             ) {
                                 SuggestionChip(
                                     label = model,
@@ -2578,8 +2578,8 @@ private fun SubOptionEditor(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 3.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            .padding(vertical = Spacing.xxsPlus),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                     ) {
                         row.forEach { (index, sub) ->
                             Surface(
@@ -2588,7 +2588,7 @@ private fun SubOptionEditor(
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                                    modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.smMinus),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
@@ -2702,7 +2702,7 @@ private fun NormalOptionRow(
             )
 
             Spacer(modifier = Modifier.height(6.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 SyncedNumberField(
                     value = option.price,
                     onValueChange = onPriceChange,
@@ -2734,9 +2734,9 @@ private fun NormalOptionRow(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 3.dp),
+                            .padding(vertical = Spacing.xxsPlus),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                     ) {
                         Text(
                             sub.name,
@@ -2825,7 +2825,7 @@ private fun CombinationTable(
         Column(modifier = Modifier.padding(10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
             ) {
                 Text(
                     "Combination",
@@ -2852,9 +2852,9 @@ private fun CombinationTable(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 3.dp),
+                        .padding(vertical = Spacing.xxsPlus),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.smMinus)
                 ) {
                     Text(
                         combo.displayName.replace("/", " · "),

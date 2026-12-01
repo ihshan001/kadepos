@@ -201,7 +201,7 @@ private fun WelcomeStep(onStart: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = Spacing.xxl)
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -243,7 +243,7 @@ private fun WelcomeStep(onStart: () -> Unit) {
                 color = TextSecondary,
                 textAlign = TextAlign.Center,
                 lineHeight = 22.sp,
-                modifier = Modifier.padding(horizontal = 12.dp),
+                modifier = Modifier.padding(horizontal = Spacing.md),
                 style = KadeText.rowTitle,
             )
 
@@ -251,7 +251,7 @@ private fun WelcomeStep(onStart: () -> Unit) {
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
                 WelcomePoint(Icons.Default.Bolt, "Fast billing", "A normal sale takes a few taps")
                 WelcomePoint(Icons.Default.Print, "Prints receipts", "Bluetooth or Wi-Fi thermal printers")
@@ -700,7 +700,7 @@ private fun PrinterStep(
             Text("Paper size", color = TextPrimary, style = KadeText.buttonSmall)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md)
             ) {
                 listOf(
                     "58mm" to "Small — the usual pocket printer",
@@ -757,7 +757,7 @@ private fun ReadyStep(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = Spacing.xxl)
                 .verticalScroll(rememberScrollState())
         ) {
             Spacer(modifier = Modifier.height(12.dp))
@@ -868,7 +868,7 @@ private fun SummaryLine(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp),
+            .padding(vertical = Spacing.mdMinus),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(20.dp))
@@ -902,7 +902,7 @@ private fun StepScaffold(
         containerColor = LightBackground,
         bottomBar = {
             Surface(color = LightSurface, shadowElevation = 8.dp) {
-                Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp)) {
+                Column(modifier = Modifier.padding(horizontal = Spacing.xxl, vertical = Spacing.mdPlus)) {
                     if (!canContinue) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -933,11 +933,11 @@ private fun StepScaffold(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 24.dp)
+                .padding(horizontal = Spacing.xxl)
                 .verticalScroll(scrollState)
                 // Keep the bottom of the form clear of the keyboard.
                 .keyboardPadding(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(Spacing.md)
         ) {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -961,7 +961,7 @@ private fun StepTopBar(step: Int, onBack: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = Spacing.sm, vertical = Spacing.smMinus),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack, modifier = Modifier.testTag("setup_back")) {
@@ -988,7 +988,7 @@ private fun StepTopBar(step: Int, onBack: () -> Unit) {
 
 @Composable
 private fun QuestionBlock(question: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.mdMinus)) {
         Text(
             question,
             color = TextPrimary,
