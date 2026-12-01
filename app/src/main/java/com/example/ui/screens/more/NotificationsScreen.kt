@@ -70,7 +70,7 @@ fun NotificationsScreen(
                 onBack = onBack
             )
         },
-    ) { padding ->
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

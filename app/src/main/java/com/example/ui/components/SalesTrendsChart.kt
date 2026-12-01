@@ -409,9 +409,8 @@ fun SalesTrendsChart(
                         }
 
                         // Draw X-axis label
-                        val textStyle = TextStyle(
-                            color = if (isSelected) BrandPrimaryDark else TextSecondary,
-                            style = KadeText.caption,
+                        val textStyle = KadeText.caption.copy(
+                            color = if (isSelected) BrandPrimaryDark else TextSecondary
                         )
                         val textLayoutResult = textMeasurer.measure(point.label, textStyle)
                         val textX = centerX - (textLayoutResult.size.width / 2f)

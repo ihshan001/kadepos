@@ -106,7 +106,7 @@ fun CustomersCreditScreen(
                 }
             )
         },
-    ) { padding ->
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()

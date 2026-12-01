@@ -221,7 +221,7 @@ fun SettingsConfigurationScreen(
                 onBack = onBack
             )
         },
-    ) { padding ->
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()

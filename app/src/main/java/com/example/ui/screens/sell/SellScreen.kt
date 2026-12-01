@@ -217,6 +217,7 @@ fun SellScreen(
     onOpenMore: () -> Unit
 ) {
     var searchQuery by remember { mutableStateOf("") }
+    val searchFocusRequester = remember { FocusRequester() }
     var selectedCategory by remember { mutableStateOf(ALL_CATEGORY) }
     var showBarcodeDialog by remember { mutableStateOf(false) }
     var showCameraScannerDialog by remember { mutableStateOf(false) }
@@ -1172,9 +1173,10 @@ private fun ParkedBillsBanner(count: Int, onClick: () -> Unit) {
     }
 }
 
-/** Formats a stock quantity without a trailing ".0". */
+/** Formats a quantity or price without unnecessary trailing zeroes. */
 private fun Double.trimZeros(): String =
-    if (this % 1.0 == 0.0) this.toInt().toString() else String.format(Locale.US, "%.2f", this)
+    if (this % 1.0 == 0.0) toLong().toString()
+    else String.format(Locale.US, "%.2f", this).trimEnd('0').trimEnd('.')
 
 @Composable
 fun ProductQuickCard(
@@ -2116,7 +2118,7 @@ fun BarcodeEntryDialog(
                         .fillMaxWidth()
                         .focusRequester(focusRequester)
                         .testTag("barcode_input"),
-                    textStyle = TextStyle(color = TextPrimary, style = KadeText.topBar),
+                    textStyle = KadeText.topBar.copy(color = TextPrimary),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number,
                         imeAction = androidx.compose.ui.text.input.ImeAction.Done
@@ -2399,7 +2401,7 @@ fun QuickSaleDialog(
                         leadingIcon = { Text("Rs.", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = Spacing.sm), color = Color.Black) },
                         shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
-                        textStyle = TextStyle(color = Color.Black, style = KadeText.button),
+                        textStyle = KadeText.button.copy(color = Color.Black),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.Black,
                             unfocusedTextColor = Color.Black
@@ -2452,7 +2454,7 @@ fun QuickSaleDialog(
                         placeholder = { Text("2,500") },
                         shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
-                        textStyle = TextStyle(color = Color.Black, style = KadeText.topBar),
+                        textStyle = KadeText.topBar.copy(color = Color.Black),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.Black,
                             unfocusedTextColor = Color.Black
@@ -2705,7 +2707,7 @@ fun DiscountDialog(
                     label = { Text("Discount Amount (Rs.)") },
                     shape = Shapes.chip,
                     modifier = Modifier.fillMaxWidth(),
-                    textStyle = TextStyle(color = Color.Black, style = KadeText.button),
+                    textStyle = KadeText.button.copy(color = Color.Black),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedTextColor = Color.Black,
                         unfocusedTextColor = Color.Black
@@ -2981,7 +2983,7 @@ fun CheckoutSheet(
                         modifier = Modifier.fillMaxWidth().testTag("cash_received_input"),
                         leadingIcon = { Text("Rs.", fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = Spacing.sm), color = Color.Black) },
                         shape = Shapes.chip,
-                        textStyle = TextStyle(color = Color.Black, style = KadeText.topBar),
+                        textStyle = KadeText.topBar.copy(color = Color.Black),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.Black,
                             unfocusedTextColor = Color.Black
@@ -3133,7 +3135,7 @@ fun CheckoutSheet(
                         label = { Text("Cash Portion (Rs.)") },
                         shape = Shapes.chip,
                         modifier = Modifier.fillMaxWidth(),
-                        textStyle = TextStyle(color = Color.Black, style = KadeText.button),
+                        textStyle = KadeText.button.copy(color = Color.Black),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.Black,
                             unfocusedTextColor = Color.Black
@@ -3622,7 +3624,7 @@ fun EditCartLineSheet(
                     leadingIcon = { Text("Rs.", fontWeight = FontWeight.Bold, color = TextSecondary) },
                     singleLine = true,
                     shape = Shapes.chip,
-                    textStyle = TextStyle(color = TextPrimary, style = KadeText.topBar),
+                    textStyle = KadeText.topBar.copy(color = TextPrimary),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -3744,7 +3746,3 @@ fun EditCartLineSheet(
         }
     }
 }
-
-/** 12.0 -> "12", 12.50 -> "12.5". Nobody wants to read trailing zeroes. */
-private fun Double.trimZeros(): String =
-    if (this % 1.0 == 0.0) toLong().toString() else "%.2f".format(this).trimEnd('0').trimEnd('.')
