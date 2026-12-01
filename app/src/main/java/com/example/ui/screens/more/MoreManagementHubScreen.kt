@@ -621,26 +621,18 @@ fun ReportsScreen(
         (totalTurnover * 0.28) - totalExpenses
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Reports & Analytics", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Reports & Analytics",
+                onBack = onBack
             )
-        },
-        containerColor = LightBackground
-    ) { padding ->
+        }
+    ) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -749,26 +741,18 @@ fun CashRegisterScreen(
     var showCashMovementDialog by remember { mutableStateOf(false) }
     var movementType by remember { mutableStateOf("CASH_IN") }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Cash Drawer & Register", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Cash Drawer & Register",
+                onBack = onBack
             )
-        },
-        containerColor = LightBackground
-    ) { padding ->
+        }
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -928,41 +912,33 @@ fun StaffScreen(
     // showing an empty list, explain how to turn the feature on.
     val teamMode = profile?.staffEnabled == true
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("My team", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            KadeTopBar(
+                title = "My team",
+                subtitle = if (teamMode) "Add people and choose what each can do" else "Working alone",
+                onBack = onBack,
+                actions = {
+                    if (teamMode) {
+                        IconDisc(
+                            icon = Icons.Default.PersonAdd,
+                            contentDescription = "Add a staff member",
+                            size = 44.dp,
+                            tint = BrandOnPrimary,
+                            background = LocalKadeColors.current.brand,
+                            onClick = { addingNew = true }
+                        )
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
-            )
-        },
-        floatingActionButton = {
-            if (teamMode) {
-                ExtendedFloatingActionButton(
-                    onClick = { addingNew = true },
-                    containerColor = BrandPrimary,
-                    contentColor = BrandOnPrimary
-                ) {
-                    Icon(Icons.Default.PersonAdd, contentDescription = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Add person", fontWeight = FontWeight.Bold)
                 }
-            }
-        },
-        containerColor = LightBackground
-    ) { padding ->
+            )
+        }
+    ) {
         if (!teamMode) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding)
-                    .padding(24.dp),
+                        .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -1001,14 +977,12 @@ fun StaffScreen(
                     Text("I have staff now", fontWeight = FontWeight.Bold)
                 }
             }
-            return@Scaffold
+            return@PageScreen
         }
 
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(16.dp, 16.dp, 16.dp, 96.dp),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             item {
@@ -1549,27 +1523,18 @@ fun ActivityLogScreen(
         return
     }
 
-    Scaffold(
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
-            .only(WindowInsetsSides.Top),
+    PageScreen(
+        onBack = onBack,
         topBar = {
-            TopAppBar(
-                title = { Text("Activity log", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Go back")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = LightSurface)
+            KadeTopBar(
+                title = "Activity log",
+                onBack = onBack
             )
-        },
-        containerColor = LightBackground
-    ) { padding ->
+        }
+    ) {
         if (entries.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 com.example.ui.components.EmptyState(
@@ -1578,13 +1543,12 @@ fun ActivityLogScreen(
                     message = "Refunds, price changes, sign-ins and settings changes will show up here."
                 )
             }
-            return@Scaffold
+            return@PageScreen
         }
 
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {

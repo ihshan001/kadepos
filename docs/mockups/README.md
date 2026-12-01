@@ -1,3 +1,10 @@
+> **Superseded.** These four explorations were the earlier search for a look and
+> the app no longer ships any of them. The shipped design system is **Kade
+> Blue**, documented in `docs/DESIGN-SYSTEM.md`, and the home screen follows
+> the approved "Haaz Perfume" mockup: bright blue on a soft blue-grey canvas,
+> white cards with 22dp rounding, pale pastel product tiles, a floating cart
+> bar and a raised centre Scan button. The tables below are kept for history.
+
 # Design mockups
 
 Full-screen mockups of Arro-POS in four different looks, drawn so the shop

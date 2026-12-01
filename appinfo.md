@@ -57,5 +57,5 @@ Sri Lankan Rupees, shown as Rs. 1,250.00. The interface is in English, and it de
 - The backup copy is not encrypted.
 - Printing, the staff PIN screen, and the backup feature have all been written but never tried on a real device.
 - It only supports one phone. Two phones are two separate shops as far as the app is concerned.
-- Three of the four colour themes I designed are still just pictures, not actually built.
+- The look is now one shared design system (see docs/DESIGN-SYSTEM.md): a single palette, type scale, spacing scale and component set that every screen uses. Dark-mode tokens exist but light is the shipped theme, because a shop counter is a bright place and the approved design is light.
 

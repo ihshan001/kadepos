@@ -12,7 +12,7 @@ already build it).
 |---|---|---|
 | Language | Kotlin + Jetpack Compose | `app/src/main/java/...` |
 | Android Gradle Plugin (AGP) | `9.1.1` | `gradle/libs.versions.toml` → `agp` |
-| Gradle | `9.3.1` | `gradle/wrapper/gradle-wrapper.properties` |
+| Gradle | `8.13` in CI; the wrapper properties name `9.3.1` | `gradle-wrapper.properties`, `.github/workflows/build-apk.yml` |
 | Kotlin | `2.2.10` | `libs.versions.toml` → `kotlin` |
 | KSP (annotation processor) | `2.3.5` | `libs.versions.toml` → `googleDevtoolsKsp` |
 | Compose BOM | `2024.09.00` | `libs.versions.toml` → `composeBom` |
@@ -21,8 +21,9 @@ already build it).
 | Java toolchain (CI) | JDK 17 | `.github/workflows/build-apk.yml` |
 | Application id | `com.aistudio.lkpos.wkyvbc` | `app/build.gradle.kts` |
 
-The database schema is version **7** (`CURRENT_DB_VERSION` in
-`data/db/PosDatabase.kt`).
+The database schema is version **9** (`CURRENT_DB_VERSION` in
+`data/db/PosDatabase.kt`). Version 9 added the indexes that make the catalogue,
+the sales history and the stock ledger fast, plus a unique index on bill numbers.
 
 ---
 
