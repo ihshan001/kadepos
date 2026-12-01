@@ -37,6 +37,7 @@ import com.example.ui.viewmodel.PosTab
 import com.example.ui.viewmodel.PosViewModel
 import com.example.ui.design.KadeTopBar
 import com.example.ui.design.PageScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 enum class AlertPriority {
     CRITICAL,
@@ -67,11 +68,11 @@ fun ActionCenterScreen(
     onNavigateToDestination: ((MoreDestination) -> Unit)? = null
 ) {
     val context = LocalContext.current
-    val products by viewModel.products.collectAsState()
-    val customers by viewModel.customers.collectAsState()
-    val suppliers by viewModel.suppliers.collectAsState()
-    val expenses by viewModel.expenses.collectAsState()
-    val profile by viewModel.profile.collectAsState()
+    val products by viewModel.products.collectAsStateWithLifecycle()
+    val customers by viewModel.customers.collectAsStateWithLifecycle()
+    val suppliers by viewModel.suppliers.collectAsStateWithLifecycle()
+    val expenses by viewModel.expenses.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
 
     var selectedPriorityFilter by remember { mutableStateOf<AlertPriority?>(null) }
     var resolvedActionIds by remember { mutableStateOf(setOf<String>()) }
@@ -368,7 +369,7 @@ fun ActionCenterScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text("Offline Billing Active", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
                         }
-                        Text("Room DB • Local Durable Storage", fontSize = 11.sp, color = TextSecondary)
+                        Text("Room DB • Local Durable Storage", fontSize = 12.sp, color = TextSecondary)
                     }
                 }
             }
@@ -503,13 +504,13 @@ fun ActionItemCard(
                         Text(
                             item.priority.name,
                             color = badgeColor,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text(item.category, fontSize = 11.sp, color = TextSecondary)
+                    Text(item.category, fontSize = 12.sp, color = TextSecondary)
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
                     Icon(Icons.Default.Close, contentDescription = "Dismiss", tint = TextSecondary, modifier = Modifier.size(16.dp))

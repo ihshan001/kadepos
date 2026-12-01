@@ -222,7 +222,7 @@ private fun CountryPickerDialog(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     "Search by name or dial code.",
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = TextSecondary
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -272,7 +272,7 @@ private fun CountryPickerDialog(
                                     )
                                     Text(
                                         country.dialCode,
-                                        fontSize = 11.sp,
+                                        fontSize = 12.sp,
                                         color = TextSecondary
                                     )
                                 }

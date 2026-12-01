@@ -280,7 +280,7 @@ fun MoneyPersonRow(
                 )
                 Text(
                     if (isSettled) "nothing owing" else amountLabel,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     color = TextMuted
                 )
             }

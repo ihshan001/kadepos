@@ -31,6 +31,7 @@ import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.PosViewModel
 import com.example.ui.design.KadeTopBar
 import com.example.ui.design.PageScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * What happened, and what you want to be told about. Two tabs rather than two
@@ -43,11 +44,11 @@ fun NotificationsScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val notifications by viewModel.notifications.collectAsState()
-    val settings by viewModel.notificationSettings.collectAsState()
-    val permissions by viewModel.permissions.collectAsState()
-    val unread by viewModel.unreadNotificationCount.collectAsState()
-    val profile by viewModel.profile.collectAsState()
+    val notifications by viewModel.notifications.collectAsStateWithLifecycle()
+    val settings by viewModel.notificationSettings.collectAsStateWithLifecycle()
+    val permissions by viewModel.permissions.collectAsStateWithLifecycle()
+    val unread by viewModel.unreadNotificationCount.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
 
     val usesCashDrawer = profile?.cashDrawerEnabled == true
     val tracksStock = profile?.trackStock == true
@@ -197,7 +198,7 @@ private fun NotificationRow(
                 Text(body, fontSize = 12.sp, color = TextSecondary)
                 Text(
                     CurrencyUtils.formatDateTime(timestamp),
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     color = TextMuted,
                     modifier = Modifier.padding(top = 3.dp)
                 )
@@ -275,7 +276,7 @@ private fun NotificationPreferences(
         item {
             Text(
                 "Amounts worth telling me about",
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = TextSecondary,
                 modifier = Modifier.padding(top = 8.dp)
@@ -286,7 +287,7 @@ private fun NotificationPreferences(
                 OutlinedTextField(
                     value = saleText,
                     onValueChange = { saleText = it.filter(Char::isDigit) },
-                    label = { Text("Big sale over", fontSize = 11.sp) },
+                    label = { Text("Big sale over", fontSize = 12.sp) },
                     prefix = { Text("Rs. ", fontSize = 12.sp) },
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
@@ -296,7 +297,7 @@ private fun NotificationPreferences(
                 OutlinedTextField(
                     value = discountText,
                     onValueChange = { discountText = it.filter(Char::isDigit) },
-                    label = { Text("Discount over", fontSize = 11.sp) },
+                    label = { Text("Discount over", fontSize = 12.sp) },
                     prefix = { Text("Rs. ", fontSize = 12.sp) },
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
@@ -325,7 +326,7 @@ private fun NotificationPreferences(
                     Text(
                         "Between 9pm and 7am alerts are still recorded, " +
                             "but your phone will not buzz.",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = TextSecondary
                     )
                 }
@@ -336,7 +337,7 @@ private fun NotificationPreferences(
         item {
             Text(
                 "WHAT TO TELL ME ABOUT",
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = TextSecondary,
                 modifier = Modifier.padding(top = 12.dp)
@@ -368,7 +369,7 @@ private fun NotificationPreferences(
                             )
                         }
                     }
-                    Text(type.description, fontSize = 11.sp, color = TextSecondary)
+                    Text(type.description, fontSize = 12.sp, color = TextSecondary)
                 }
                 Switch(
                     checked = settings.isOn(type),

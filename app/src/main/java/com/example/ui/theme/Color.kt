@@ -167,6 +167,15 @@ val FloatingShadow = Color(0x33074BA8)
 val Scrim = Color(0x99101828)
 
 // ---------------------------------------------------------------------------
+// Third-party brand colours. Kept here so the "no raw hex in a screen" rule has
+// no exceptions, and so swapping to WhatsApp's new palette is one edit.
+// ---------------------------------------------------------------------------
+
+val WhatsAppGreen = Color(0xFF25D366)
+val WhatsAppGreenDark = Color(0xFF128C7E)
+val WhatsAppGreenBg = Color(0xFFE8F8EE)
+
+// ---------------------------------------------------------------------------
 // Thermal receipt colours (on-screen preview only — the printer is monochrome)
 // ---------------------------------------------------------------------------
 

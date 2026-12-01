@@ -35,6 +35,10 @@ import com.example.ui.design.PageScreen
 import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.PosViewModel
 import kotlin.math.roundToInt
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 /**
  * Stock — "what am I about to run out of".
@@ -55,14 +59,14 @@ private enum class StockFilter(val label: String) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InventoryScreen(viewModel: PosViewModel) {
-    val permissions by viewModel.permissions.collectAsState()
+    val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (permissions.cannot(Permission.MANAGE_INVENTORY)) {
         LockedScreenNotice(message = permissions.denialMessage(Permission.MANAGE_INVENTORY))
         return
     }
 
-    val products by viewModel.products.collectAsState()
-    val stockMovements by viewModel.stockMovements.collectAsState()
+    val products by viewModel.products.collectAsStateWithLifecycle()
+    val stockMovements by viewModel.stockMovements.collectAsStateWithLifecycle()
     var search by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(StockFilter.NEEDS_ATTENTION) }
     var receiving by remember { mutableStateOf<ProductEntity?>(null) }
@@ -103,7 +107,6 @@ fun InventoryScreen(viewModel: PosViewModel) {
         },
         contentBottomPadding = Sizes.navBar
     ) {
-        val padding = androidx.compose.foundation.layout.PaddingValues(0.dp)
         if (tracked.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -122,7 +125,6 @@ fun InventoryScreen(viewModel: PosViewModel) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp)
@@ -218,7 +220,7 @@ fun InventoryScreen(viewModel: PosViewModel) {
                                     Text(movement.productName, fontSize = 12.sp, color = TextPrimary, maxLines = 1, modifier = Modifier.weight(1f))
                                     Text(
                                         CurrencyUtils.formatDateOnly(movement.timestamp),
-                                        fontSize = 10.sp,
+                                        fontSize = 12.sp,
                                         color = TextMuted,
                                         modifier = Modifier.padding(end = 8.dp)
                                     )
@@ -415,6 +417,8 @@ private fun ReceiveStockSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -522,6 +526,8 @@ private fun RecountSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally

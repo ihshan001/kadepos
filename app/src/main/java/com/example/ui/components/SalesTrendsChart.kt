@@ -194,7 +194,7 @@ fun SalesTrendsChart(
                     }
                     Text(
                         if (period == ChartPeriod.DAILY_7_DAYS) "Daily performance (Last 7 days)" else "Weekly breakdown (Last 4 weeks)",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = TextSecondary
                     )
                 }
@@ -237,7 +237,7 @@ fun SalesTrendsChart(
                 Column {
                     Text(
                         "REVENUE IN PERIOD",
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = TextSecondary,
                         letterSpacing = 0.5.sp
@@ -269,7 +269,7 @@ fun SalesTrendsChart(
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 String.format(Locale.US, "%+.1f%% vs Prev", growthRate),
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (growthRate > 0) StatusGreen else StatusRed
                             )
@@ -296,8 +296,8 @@ fun SalesTrendsChart(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text(pt.fullDateLabel, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                                Text("${pt.orderCount} ${if (pt.orderCount == 1) "bill completed" else "bills completed"}", fontSize = 11.sp, color = TextSecondary)
+                                Text(pt.fullDateLabel, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                                Text("${pt.orderCount} ${if (pt.orderCount == 1) "bill completed" else "bills completed"}", fontSize = 12.sp, color = TextSecondary)
                             }
                             Text(
                                 CurrencyUtils.formatLkr(pt.amount),
@@ -416,7 +416,7 @@ fun SalesTrendsChart(
                         // Draw X-axis label
                         val textStyle = TextStyle(
                             color = if (isSelected) BrandPrimaryDark else TextSecondary,
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontWeight = if (isSelected || isPeak) FontWeight.Bold else FontWeight.Normal
                         )
                         val textLayoutResult = textMeasurer.measure(point.label, textStyle)
@@ -517,7 +517,7 @@ private fun PeriodToggleButton(
     ) {
         Text(
             text = label,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
             color = if (isSelected) BrandOnPrimary else TextSecondary
         )
@@ -530,7 +530,7 @@ private fun MiniStatItem(
     value: String
 ) {
     Column {
-        Text(label, fontSize = 10.sp, color = TextMuted, fontWeight = FontWeight.Medium)
+        Text(label, fontSize = 12.sp, color = TextMuted, fontWeight = FontWeight.Medium)
         Text(value, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
     }
 }

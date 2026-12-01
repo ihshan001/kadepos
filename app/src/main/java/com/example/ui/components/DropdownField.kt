@@ -68,7 +68,7 @@ fun DropdownField(
     Column(modifier = modifier) {
         Text(
             text = label,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = TextSecondary,
             modifier = Modifier.padding(start = 2.dp, bottom = 3.dp)

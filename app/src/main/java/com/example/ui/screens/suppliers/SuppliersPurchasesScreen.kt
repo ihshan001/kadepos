@@ -36,6 +36,10 @@ import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.PosViewModel
 import com.example.ui.design.KadeTopBar
 import com.example.ui.design.PageScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 /**
  * Suppliers — "who I buy from, and what I still owe them".
@@ -51,7 +55,7 @@ fun SuppliersPurchasesScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val permissions by viewModel.permissions.collectAsState()
+    val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (permissions.cannot(Permission.MANAGE_SUPPLIERS)) {
         LockedScreenNotice(
             message = permissions.denialMessage(Permission.MANAGE_SUPPLIERS),
@@ -60,8 +64,8 @@ fun SuppliersPurchasesScreen(
         return
     }
 
-    val suppliers by viewModel.suppliers.collectAsState()
-    val purchases by viewModel.purchases.collectAsState()
+    val suppliers by viewModel.suppliers.collectAsStateWithLifecycle()
+    val purchases by viewModel.purchases.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     var openSupplier by remember { mutableStateOf<SupplierEntity?>(null) }
@@ -291,7 +295,7 @@ private fun DeliveryRow(purchase: PurchaseEntity) {
                 )
                 Text(
                     CurrencyUtils.formatDateOnly(purchase.timestamp),
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = TextMuted
                 )
             }
@@ -304,7 +308,7 @@ private fun DeliveryRow(purchase: PurchaseEntity) {
                 )
                 Text(
                     if (unpaid) "${CurrencyUtils.formatLkr(purchase.dueAmount)} still due" else "paid",
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     color = if (unpaid) StatusBlue else StatusGreen
                 )
             }
@@ -329,6 +333,8 @@ private fun SupplierSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp)
         ) {
@@ -435,11 +441,11 @@ private fun SupplierSheet(
                             if (d.dueAmount > 0) {
                                 Text(
                                     "${CurrencyUtils.formatLkr(d.dueAmount)} still due",
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     color = StatusBlue
                                 )
                             } else {
-                                Text("Paid in full", fontSize = 11.sp, color = StatusGreen)
+                                Text("Paid in full", fontSize = 12.sp, color = StatusGreen)
                             }
                         }
                         Text(
@@ -507,6 +513,8 @@ private fun SupplierBillSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp)
         ) {
@@ -608,6 +616,8 @@ private fun AddSupplierSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp)
         ) {

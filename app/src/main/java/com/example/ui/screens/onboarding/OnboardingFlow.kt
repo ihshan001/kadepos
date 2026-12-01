@@ -724,7 +724,7 @@ private fun PrinterStep(
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Text(width, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                            Text(detail, fontSize = 11.sp, color = TextSecondary, lineHeight = 15.sp)
+                            Text(detail, fontSize = 12.sp, color = TextSecondary, lineHeight = 15.sp)
                         }
                     }
                 }

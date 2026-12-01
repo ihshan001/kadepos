@@ -169,8 +169,8 @@ fun AppTextField(
             },
             isError = error != null,
             supportingText = when {
-                error != null -> ({ Text(error, color = StatusRed, fontSize = 11.sp) })
-                helper != null -> ({ Text(helper, color = TextSecondary, fontSize = 11.sp) })
+                error != null -> ({ Text(error, color = StatusRed, fontSize = 12.sp) })
+                helper != null -> ({ Text(helper, color = TextSecondary, fontSize = 12.sp) })
                 else -> null
             },
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),

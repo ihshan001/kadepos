@@ -304,6 +304,7 @@ fun CartSheet(
                     icon = KadeIcons.Pos,
                     trailingIcon = KadeIcons.ArrowForward,
                     enabled = cart.isNotEmpty(),
+                    fillWidth = true,
                     onClick = onCheckout
                 )
             }

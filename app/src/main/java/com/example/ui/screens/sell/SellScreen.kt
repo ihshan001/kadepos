@@ -237,7 +237,7 @@ fun SellScreen(
 
     // The Items tab sends an item with options here rather than leaving the
     // owner to find it again; open its picker as soon as we arrive.
-    val pendingVariantProductId by viewModel.pendingVariantProductId.collectAsState()
+    val pendingVariantProductId by viewModel.pendingVariantProductId.collectAsStateWithLifecycle()
     LaunchedEffect(pendingVariantProductId, products) {
         val wanted = pendingVariantProductId ?: return@LaunchedEffect
         val product = products.firstOrNull { it.id == wanted }
@@ -256,6 +256,14 @@ fun SellScreen(
     // Read once at the top level: this used to be collected inside an `if`
     // block further down, which silently breaks recomposition ordering.
     val allCustomers by viewModel.customers.collectAsStateWithLifecycle()
+    // The revenue chart inside the shift dialog needs the individual bills. That
+    // list is only collected while the dialog is actually open, so the Sell
+    // screen does not pay for it on every keystroke.
+    val salesForChart by if (showShiftOverviewDialog) {
+        viewModel.sales.collectAsStateWithLifecycle()
+    } else {
+        remember { mutableStateOf(emptyList<SaleEntity>()) }
+    }
 
     var productForLowStockRestock by remember { mutableStateOf<ProductEntity?>(null) }
     var showBatchReorderDialog by remember { mutableStateOf(false) }
@@ -594,6 +602,7 @@ fun SellScreen(
             orderCount = todaySummary.count,
             cashSales = todaySummary.cash,
             creditSales = todaySummary.credit,
+            sales = salesForChart,
             onDismiss = { showShiftOverviewDialog = false }
         )
     }
@@ -925,7 +934,8 @@ fun ProductGridCard(
     hasVariants: Boolean = false,
     onClick: () -> Unit,
     onFavourite: () -> Unit,
-    onMore: () -> Unit
+    onMore: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val colors = LocalKadeColors.current
     val tile = tileColorFor(product.id)
@@ -935,7 +945,7 @@ fun ProductGridCard(
         product.currentStock <= product.lowStockThreshold
 
     KadeCard(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .testTag("product_card_${product.id}")
             .then(if (outOfStock) Modifier.alpha(0.72f) else Modifier),
@@ -1248,7 +1258,7 @@ fun ProductQuickCard(
                             Spacer(modifier = Modifier.width(2.dp))
                             Text(
                                 text = "${cartQty.toInt()} in cart",
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = StatusGreen
                             )
@@ -1273,7 +1283,7 @@ fun ProductQuickCard(
                     val isLow = product.currentStock <= product.lowStockThreshold
                     Text(
                         "${product.currentStock.toInt()} ${product.unit}",
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         fontWeight = if (isLow) FontWeight.Bold else FontWeight.Normal,
                         color = if (isLow) StatusAmber else TextSecondary
                     )
@@ -1300,7 +1310,7 @@ fun ProductQuickCard(
                         Spacer(modifier = Modifier.width(3.dp))
                         Text(
                             "Tap to choose an option",
-                            fontSize = 9.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = BrandPrimary
                         )
@@ -1409,7 +1419,7 @@ fun VariantPickerDialog(
                         )
                         Text(
                             "Choose what you are selling",
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             color = TextSecondary
                         )
                     }
@@ -1417,7 +1427,7 @@ fun VariantPickerDialog(
                         Surface(shape = RoundedCornerShape(8.dp), color = StatusGreenBg) {
                             Text(
                                 "$addedCount in bill",
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = StatusGreen,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -1460,7 +1470,7 @@ fun VariantPickerDialog(
                         if (chosen.size > level) {
                             Text(
                                 "Change",
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = BrandPrimary,
                                 modifier = Modifier.clickable { chosen = chosen.take(level) }
@@ -1533,7 +1543,7 @@ fun VariantPickerDialog(
                                         selectedStock <= 0.0 -> "None left"
                                         else -> "${selectedStock.toInt()} ${parent.unit} left"
                                     },
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     color = if (selectedStock != null && selectedStock <= 0.0) StatusRed else TextSecondary
                                 )
                             }
@@ -1612,7 +1622,7 @@ fun VariantPickerDialog(
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         "Choose one from each row to see the price.",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = TextMuted
                     )
                 }
@@ -1620,7 +1630,7 @@ fun VariantPickerDialog(
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     "Every option keeps its own count, so selling one never takes stock from another.",
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = TextMuted
                 )
             }
@@ -1684,7 +1694,7 @@ private fun OptionTile(
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     priceText,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = priceColor
                 )
@@ -1693,7 +1703,7 @@ private fun OptionTile(
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     stockText,
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = if (outOfStock) StatusRed else TextSecondary
                 )
@@ -1733,7 +1743,7 @@ fun TodayShiftOverviewDialog(
                 ) {
                     Column {
                         Text("TODAY'S SALES OVERVIEW", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = TextPrimary)
-                        Text(todayDate, fontSize = 11.sp, color = TextSecondary)
+                        Text(todayDate, fontSize = 12.sp, color = TextSecondary)
                     }
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.Close, contentDescription = "Close")
@@ -1754,14 +1764,14 @@ fun TodayShiftOverviewDialog(
                         modifier = Modifier.weight(1.3f)
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Total Sales", fontSize = 11.sp, color = TextSecondary, fontWeight = FontWeight.Medium)
+                            Text("Total Sales", fontSize = 12.sp, color = TextSecondary, fontWeight = FontWeight.Medium)
                             Text(
                                 CurrencyUtils.formatLkr(totalSales),
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 15.sp,
                                 color = BrandPrimary
                             )
-                            Text("$orderCount ${if (orderCount == 1) "bill" else "bills"}", fontSize = 11.sp, color = TextSecondary)
+                            Text("$orderCount ${if (orderCount == 1) "bill" else "bills"}", fontSize = 12.sp, color = TextSecondary)
                         }
                     }
 
@@ -1772,14 +1782,14 @@ fun TodayShiftOverviewDialog(
                         modifier = Modifier.weight(1f)
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Cash In", fontSize = 11.sp, color = TextSecondary, fontWeight = FontWeight.Medium)
+                            Text("Cash In", fontSize = 12.sp, color = TextSecondary, fontWeight = FontWeight.Medium)
                             Text(
                                 CurrencyUtils.formatLkr(cashSales),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
                                 color = TextPrimary
                             )
-                            Text("Collected", fontSize = 10.sp, color = StatusGreen)
+                            Text("Collected", fontSize = 12.sp, color = StatusGreen)
                         }
                     }
 
@@ -1790,14 +1800,14 @@ fun TodayShiftOverviewDialog(
                         modifier = Modifier.weight(1f)
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Credit/Due", fontSize = 11.sp, color = TextSecondary, fontWeight = FontWeight.Medium)
+                            Text("Credit/Due", fontSize = 12.sp, color = TextSecondary, fontWeight = FontWeight.Medium)
                             Text(
                                 CurrencyUtils.formatLkr(creditSales),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp,
                                 color = if (creditSales > 0) StatusAmber else TextPrimary
                             )
-                            Text("Receivable", fontSize = 10.sp, color = if (creditSales > 0) StatusAmber else TextMuted)
+                            Text("Receivable", fontSize = 12.sp, color = if (creditSales > 0) StatusAmber else TextMuted)
                         }
                     }
                 }
@@ -1916,12 +1926,12 @@ fun HeldSalesPickerDialog(
                                     Text(held.label, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
                                     Text(
                                         "Customer: ${held.customerName} • ${held.itemsCount} item(s)",
-                                        fontSize = 11.sp,
+                                        fontSize = 12.sp,
                                         color = TextSecondary
                                     )
                                     Text(
                                         CurrencyUtils.formatDateTime(held.timestamp),
-                                        fontSize = 10.sp,
+                                        fontSize = 12.sp,
                                         color = TextMuted
                                     )
                                 }
@@ -1940,7 +1950,7 @@ fun HeldSalesPickerDialog(
                                         Text(
                                             "RESUME",
                                             color = BrandOnPrimary,
-                                            fontSize = 10.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                         )
@@ -1994,7 +2004,7 @@ fun CartItemRow(
                         // Show the old price struck through so the change is obvious.
                         Text(
                             CurrencyUtils.formatLkr(item.listPrice),
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             color = TextMuted,
                             textDecoration = TextDecoration.LineThrough
                         )
@@ -2010,7 +2020,7 @@ fun CartItemRow(
                 // The unit travels with the line so "3 Kg" never becomes "3".
                 Text(
                     "${CurrencyUtils.trimQuantity(item.quantity)} ${item.unit}",
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = TextSecondary
                 )
@@ -2310,7 +2320,7 @@ fun CameraScannerDialog(
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         "If the scan is slow, tap Use keyboard instead.",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = TextSecondary
                     )
                     TextButton(onClick = onUseManual, modifier = Modifier.fillMaxWidth()) {
@@ -2485,7 +2495,7 @@ fun QuickSaleDialog(
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(4.dp)
                             ) {
-                                Text(preset, fontSize = 11.sp)
+                                Text(preset, fontSize = 12.sp)
                             }
                         }
                     }
@@ -2527,7 +2537,7 @@ private fun QuickModeButton(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (selected) BrandOnPrimary else TextPrimary)
-            Text(sub, fontSize = 9.sp, color = if (selected) BrandOnPrimary.copy(alpha = 0.8f) else TextSecondary)
+            Text(sub, fontSize = 12.sp, color = if (selected) BrandOnPrimary.copy(alpha = 0.8f) else TextSecondary)
         }
     }
 }
@@ -2623,7 +2633,7 @@ fun CustomerPickerDialog(
                                     }
                                     if (c.creditBalance > 0) {
                                         Badge(containerColor = StatusAmberBg) {
-                                            Text("Due: ${CurrencyUtils.formatLkr(c.creditBalance)}", color = StatusAmber, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                            Text("Due: ${CurrencyUtils.formatLkr(c.creditBalance)}", color = StatusAmber, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                         }
                                     }
                                 }
@@ -2736,7 +2746,7 @@ fun DiscountDialog(
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(4.dp)
                         ) {
-                            Text("Rs.${disc.toInt()}", fontSize = 11.sp)
+                            Text("Rs.${disc.toInt()}", fontSize = 12.sp)
                         }
                     }
                 }
@@ -2803,7 +2813,7 @@ private fun BillNoteDialog(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     "Kept with this sale, so you can read it back later.",
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = TextSecondary
                 )
 
@@ -2909,6 +2919,9 @@ fun CheckoutSheet(
     onDismiss: () -> Unit
 ) {
     var selectedMethod by remember { mutableStateOf("CASH") } // CASH, CARD, CREDIT, SPLIT, QR
+    // True from the moment the owner confirms until the sheet is dismissed, so a
+    // slow write cannot be started twice.
+    var submitting by remember { mutableStateOf(false) }
     var cashReceivedText by remember { mutableStateOf(totalAmount.toInt().toString()) }
     var splitCashText by remember { mutableStateOf((totalAmount / 2).toInt().toString()) }
     var splitRemainingMethod by remember { mutableStateOf("CARD") } // CARD or CREDIT for the rest of a split
@@ -3013,7 +3026,7 @@ fun CheckoutSheet(
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(2.dp)
                             ) {
-                                Text("Rs.$amt", fontSize = 11.sp)
+                                Text("Rs.$amt", fontSize = 12.sp)
                             }
                         }
                     }
@@ -3056,7 +3069,7 @@ fun CheckoutSheet(
                                 Text(
                                     "The sale can't go through with less than ${CurrencyUtils.formatLkr(totalAmount)}. " +
                                         "Split the remaining ${CurrencyUtils.formatLkr(totalAmount - cashReceived)} on card or as credit instead.",
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     color = TextSecondary,
                                     modifier = Modifier.padding(top = 2.dp, bottom = 8.dp)
                                 )
@@ -3117,7 +3130,7 @@ fun CheckoutSheet(
                                 Text("Previous balance: ${CurrencyUtils.formatLkr(customer.creditBalance)}", fontSize = 12.sp)
                                 Text("New balance: ${CurrencyUtils.formatLkr(customer.creditBalance + totalAmount)}", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             } else {
-                                Text("Please select a customer before saving a credit sale.", fontSize = 11.sp, color = StatusRed)
+                                Text("Please select a customer before saving a credit sale.", fontSize = 12.sp, color = StatusRed)
                                 Spacer(modifier = Modifier.height(6.dp))
                                 OutlinedButton(
                                     onClick = { showAddCustomer = true },
@@ -3136,7 +3149,7 @@ fun CheckoutSheet(
                     Text("Split payment", fontWeight = FontWeight.Bold)
                     Text(
                         "Enter what the customer is paying cash first. The rest can go on a card or straight into their credit book.",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = TextSecondary,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
@@ -3171,7 +3184,7 @@ fun CheckoutSheet(
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Icon(Icons.Default.CreditCard, contentDescription = null, tint = if (splitRemainingMethod == "CARD") BrandOnPrimary else TextSecondary, modifier = Modifier.size(18.dp))
-                                    Text("On card", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (splitRemainingMethod == "CARD") BrandOnPrimary else TextPrimary)
+                                    Text("On card", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (splitRemainingMethod == "CARD") BrandOnPrimary else TextPrimary)
                                 }
                             }
                             Surface(
@@ -3184,7 +3197,7 @@ fun CheckoutSheet(
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, tint = if (splitRemainingMethod == "CREDIT") Color.White else TextSecondary, modifier = Modifier.size(18.dp))
-                                    Text("As credit", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (splitRemainingMethod == "CREDIT") Color.White else TextPrimary)
+                                    Text("As credit", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (splitRemainingMethod == "CREDIT") Color.White else TextPrimary)
                                 }
                             }
                         }
@@ -3201,7 +3214,7 @@ fun CheckoutSheet(
                                     )
                                 }
                             } else {
-                                Text("Select or create a customer for the credit portion.", fontSize = 11.sp, color = StatusRed)
+                                Text("Select or create a customer for the credit portion.", fontSize = 12.sp, color = StatusRed)
                                 OutlinedButton(
                                     onClick = { showAddCustomer = true },
                                     shape = RoundedCornerShape(10.dp),
@@ -3227,20 +3240,35 @@ fun CheckoutSheet(
 
             val splitCash = splitCashText.toDoubleOrNull() ?: 0.0
             val splitRemaining = (totalAmount - splitCash).coerceAtLeast(0.0)
+
+            // The cash part of a split may cover the whole bill, so the old rule
+            // that demanded it be strictly less than the total is gone.
+            val splitIsValid = splitCash > 0.0 &&
+                splitCash <= totalAmount + 0.001 &&
+                (splitRemainingMethod == "CARD" || customer != null)
+
             val enableComplete = when (selectedMethod) {
                 "CASH" -> cashReceived >= totalAmount - 0.001
                 "CARD" -> totalAmount > 0.0
                 // Credit needs a person. You can create one on the spot below.
                 "CREDIT" -> customer != null
-                "SPLIT" -> splitCash >= 0.0 && splitRemaining >= 0.0 &&
-                    (splitRemainingMethod == "CARD" || customer != null) &&
-                    splitCash > 0.0 &&
-                    splitCash < totalAmount + 0.001
+                "SPLIT" -> splitIsValid
                 else -> false
             }
 
-            Button(
+            com.example.ui.design.KadePrimaryButton(
+                text = "Take payment  •  ${CurrencyUtils.formatLkr(totalAmount)}",
+                icon = Icons.Default.CheckCircle,
+                enabled = enableComplete,
+                loading = submitting,
+                fillWidth = true,
+                modifier = Modifier.testTag("complete_sale_button"),
                 onClick = {
+                    // Guard against a double tap landing two sales. The button
+                    // disables itself while the write is in flight, and the
+                    // once-only flag stops a second onClick before recomposition.
+                    if (!enableComplete || submitting) return@KadePrimaryButton
+                    submitting = true
                     when (selectedMethod) {
                         "CASH" -> onComplete("CASH", cashReceived, 0.0, 0.0)
                         "CARD" -> onComplete("CARD", 0.0, totalAmount, 0.0)
@@ -3253,25 +3281,14 @@ fun CheckoutSheet(
                             }
                         }
                     }
-                },
-                enabled = enableComplete,
-                colors = ButtonDefaults.buttonColors(containerColor = BrandPrimary),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp)
-                    .testTag("complete_sale_button")
-            ) {
-                Icon(Icons.Default.CheckCircle, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("COMPLETE SALE", fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            }
+                }
+            )
 
             if (selectedMethod == "CASH" && cashShort) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     "Enter the full amount before completing. The bill is ${CurrencyUtils.formatLkr(totalAmount)}.",
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = StatusRed,
                     fontWeight = FontWeight.Bold
                 )
@@ -3357,7 +3374,7 @@ fun PaymentModeButton(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 title,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (isSelected) BrandOnPrimary else TextPrimary
             )
@@ -3481,7 +3498,7 @@ fun SaleCompleteDialog(
                             Text(
                                 text = receiptText,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 9.sp,
+                                fontSize = 12.sp,
                                 lineHeight = 13.sp,
                                 color = ReceiptText,
                                 softWrap = false
@@ -3575,6 +3592,8 @@ fun EditCartLineSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp)
         ) {

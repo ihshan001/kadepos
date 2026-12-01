@@ -39,13 +39,14 @@ import com.example.data.model.Permission
 import com.example.ui.viewmodel.PosViewModel
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SalesHistoryScreen(
     viewModel: PosViewModel
 ) {
-    val screenPermissions by viewModel.permissions.collectAsState()
+    val screenPermissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (screenPermissions.cannot(Permission.VIEW_SALES_HISTORY)) {
         com.example.ui.components.LockedScreenNotice(
             message = screenPermissions.denialMessage(Permission.VIEW_SALES_HISTORY)
@@ -53,8 +54,8 @@ fun SalesHistoryScreen(
         return
     }
 
-    val sales by viewModel.sales.collectAsState()
-    val profile by viewModel.profile.collectAsState()
+    val sales by viewModel.sales.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
     val coroutineScope = rememberCoroutineScope()
 
     var searchQuery by remember { mutableStateOf("") }
@@ -169,7 +170,7 @@ fun SalesHistoryScreen(
                                     "THIS_MONTH" -> "THIS MONTH'S NET REVENUE"
                                     else -> "TOTAL FILTERED REVENUE"
                                 },
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = BrandPrimaryDark
                             )
@@ -187,7 +188,7 @@ fun SalesHistoryScreen(
                             Text(
                                 text = "${validSales.size} Orders",
                                 color = BrandOnPrimary,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                             )
@@ -203,15 +204,15 @@ fun SalesHistoryScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            Text("Cash In Hand", fontSize = 10.sp, color = TextSecondary)
+                            Text("Cash In Hand", fontSize = 12.sp, color = TextSecondary)
                             Text(CurrencyUtils.formatLkr(cashRevenue), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                         }
                         Column {
-                            Text("Card / Digital", fontSize = 10.sp, color = TextSecondary)
+                            Text("Card / Digital", fontSize = 12.sp, color = TextSecondary)
                             Text(CurrencyUtils.formatLkr(cardRevenue), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                         }
                         Column {
-                            Text("Credit / Due", fontSize = 10.sp, color = TextSecondary)
+                            Text("Credit / Due", fontSize = 12.sp, color = TextSecondary)
                             Text(
                                 CurrencyUtils.formatLkr(creditDue),
                                 fontSize = 12.sp,
@@ -220,7 +221,7 @@ fun SalesHistoryScreen(
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("Avg. Bill", fontSize = 10.sp, color = TextSecondary)
+                            Text("Avg. Bill", fontSize = 12.sp, color = TextSecondary)
                             Text(CurrencyUtils.formatLkr(avgTicket), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = BrandPrimaryDark)
                         }
                     }
@@ -281,7 +282,7 @@ fun SalesHistoryScreen(
                     ) {
                         Text(
                             text = label,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             color = if (isSelected) BrandOnPrimary else TextPrimary,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -330,7 +331,7 @@ fun SalesHistoryScreen(
                             }
                             Text(
                                 text = label,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                 color = tint
                             )
@@ -511,7 +512,7 @@ fun SaleHistoryCard(
                             ) {
                                 Text(
                                     "-${CurrencyUtils.formatLkr(sale.discountAmount)}",
-                                    fontSize = 9.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = BrandPrimary,
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
@@ -524,7 +525,7 @@ fun SaleHistoryCard(
 
                     Text(
                         text = "${CurrencyUtils.formatDateTime(sale.timestamp)} • ${sale.customerName}",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         color = TextSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -552,7 +553,7 @@ fun SaleHistoryCard(
                 ) {
                     Text(
                         text = if (isRefunded) "REFUNDED" else sale.status,
-                        fontSize = 9.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = when {
                             isRefunded -> StatusRed
@@ -582,7 +583,7 @@ fun PaymentBadge(method: String) {
         Text(
             text = method,
             color = fg,
-            fontSize = 9.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
         )

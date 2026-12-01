@@ -32,10 +32,13 @@ import com.example.data.model.SupplierEntity
 import com.example.ui.theme.*
 import com.example.ui.util.CurrencyUtils
 import com.example.ui.util.WhatsAppHelper
+import com.example.ui.theme.WhatsAppGreenDark
+import com.example.ui.theme.WhatsAppGreenBg
+import com.example.ui.theme.WhatsAppGreen
 
-val WhatsAppGreen = Color(0xFF25D366)
-val WhatsAppGreenDark = Color(0xFF128C7E)
-val WhatsAppGreenBg = Color(0xFFE8F8EE)
+// WhatsApp brand colours live in the theme so no component owns a raw hex value.
+// Re-exported here for the existing call sites in this file.
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -124,7 +127,7 @@ fun LowStockRestockDialog(
                             )
                             Text(
                                 "Instant Reorder & Stock Intake",
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 color = TextSecondary
                             )
                         }
@@ -168,7 +171,7 @@ fun LowStockRestockDialog(
                                         prod.name.take(14),
                                         color = if (isSelected) Color.White else TextPrimary,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        fontSize = 11.sp,
+                                        fontSize = 12.sp,
                                         maxLines = 1
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -176,7 +179,7 @@ fun LowStockRestockDialog(
                                         "(${prod.currentStock.toInt()})",
                                         color = if (isSelected) Color.White else StatusRed,
                                         fontWeight = FontWeight.ExtraBold,
-                                        fontSize = 11.sp
+                                        fontSize = 12.sp
                                     )
                                 }
                             }
@@ -225,7 +228,7 @@ fun LowStockRestockDialog(
                                             "DEFICIT",
                                             color = Color.White,
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = 10.sp,
+                                            fontSize = 12.sp,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                                         )
                                     }
@@ -240,7 +243,7 @@ fun LowStockRestockDialog(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Column {
-                                        Text("Current On-Hand", fontSize = 11.sp, color = TextSecondary)
+                                        Text("Current On-Hand", fontSize = 12.sp, color = TextSecondary)
                                         val currStr = if (currentProduct.currentStock % 1.0 == 0.0) currentProduct.currentStock.toInt().toString() else currentProduct.currentStock.toString()
                                         Text(
                                             "$currStr ${currentProduct.unit}",
@@ -251,7 +254,7 @@ fun LowStockRestockDialog(
                                     }
 
                                     Column {
-                                        Text("Min Threshold", fontSize = 11.sp, color = TextSecondary)
+                                        Text("Min Threshold", fontSize = 12.sp, color = TextSecondary)
                                         val threshStr = if (currentProduct.lowStockThreshold % 1.0 == 0.0) currentProduct.lowStockThreshold.toInt().toString() else currentProduct.lowStockThreshold.toString()
                                         Text(
                                             "$threshStr ${currentProduct.unit}",
@@ -262,7 +265,7 @@ fun LowStockRestockDialog(
                                     }
 
                                     Column {
-                                        Text("Suggested Order", fontSize = 11.sp, color = TextSecondary)
+                                        Text("Suggested Order", fontSize = 12.sp, color = TextSecondary)
                                         Text(
                                             "+${calculatedSuggested.toInt()} ${currentProduct.unit}",
                                             fontWeight = FontWeight.ExtraBold,
@@ -340,7 +343,7 @@ fun LowStockRestockDialog(
                                         val nextVal = (currentVal + inc).coerceAtLeast(1.0)
                                         reorderQtyText = if (nextVal % 1.0 == 0.0) nextVal.toInt().toString() else nextVal.toString()
                                     },
-                                    label = { Text("+$inc", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
+                                    label = { Text("+$inc", fontSize = 12.sp, fontWeight = FontWeight.Bold) },
                                     modifier = Modifier.height(28.dp)
                                 )
                             }
@@ -382,7 +385,7 @@ fun LowStockRestockDialog(
 
                                 // Supplier selection or custom input
                                 if (suppliers.isNotEmpty()) {
-                                    Text("Select Registered Supplier:", fontSize = 11.sp, color = TextSecondary)
+                                    Text("Select Registered Supplier:", fontSize = 12.sp, color = TextSecondary)
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -399,7 +402,7 @@ fun LowStockRestockDialog(
                                                 label = {
                                                     Text(
                                                         sup.name.take(12),
-                                                        fontSize = 11.sp,
+                                                        fontSize = 12.sp,
                                                         fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal
                                                     )
                                                 }

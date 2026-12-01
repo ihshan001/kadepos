@@ -49,19 +49,29 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.runtime.Immutable
 
+/**
+ * One line on the current bill.
+ *
+ * Deliberately immutable. These used to be `var`, which defeated Compose's
+ * equality skipping for the whole cart and made "who changed this line" a
+ * question with no answer. Every update now goes through `copy()`, so a cart
+ * change produces a genuinely new list and the UI recomposes exactly once.
+ */
+@Immutable
 data class CartItem(
     val productId: Long? = null,
     val name: String,
     /** What this line is actually being sold at. Editable: retail haggling is normal. */
-    var unitPrice: Double,
+    val unitPrice: Double,
     /** The catalogue price, kept so the receipt and reports can show a markdown. */
     val listPrice: Double = unitPrice,
     val costPrice: Double = 0.0,
-    var quantity: Double = 1.0,
-    var discount: Double = 0.0,
+    val quantity: Double = 1.0,
+    val discount: Double = 0.0,
     val unit: String = "Piece",
-    var note: String = ""
+    val note: String = ""
 ) {
     val lineTotal: Double
         get() = ((unitPrice * quantity) - discount).coerceAtLeast(0.0)

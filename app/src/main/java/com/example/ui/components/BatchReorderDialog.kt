@@ -121,7 +121,7 @@ fun BatchReorderDialog(
                             )
                             Text(
                                 "${itemStates.size} items requiring stock replenish",
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 color = TextSecondary
                             )
                         }
@@ -146,7 +146,7 @@ fun BatchReorderDialog(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("REORDER TARGET SUPPLIER", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = WhatsAppGreenDark)
+                            Text("REORDER TARGET SUPPLIER", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = WhatsAppGreenDark)
                         }
                         Spacer(modifier = Modifier.height(6.dp))
 
@@ -163,7 +163,7 @@ fun BatchReorderDialog(
                                             selectedSupplier = sup
                                             customSupplierPhone = sup.phone
                                         },
-                                        label = { Text(sup.name.take(12), fontSize = 11.sp) }
+                                        label = { Text(sup.name.take(12), fontSize = 12.sp) }
                                     )
                                 }
                             }
@@ -220,7 +220,7 @@ fun BatchReorderDialog(
                                         )
                                         Text(
                                             "Stock: ${itemState.product.currentStock.toInt()} ${itemState.product.unit} (Min: ${itemState.product.lowStockThreshold.toInt()})",
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
                                             color = StatusRed
                                         )
                                     }
@@ -280,7 +280,7 @@ fun BatchReorderDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("TOTAL ESTIMATED ORDER", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+                        Text("TOTAL ESTIMATED ORDER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
                         Text(
                             CurrencyUtils.formatLkr(grandTotal),
                             fontSize = 20.sp,

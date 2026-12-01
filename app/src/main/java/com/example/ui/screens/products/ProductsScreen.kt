@@ -43,6 +43,7 @@ import com.example.ui.theme.Spacing
 import com.example.ui.util.CurrencyUtils
 import com.example.data.model.Permission
 import com.example.ui.viewmodel.PosViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** Parent rows only. Child variant lines are edited through the parent, so
  * they should never appear as standalone catalogue cards. */
@@ -64,7 +65,7 @@ fun ProductsScreen(
 ) {
     // The Items tab is hidden for people without this permission, but a
     // hidden tab is not a lock. This is the lock.
-    val screenPermissions by viewModel.permissions.collectAsState()
+    val screenPermissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (screenPermissions.cannot(Permission.MANAGE_PRODUCTS)) {
         com.example.ui.components.LockedScreenNotice(
             message = screenPermissions.denialMessage(Permission.MANAGE_PRODUCTS)
@@ -72,8 +73,8 @@ fun ProductsScreen(
         return
     }
 
-    val products by viewModel.products.collectAsState()
-    val profile by viewModel.profile.collectAsState()
+    val products by viewModel.products.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
 
     // Child variant lines are stock lines, not separate catalogue cards. The
     // Items grid is the catalogue, so it always starts from parent rows only.
@@ -210,7 +211,7 @@ fun ProductsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("TOTAL STOCK VALUATION", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
+                        Text("TOTAL STOCK VALUATION", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextSecondary)
                         Text(
                             CurrencyUtils.formatLkr(totalCatalogValuation),
                             fontSize = 18.sp,
@@ -232,7 +233,7 @@ fun ProductsScreen(
                                 ) {
                                     Icon(Icons.Default.Warning, contentDescription = null, tint = StatusAmber, modifier = Modifier.size(14.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("$lowStockCount Low", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = StatusAmber)
+                                    Text("$lowStockCount Low", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = StatusAmber)
                                 }
                             }
                         }
@@ -243,7 +244,7 @@ fun ProductsScreen(
                         ) {
                             Text(
                                 "${parentRows.count { it.isFavourite }} Pinned",
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = BrandPrimaryDark,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -607,7 +608,7 @@ fun ProductFilterChip(
             }
             Text(
                 text = label,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                 color = contentColor
             )
@@ -691,7 +692,7 @@ fun ProductItemCard(
                                     .filter { it.isNotBlank() }
                                     .joinToString(" > ")
                                     .ifBlank { "General" },
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = TextSecondary,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -699,7 +700,7 @@ fun ProductItemCard(
                         }
 
                         if (product.barcode.isNotBlank()) {
-                            Text("EAN: ${product.barcode}", fontSize = 10.sp, color = TextMuted)
+                            Text("EAN: ${product.barcode}", fontSize = 12.sp, color = TextMuted)
                         }
                     }
 
@@ -714,7 +715,7 @@ fun ProductItemCard(
                         ) {
                             Text(
                                 VariantCatalog.summary(product.variants),
-                                fontSize = 9.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = BrandPrimary,
                                 modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
@@ -735,7 +736,7 @@ fun ProductItemCard(
                     if (product.costPrice > 0) {
                         Text(
                             text = "Cost: ${CurrencyUtils.formatLkr(product.costPrice)} (+$marginPct%)",
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = StatusGreen
                         )
@@ -786,7 +787,7 @@ fun ProductItemCard(
                                     isLowStock -> "Low: ${product.currentStock.toInt()} ${product.unit}"
                                     else -> "${product.currentStock.toInt()} ${product.unit} on-hand"
                                 },
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = when {
                                     isOutOfStock -> StatusRed
@@ -797,7 +798,7 @@ fun ProductItemCard(
                         }
                     }
                 } else {
-                    Text("Non-tracked", fontSize = 11.sp, color = TextMuted)
+                    Text("Non-tracked", fontSize = 12.sp, color = TextMuted)
                 }
 
                 // Action buttons
@@ -811,7 +812,7 @@ fun ProductItemCard(
                         ) {
                             Icon(Icons.Default.AddBusiness, contentDescription = null, modifier = Modifier.size(13.dp), tint = BrandPrimary)
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("+ Stock", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = BrandPrimary)
+                            Text("+ Stock", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = BrandPrimary)
                         }
                     }
 
@@ -823,7 +824,7 @@ fun ProductItemCard(
                     ) {
                         Icon(Icons.Default.AddShoppingCart, contentDescription = null, modifier = Modifier.size(13.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("Add to Cart", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text("Add to Cart", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -880,12 +881,12 @@ fun QuickRestockDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("Current Stock", fontSize = 10.sp, color = TextSecondary)
+                            Text("Current Stock", fontSize = 12.sp, color = TextSecondary)
                             Text("${product.currentStock.toInt()} ${product.unit}", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
                         }
                         Icon(Icons.Default.ArrowForward, contentDescription = null, tint = BrandPrimary, modifier = Modifier.size(16.dp))
                         Column(horizontalAlignment = Alignment.End) {
-                            Text("New Stock Level", fontSize = 10.sp, color = TextSecondary)
+                            Text("New Stock Level", fontSize = 12.sp, color = TextSecondary)
                             Text("${projectedStock.toInt()} ${product.unit}", fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = StatusGreen)
                         }
                     }
@@ -902,7 +903,7 @@ fun QuickRestockDialog(
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                             modifier = Modifier.weight(1f).height(32.dp)
                         ) {
-                            Text("+$amount", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("+$amount", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

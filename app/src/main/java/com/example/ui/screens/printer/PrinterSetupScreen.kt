@@ -43,6 +43,7 @@ import com.example.ui.theme.*
 import com.example.ui.viewmodel.PosViewModel
 import com.example.ui.design.KadeTopBar
 import com.example.ui.design.PageScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * Real printer setup. Nothing here pretends: if no printer answers, the user is
@@ -56,10 +57,10 @@ fun PrinterSetupScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val status by viewModel.printerStatus.collectAsState()
-    val bluetoothPrinters by viewModel.bluetoothPrinters.collectAsState()
-    val wifiPrinters by viewModel.wifiPrinters.collectAsState()
-    val isScanning by viewModel.isScanningPrinters.collectAsState()
+    val status by viewModel.printerStatus.collectAsStateWithLifecycle()
+    val bluetoothPrinters by viewModel.bluetoothPrinters.collectAsStateWithLifecycle()
+    val wifiPrinters by viewModel.wifiPrinters.collectAsStateWithLifecycle()
+    val isScanning by viewModel.isScanningPrinters.collectAsStateWithLifecycle()
 
     var tab by remember { mutableIntStateOf(if (profile?.printerConnectionType == "WIFI") 1 else 0) }
     var manualIp by remember { mutableStateOf("") }
@@ -130,7 +131,7 @@ fun PrinterSetupScreen(
                                 Text(width, fontWeight = FontWeight.Bold, color = TextPrimary)
                                 Text(
                                     if (width == "58mm") "Pocket printers" else "Counter printers",
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     color = TextSecondary
                                 )
                             }
@@ -536,7 +537,7 @@ private fun PrinterRow(
                 Surface(shape = RoundedCornerShape(20.dp), color = StatusGreenBg) {
                     Text(
                         "Connected",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = StatusGreen,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)

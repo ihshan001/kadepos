@@ -35,6 +35,10 @@ import com.example.ui.util.CurrencyUtils
 import com.example.ui.viewmodel.PosViewModel
 import com.example.ui.design.KadeTopBar
 import com.example.ui.design.PageScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 /**
  * The credit book — "who owes me money".
@@ -49,7 +53,7 @@ fun CustomersCreditScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val permissions by viewModel.permissions.collectAsState()
+    val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (permissions.cannot(Permission.MANAGE_CUSTOMERS)) {
         LockedScreenNotice(
             message = permissions.denialMessage(Permission.MANAGE_CUSTOMERS),
@@ -58,7 +62,7 @@ fun CustomersCreditScreen(
         return
     }
 
-    val customers by viewModel.customers.collectAsState()
+    val customers by viewModel.customers.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     var search by remember { mutableStateOf("") }
@@ -299,6 +303,8 @@ private fun CustomerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp)
         ) {
@@ -420,7 +426,7 @@ private fun CustomerSheet(
                             )
                             Text(
                                 CurrencyUtils.formatDateTime(tx.timestamp),
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 color = TextMuted
                             )
                         }
@@ -489,6 +495,8 @@ private fun AddCustomerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp)
         ) {

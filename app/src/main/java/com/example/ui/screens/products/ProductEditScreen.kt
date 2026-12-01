@@ -353,7 +353,7 @@ private fun ScreenHeader(
                 )
                 Text(
                     "Both modes save the same item — pick whichever you prefer.",
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = TextSecondary
                 )
             }
@@ -413,7 +413,7 @@ private fun ScreenHeader(
 private fun StepHeader(step: Int, title: String, subtitle: String) {
     Text(
         "Step $step of $TOTAL_EASY_STEPS",
-        fontSize = 11.sp,
+        fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
         color = BrandPrimary
     )
@@ -454,7 +454,7 @@ private fun WizardButtons(
                     modifier = Modifier.size(14.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
-                Text(blockedReason, fontSize = 11.sp, color = TextSecondary)
+                Text(blockedReason, fontSize = 12.sp, color = TextSecondary)
             }
             Spacer(modifier = Modifier.height(6.dp))
         }
@@ -621,7 +621,7 @@ private fun NameAndUnitStep(
             Text("How do you sell it?", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
             Text(
                 "Tap one. It shows next to every price and stock figure.",
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 color = TextSecondary
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -771,7 +771,7 @@ private fun FirstOptionsStep(
                 Text("Add the options", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                 Text(
                     "Tap + Add option for each one, then set its price.",
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = TextSecondary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -1027,7 +1027,7 @@ private fun SplitAgainStep(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 "Every line below becomes its own stock line, so selling one never touches another.",
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 color = TextSecondary
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -1101,7 +1101,7 @@ private fun ReviewStep(
                                     .filter { it.isNotBlank() }
                                     .joinToString(" > ")
                                     .ifBlank { DEFAULT_CATEGORY },
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 color = TextSecondary
                             )
                         }
@@ -1157,7 +1157,7 @@ private fun ReviewStep(
                                 Spacer(modifier = Modifier.width(5.dp))
                                 Text(
                                     "Tap to choose: " + combos.size + " options",
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = BrandPrimary
                                 )
@@ -1189,7 +1189,7 @@ private fun ReviewStep(
                                         } else {
                                             "Not counted"
                                         },
-                                        fontSize = 11.sp,
+                                        fontSize = 12.sp,
                                         color = TextSecondary
                                     )
                                 }
@@ -1216,7 +1216,7 @@ private fun ReviewStep(
 
                     if (form.barcode.isNotBlank()) {
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text("Barcode ${form.barcode}", fontSize = 11.sp, color = TextMuted)
+                        Text("Barcode ${form.barcode}", fontSize = 12.sp, color = TextMuted)
                     }
                 }
             }
@@ -1305,7 +1305,7 @@ private fun NormalMode(
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                Text("Unit", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
+                Text("Unit", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextSecondary)
                 Spacer(modifier = Modifier.height(6.dp))
                 UnitChipRow(
                     units = form.unitChoices,
@@ -1399,7 +1399,7 @@ private fun NormalMode(
                         Text("This item has options", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
                         Text(
                             "e.g. Regular/Full, Keeri/Basmati, Green/Black",
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             color = TextSecondary
                         )
                     }
@@ -1577,7 +1577,7 @@ private fun NormalMode(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Count this item", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                        Text("Stock drops automatically on every bill", fontSize = 11.sp, color = TextSecondary)
+                        Text("Stock drops automatically on every bill", fontSize = 12.sp, color = TextSecondary)
                     }
                     Switch(
                         checked = form.tracked,
@@ -1619,7 +1619,7 @@ private fun NormalMode(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Pin to favourites", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
-                        Text("Shows first on the selling screen", fontSize = 11.sp, color = TextSecondary)
+                        Text("Shows first on the selling screen", fontSize = 12.sp, color = TextSecondary)
                     }
                     Switch(
                         checked = form.favourite,
@@ -1702,7 +1702,7 @@ private fun HintCardText(text: String) {
                 modifier = Modifier.size(15.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
-            Text(text, fontSize = 11.sp, color = BrandPrimaryDark, lineHeight = 16.sp)
+            Text(text, fontSize = 12.sp, color = BrandPrimaryDark, lineHeight = 16.sp)
         }
     }
 }
@@ -1762,7 +1762,7 @@ private fun BigChoiceButton(
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 detail,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 color = TextSecondary,
                 textAlign = TextAlign.Center,
                 lineHeight = 13.sp
@@ -2045,7 +2045,7 @@ private fun QuickVariantPresets(
         Text("Quick choices", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
         Text(
             "Tap a choice to add it as an option. Tap again to remove it.",
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             color = TextSecondary
         )
         Spacer(modifier = Modifier.height(6.dp))
@@ -2084,7 +2084,7 @@ private fun QuickVariantPresets(
         Text("Quick sets", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
         Text(
             "Open a set, tick what you need, and set a price for each one.",
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             color = TextSecondary
         )
         Spacer(modifier = Modifier.height(6.dp))
@@ -2118,7 +2118,7 @@ private fun QuickVariantPresets(
                             )
                             Text(
                                 "applies to every option · ${run.values.size} values",
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 color = TextSecondary
                             )
                         }
@@ -2180,7 +2180,7 @@ private fun QuickVariantPresets(
         Text("Quick models", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TextPrimary)
         Text(
             "Open a brand, tick the models, and set a price for each one.",
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             color = TextSecondary
         )
         Spacer(modifier = Modifier.height(6.dp))
@@ -2218,7 +2218,7 @@ private fun QuickVariantPresets(
                             )
                             Text(
                                 "$chosenCount of ${pack.models.size} models chosen",
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 color = TextSecondary
                             )
                         }
@@ -2501,7 +2501,7 @@ private fun OptionPriceCard(
                         fontWeight = FontWeight.Bold,
                         color = TextPrimary
                     )
-                    Text("Price per $unit", fontSize = 10.sp, color = TextSecondary)
+                    Text("Price per $unit", fontSize = 12.sp, color = TextSecondary)
                 }
                 IconButton(onClick = { renaming = !renaming }) {
                     Icon(
@@ -2576,7 +2576,7 @@ private fun SubOptionEditor(
                 )
                 Text(
                     "${option.subOptions.size} size(s)",
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = TextSecondary
                 )
             }
@@ -2595,7 +2595,7 @@ private fun SubOptionEditor(
             if (option.subOptions.isEmpty()) {
                 Text(
                     "No sizes yet. Add the ones this option actually comes in.",
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = TextSecondary
                 )
             } else {
@@ -2656,7 +2656,7 @@ private fun SubOptionEditor(
             )
             Text(
                 "Prices and counts for every combination are set just below, per $unit.",
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 color = TextMuted
             )
         }
@@ -2691,7 +2691,7 @@ private fun NormalOptionRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "$groupName ${index + 1}",
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextMuted
                 )
@@ -2706,7 +2706,7 @@ private fun NormalOptionRow(
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         if (expanded) "Hide sizes" else "Sub-options (${option.subOptions.size})",
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = BrandPrimary
                     )
@@ -2858,21 +2858,21 @@ private fun CombinationTable(
             ) {
                 Text(
                     "Combination",
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextMuted,
                     modifier = Modifier.weight(1.1f)
                 )
                 Text(
                     "Price (Rs.)",
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextMuted,
                     modifier = Modifier.weight(0.9f)
                 )
                 Text(
                     "Stock (${form.unit})",
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextMuted,
                     modifier = Modifier.weight(0.9f)
@@ -2927,7 +2927,7 @@ private fun CombinationTable(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 "${combos.size} stock lines · ${total.toInt()} ${form.unit} in total",
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (total > 0.0) StatusGreen else StatusAmber
             )

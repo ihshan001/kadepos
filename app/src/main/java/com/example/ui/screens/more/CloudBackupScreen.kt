@@ -40,6 +40,7 @@ import java.util.Date
 import java.util.Locale
 import com.example.ui.design.KadeTopBar
 import com.example.ui.design.PageScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * Owner-facing backup screen. Visible only when the provider has enabled the
@@ -56,7 +57,7 @@ fun CloudBackupScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val settings by viewModel.cloudSettings.collectAsState()
+    val settings by viewModel.cloudSettings.collectAsStateWithLifecycle()
     val cloud = settings ?: CloudSettings()
     val context = LocalContext.current
     var showAccountDialog by remember { mutableStateOf(false) }
@@ -488,10 +489,10 @@ private fun HistoryRow(name: String, whenText: String, detail: String = "", ok: 
         Column(modifier = Modifier.weight(1f)) {
             Text(name, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             if (detail.isNotBlank()) {
-                Text(detail, fontSize = 11.sp, color = TextSecondary)
+                Text(detail, fontSize = 12.sp, color = TextSecondary)
             }
         }
-        Text(whenText, fontSize = 11.sp, color = TextSecondary)
+        Text(whenText, fontSize = 12.sp, color = TextSecondary)
     }
 }
 
@@ -524,7 +525,7 @@ private fun StatusCard(cloud: CloudSettings) {
             Text("Last backup: ${lastBackup ?: "Not yet"}", fontSize = 13.sp, color = TextSecondary)
             Text("Last sync: ${lastSync ?: "Not yet"}", fontSize = 13.sp, color = TextSecondary)
             Text("Device: ${cloud.deviceName.ifBlank { "This phone" }}", fontSize = 13.sp, color = TextSecondary)
-            Text("Shared folder: arro-pos-${cloud.shopKey.ifBlank { "…" }}", fontSize = 11.sp, color = TextMuted)
+            Text("Shared folder: arro-pos-${cloud.shopKey.ifBlank { "…" }}", fontSize = 12.sp, color = TextMuted)
         }
     }
 }
@@ -670,7 +671,7 @@ fun ProviderCloudScreen(
     viewModel: PosViewModel,
     onDismiss: () -> Unit
 ) {
-    val settings by viewModel.cloudSettings.collectAsState()
+    val settings by viewModel.cloudSettings.collectAsStateWithLifecycle()
     val cloud = settings ?: CloudSettings()
     var unlocked by remember { mutableStateOf(viewModel.isProviderUnlocked || cloud.providerAccessCodeHash.isBlank()) }
     var email by remember { mutableStateOf("") }
@@ -753,7 +754,7 @@ fun ProviderCloudScreen(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text("Enable backup & cloud", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text("Owner sees Backup/Sync and can connect a Gmail", fontSize = 11.sp, color = TextSecondary)
+                            Text("Owner sees Backup/Sync and can connect a Gmail", fontSize = 12.sp, color = TextSecondary)
                         }
                         Switch(checked = enabled, onCheckedChange = { enabled = it })
                     }
@@ -784,7 +785,7 @@ fun ProviderCloudScreen(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text("Hourly sync", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text("Only when there are new changes", fontSize = 11.sp, color = TextSecondary)
+                            Text("Only when there are new changes", fontSize = 12.sp, color = TextSecondary)
                         }
                         Switch(checked = hourly, onCheckedChange = { hourly = it })
                     }
@@ -795,7 +796,7 @@ fun ProviderCloudScreen(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text("Daily backup", fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text("Keep rolling safety copies on this phone", fontSize = 11.sp, color = TextSecondary)
+                            Text("Keep rolling safety copies on this phone", fontSize = 12.sp, color = TextSecondary)
                         }
                         Switch(checked = daily, onCheckedChange = { daily = it })
                     }

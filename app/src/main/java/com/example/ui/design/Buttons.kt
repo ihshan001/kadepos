@@ -53,6 +53,7 @@ fun KadePrimaryButton(
     trailingIcon: ImageVector? = null,
     enabled: Boolean = true,
     loading: Boolean = false,
+    fillWidth: Boolean = true,
     height: Dp = Sizes.button
 ) {
     val colors = LocalKadeColors.current
@@ -64,7 +65,7 @@ fun KadePrimaryButton(
     }
     Box(
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
             .height(height)
             .clip(Shapes.pill)
             .background(brush)

@@ -47,6 +47,7 @@ import com.example.ui.theme.Sizes
 import com.example.ui.theme.Spacing
 import com.example.ui.viewmodel.MoreDestination
 import com.example.ui.viewmodel.PosViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,7 +80,7 @@ fun MoreManagementHubScreen(
             MoreDestination.CLOUD -> CloudBackupScreen(viewModel = viewModel, onBack = onBackToHub)
             MoreDestination.PRINTER -> com.example.ui.screens.printer.PrinterSetupScreen(
                 viewModel = viewModel,
-                profile = viewModel.profile.collectAsState().value,
+                profile = viewModel.profile.collectAsStateWithLifecycle().value,
                 onBack = onBackToHub
             )
             MoreDestination.ALERTS -> NotificationsScreen(viewModel = viewModel, onBack = onBackToHub)
@@ -97,15 +98,15 @@ fun HubMenuScreen(
     viewModel: PosViewModel,
     onSelectDestination: (MoreDestination) -> Unit
 ) {
-    val profile by viewModel.profile.collectAsState()
-    val permissions by viewModel.permissions.collectAsState()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     val isOwnerOrManager =
         permissions.role == StaffRole.OWNER || permissions.role == StaffRole.MANAGER
-    val customers by viewModel.customers.collectAsState()
-    val lowStock by viewModel.lowStockProducts.collectAsState()
-    val printerConnected by viewModel.isPrinterConnected.collectAsState()
-    val unreadAlerts by viewModel.unreadNotificationCount.collectAsState()
-    val cloudSettings by viewModel.cloudSettings.collectAsState()
+    val customers by viewModel.customers.collectAsStateWithLifecycle()
+    val lowStock by viewModel.lowStockProducts.collectAsStateWithLifecycle()
+    val printerConnected by viewModel.isPrinterConnected.collectAsStateWithLifecycle()
+    val unreadAlerts by viewModel.unreadNotificationCount.collectAsStateWithLifecycle()
+    val cloudSettings by viewModel.cloudSettings.collectAsStateWithLifecycle()
 
     val tracksStock = profile?.trackStock == true
     val creditEnabled = profile?.creditEnabled == true
@@ -145,7 +146,7 @@ fun HubMenuScreen(
                             ) {
                                 Text(
                                     if (unreadAlerts > 9) "9+" else "$unreadAlerts",
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
                                 )
@@ -423,7 +424,7 @@ private fun MyAccessDialog(
                     item {
                         Text(
                             "YOU CAN",
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = StatusGreen
                         )
@@ -447,7 +448,7 @@ private fun MyAccessDialog(
                         item {
                             Text(
                                 "ASK THE OWNER FOR",
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = TextMuted,
                                 modifier = Modifier.padding(top = 14.dp)
@@ -576,7 +577,7 @@ fun HubActionCard(
                         if (badge != null) {
                             Spacer(modifier = Modifier.width(6.dp))
                             Badge(containerColor = BrandPrimary) {
-                                Text(badge, color = BrandOnPrimary, fontSize = 10.sp)
+                                Text(badge, color = BrandOnPrimary, fontSize = 12.sp)
                             }
                         }
                     }
@@ -597,7 +598,7 @@ fun ReportsScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val screenPermissions by viewModel.permissions.collectAsState()
+    val screenPermissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (screenPermissions.cannot(Permission.VIEW_REPORTS)) {
         com.example.ui.components.LockedScreenNotice(
             message = screenPermissions.denialMessage(Permission.VIEW_REPORTS),
@@ -606,8 +607,8 @@ fun ReportsScreen(
         return
     }
 
-    val sales by viewModel.sales.collectAsState()
-    val expenses by viewModel.expenses.collectAsState()
+    val sales by viewModel.sales.collectAsStateWithLifecycle()
+    val expenses by viewModel.expenses.collectAsStateWithLifecycle()
 
     val totalTurnover = remember(sales) { sales.sumOf { it.totalAmount } }
     val cashSales = remember(sales) { sales.filter { it.paymentMethod == "CASH" }.sumOf { it.totalAmount } }
@@ -650,7 +651,7 @@ fun ReportsScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(18.dp)) {
-                        Text("TOTAL RECORDED TURNOVER", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = BrandOnPrimary.copy(alpha = 0.8f))
+                        Text("TOTAL RECORDED TURNOVER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = BrandOnPrimary.copy(alpha = 0.8f))
                         Text(
                             CurrencyUtils.formatLkr(totalTurnover),
                             fontSize = 26.sp,
@@ -722,7 +723,7 @@ fun CashRegisterScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val screenPermissions by viewModel.permissions.collectAsState()
+    val screenPermissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (screenPermissions.cannot(Permission.MANAGE_CASH)) {
         com.example.ui.components.LockedScreenNotice(
             message = screenPermissions.denialMessage(Permission.MANAGE_CASH),
@@ -733,7 +734,7 @@ fun CashRegisterScreen(
 
     // The shop said it does not run a counted drawer. Explain rather than
     // showing an open/close routine they have no use for.
-    val cashProfile by viewModel.profile.collectAsState()
+    val cashProfile by viewModel.profile.collectAsStateWithLifecycle()
     if (cashProfile?.cashDrawerEnabled != true) {
         com.example.ui.components.LockedScreenNotice(
             message = "This shop does not use a cash drawer count. If you want to " +
@@ -744,7 +745,7 @@ fun CashRegisterScreen(
         return
     }
 
-    val shift by viewModel.currentShift.collectAsState()
+    val shift by viewModel.currentShift.collectAsStateWithLifecycle()
     var showCashMovementDialog by remember { mutableStateOf(false) }
     var movementType by remember { mutableStateOf("CASH_IN") }
 
@@ -777,7 +778,7 @@ fun CashRegisterScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
-                    Text("EXPECTED CASH IN DRAWER", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = BrandOnPrimary.copy(alpha = 0.8f))
+                    Text("EXPECTED CASH IN DRAWER", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = BrandOnPrimary.copy(alpha = 0.8f))
                     Text(
                         CurrencyUtils.formatLkr(shift?.expectedCash ?: 10000.0),
                         fontSize = 26.sp,
@@ -907,7 +908,7 @@ fun StaffScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val screenPermissions by viewModel.permissions.collectAsState()
+    val screenPermissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (screenPermissions.cannot(Permission.MANAGE_STAFF)) {
         com.example.ui.components.LockedScreenNotice(
             message = screenPermissions.denialMessage(Permission.MANAGE_STAFF),
@@ -916,8 +917,8 @@ fun StaffScreen(
         return
     }
 
-    val staffList by viewModel.staffList.collectAsState()
-    val profile by viewModel.profile.collectAsState()
+    val staffList by viewModel.staffList.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
 
     var editing by remember { mutableStateOf<StaffEntity?>(null) }
     var addingNew by remember { mutableStateOf(false) }
@@ -1148,7 +1149,7 @@ private fun StaffCard(
                                 Text(
                                     "AT THE TILL",
                                     color = BrandOnPrimary,
-                                    fontSize = 9.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
                                 )
@@ -1161,10 +1162,10 @@ private fun StaffCard(
                         color = TextSecondary
                     )
                     if (staff.email.isNotBlank()) {
-                        Text(staff.email, fontSize = 11.sp, color = TextMuted)
+                        Text(staff.email, fontSize = 12.sp, color = TextMuted)
                     }
                     if (!staff.isActive) {
-                        Text("Paused — cannot sign in", fontSize = 11.sp, color = StatusAmber)
+                        Text("Paused — cannot sign in", fontSize = 12.sp, color = StatusAmber)
                     }
                 }
             }
@@ -1173,7 +1174,7 @@ private fun StaffCard(
             Text(
                 if (isCustomised) "$permissionCount things allowed (adjusted)"
                 else "$permissionCount things allowed",
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 color = if (isCustomised) StatusBlue else TextMuted
             )
 
@@ -1279,7 +1280,7 @@ private fun StaffEditorDialog(
                     supportingText = {
                         Text(
                             "They back up with their own Google account instead of yours.",
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
                     },
                     singleLine = true,
@@ -1316,7 +1317,7 @@ private fun StaffEditorDialog(
                                     fontSize = 14.sp,
                                     color = TextPrimary
                                 )
-                                Text(option.summary, fontSize = 11.sp, color = TextSecondary)
+                                Text(option.summary, fontSize = 12.sp, color = TextSecondary)
                             }
                         }
                     }
@@ -1349,7 +1350,7 @@ private fun StaffEditorDialog(
                     supportingText = {
                         Text(
                             "They type this to sign in. Every bill records who sold it.",
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
                     },
                     isError = !pinOk,
@@ -1366,7 +1367,7 @@ private fun StaffEditorDialog(
                             Text("Can sign in", fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             Text(
                                 "Turn off when someone leaves, instead of deleting them.",
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 color = TextSecondary
                             )
                         }
@@ -1448,11 +1449,11 @@ private fun StaffPermissionsDialog(
                             Column(modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)) {
                                 Text(
                                     group.title.uppercase(),
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = BrandPrimary
                                 )
-                                Text(group.blurb, fontSize = 10.sp, color = TextMuted)
+                                Text(group.blurb, fontSize = 12.sp, color = TextMuted)
                             }
                         }
                         items(perms, key = { it.name }) { perm ->
@@ -1485,13 +1486,13 @@ private fun StaffPermissionsDialog(
                                             Spacer(modifier = Modifier.width(5.dp))
                                             Text(
                                                 "changed",
-                                                fontSize = 9.sp,
+                                                fontSize = 12.sp,
                                                 color = StatusBlue,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
                                     }
-                                    Text(perm.description, fontSize = 11.sp, color = TextSecondary)
+                                    Text(perm.description, fontSize = 12.sp, color = TextSecondary)
                                 }
                                 Switch(
                                     checked = allowed,
@@ -1537,8 +1538,8 @@ fun ActivityLogScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val entries by viewModel.auditLog.collectAsState()
-    val permissions by viewModel.permissions.collectAsState()
+    val entries by viewModel.auditLog.collectAsStateWithLifecycle()
+    val permissions by viewModel.permissions.collectAsStateWithLifecycle()
 
     if (!permissions.can(Permission.VIEW_AUDIT)) {
         com.example.ui.components.LockedScreenNotice(

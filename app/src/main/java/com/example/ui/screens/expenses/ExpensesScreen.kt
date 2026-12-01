@@ -35,6 +35,7 @@ import com.example.ui.viewmodel.PosViewModel
 import java.util.Calendar
 import com.example.ui.design.KadeTopBar
 import com.example.ui.design.PageScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * Expenses — "what did the shop spend today".
@@ -67,7 +68,7 @@ fun ExpensesScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val permissions by viewModel.permissions.collectAsState()
+    val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (permissions.cannot(Permission.MANAGE_EXPENSES)) {
         LockedScreenNotice(
             message = permissions.denialMessage(Permission.MANAGE_EXPENSES),
@@ -76,7 +77,7 @@ fun ExpensesScreen(
         return
     }
 
-    val expenses by viewModel.expenses.collectAsState()
+    val expenses by viewModel.expenses.collectAsStateWithLifecycle()
     var adding by remember { mutableStateOf<ExpenseKind?>(null) }
     var confirmDelete by remember { mutableStateOf<ExpenseEntity?>(null) }
 
@@ -243,7 +244,7 @@ private fun ExpenseTile(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 kind.label,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = TextPrimary,
                 textAlign = TextAlign.Center,
@@ -293,7 +294,7 @@ private fun ExpenseRow(expense: ExpenseEntity, onLongPress: () -> Unit) {
                 )
                 Text(
                     CurrencyUtils.formatDateTime(expense.timestamp),
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = TextMuted
                 )
             }

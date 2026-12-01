@@ -55,6 +55,7 @@ import com.example.ui.util.PhoneValidator
 import com.example.ui.viewmodel.PosViewModel
 import com.example.ui.design.KadeTopBar
 import com.example.ui.design.PageScreen
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * How many taps on the offline card are needed before a long-press opens the
@@ -84,7 +85,7 @@ fun SettingsConfigurationScreen(
     viewModel: PosViewModel,
     onBack: () -> Unit
 ) {
-    val screenPermissions by viewModel.permissions.collectAsState()
+    val screenPermissions by viewModel.permissions.collectAsStateWithLifecycle()
     if (screenPermissions.cannot(Permission.MANAGE_SETTINGS)) {
         com.example.ui.components.LockedScreenNotice(
             message = screenPermissions.denialMessage(Permission.MANAGE_SETTINGS),
@@ -93,10 +94,10 @@ fun SettingsConfigurationScreen(
         return
     }
 
-    val profile by viewModel.profile.collectAsState()
-    val staffList by viewModel.staffList.collectAsState()
-    val currentPermissions by viewModel.permissions.collectAsState()
-    val cloudSettings by viewModel.cloudSettings.collectAsState()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
+    val staffList by viewModel.staffList.collectAsStateWithLifecycle()
+    val currentPermissions by viewModel.permissions.collectAsStateWithLifecycle()
+    val cloudSettings by viewModel.cloudSettings.collectAsStateWithLifecycle()
     // Cloud & Backup belongs to the people who own the shop's data. The
     // provider has to allow it first, and only an Owner or Manager sees it.
     val canManageCloud = cloudSettings.providerEnabled &&
@@ -136,7 +137,7 @@ fun SettingsConfigurationScreen(
     val fullPhone = CountryCodes.join(phoneCountry, phoneLocal)
 
     // Real catalogue rows drive the receipt preview.
-    val allProducts by viewModel.products.collectAsState()
+    val allProducts by viewModel.products.collectAsStateWithLifecycle()
     val previewItems = remember(allProducts) { allProducts.take(2) }
     val previewTotal = remember(previewItems) { previewItems.sumOf { it.sellingPrice } }
     var printerWidth by remember(profile) { mutableStateOf(profile?.printerPaperWidth ?: "58mm") }
@@ -307,7 +308,7 @@ fun SettingsConfigurationScreen(
                                 FilterChip(
                                     selected = businessType == type,
                                     onClick = { businessType = type },
-                                    label = { Text(type, fontSize = 11.sp) },
+                                    label = { Text(type, fontSize = 12.sp) },
                                     shape = RoundedCornerShape(8.dp)
                                 )
                             }
@@ -365,7 +366,7 @@ fun SettingsConfigurationScreen(
                         ) {
                             Column {
                                 Text("Prices Include Tax", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-                                Text("No additional tax added at checkout", fontSize = 11.sp, color = TextSecondary)
+                                Text("No additional tax added at checkout", fontSize = 12.sp, color = TextSecondary)
                             }
                             Switch(checked = taxInclusive, onCheckedChange = { taxInclusive = it })
                         }
@@ -383,7 +384,7 @@ fun SettingsConfigurationScreen(
                         Text(
                             "This is what your customer takes home. Change the wording " +
                                 "here and the preview at the bottom updates straight away.",
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             color = TextSecondary
                         )
                         Spacer(modifier = Modifier.height(10.dp))
@@ -394,7 +395,7 @@ fun SettingsConfigurationScreen(
                             label = { Text("Name on the bill") },
                             placeholder = { Text(name.ifBlank { "Your shop name" }) },
                             supportingText = {
-                                Text("Leave blank to use your shop name.", fontSize = 10.sp)
+                                Text("Leave blank to use your shop name.", fontSize = 12.sp)
                             },
                             leadingIcon = { Icon(Icons.Default.Storefront, null, tint = BrandPrimary) },
                             shape = RoundedCornerShape(10.dp),
@@ -409,7 +410,7 @@ fun SettingsConfigurationScreen(
                             label = { Text("Line under the name (optional)") },
                             placeholder = { Text("Wholesale & Retail") },
                             supportingText = {
-                                Text("Good for a slogan, VAT number or branch.", fontSize = 10.sp)
+                                Text("Good for a slogan, VAT number or branch.", fontSize = 12.sp)
                             },
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth(),
@@ -419,7 +420,7 @@ fun SettingsConfigurationScreen(
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
                             "SHOW ON THE BILL",
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = TextSecondary
                         )
@@ -475,7 +476,7 @@ fun SettingsConfigurationScreen(
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
                             "HOW THE BILL WILL PRINT",
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = TextSecondary
                         )
@@ -531,7 +532,7 @@ fun SettingsConfigurationScreen(
                             Text(
                                 text = previewText,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 9.sp,
+                                fontSize = 12.sp,
                                 lineHeight = 12.sp,
                                 color = ReceiptText,
                                 softWrap = false,
@@ -560,7 +561,7 @@ fun SettingsConfigurationScreen(
                                     Spacer(modifier = Modifier.width(10.dp))
                                     Column {
                                         Text(printerName, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TextPrimary)
-                                        Text("Bluetooth Thermal Paper: $printerWidth • Ready", fontSize = 11.sp, color = StatusGreen)
+                                        Text("Bluetooth Thermal Paper: $printerWidth • Ready", fontSize = 12.sp, color = StatusGreen)
                                     }
                                 }
                                 Button(
@@ -570,7 +571,7 @@ fun SettingsConfigurationScreen(
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                     modifier = Modifier.testTag("test_print_btn")
                                 ) {
-                                    Text("Test Print", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text("Test Print", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -586,13 +587,13 @@ fun SettingsConfigurationScreen(
                                 FilterChip(
                                     selected = printerWidth == "58mm",
                                     onClick = { printerWidth = "58mm" },
-                                    label = { Text("58 mm (Standard)", fontSize = 11.sp) },
+                                    label = { Text("58 mm (Standard)", fontSize = 12.sp) },
                                     shape = RoundedCornerShape(8.dp)
                                 )
                                 FilterChip(
                                     selected = printerWidth == "80mm",
                                     onClick = { printerWidth = "80mm" },
-                                    label = { Text("80 mm", fontSize = 11.sp) },
+                                    label = { Text("80 mm", fontSize = 12.sp) },
                                     shape = RoundedCornerShape(8.dp)
                                 )
                             }
@@ -606,7 +607,7 @@ fun SettingsConfigurationScreen(
                         ) {
                             Column {
                                 Text("Auto-Print on Checkout", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-                                Text("Send slip to printer immediately when paid", fontSize = 11.sp, color = TextSecondary)
+                                Text("Send slip to printer immediately when paid", fontSize = 12.sp, color = TextSecondary)
                             }
                             Switch(checked = autoPrint, onCheckedChange = { autoPrint = it })
                         }
@@ -620,7 +621,7 @@ fun SettingsConfigurationScreen(
                         ) {
                             Column {
                                 Text("Digital Receipt QR Code", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-                                Text("Print verifiable digital QR slip for customers", fontSize = 11.sp, color = TextSecondary)
+                                Text("Print verifiable digital QR slip for customers", fontSize = 12.sp, color = TextSecondary)
                             }
                             Switch(checked = receiptShowQr, onCheckedChange = { receiptShowQr = it })
                         }
@@ -642,7 +643,7 @@ fun SettingsConfigurationScreen(
                         ) {
                             Column {
                                 Text("Stock & Inventory Tracking", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-                                Text("Automatically decrease stock on completed sales", fontSize = 11.sp, color = TextSecondary)
+                                Text("Automatically decrease stock on completed sales", fontSize = 12.sp, color = TextSecondary)
                             }
                             Switch(checked = trackStock, onCheckedChange = { trackStock = it })
                         }
@@ -655,7 +656,7 @@ fun SettingsConfigurationScreen(
                         ) {
                             Column {
                                 Text("Customer Credit / Pay Later", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-                                Text("Enable traditional Sri Lankan credit book workflow", fontSize = 11.sp, color = TextSecondary)
+                                Text("Enable traditional Sri Lankan credit book workflow", fontSize = 12.sp, color = TextSecondary)
                             }
                             Switch(checked = creditEnabled, onCheckedChange = { creditEnabled = it })
                         }
@@ -672,7 +673,7 @@ fun SettingsConfigurationScreen(
                                     "Count your float at the start of the day and again when " +
                                         "you close, so the app can tell you if cash is missing. " +
                                         "Leave this off if you just keep money in a box.",
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     color = TextSecondary
                                 )
                             }
@@ -688,7 +689,7 @@ fun SettingsConfigurationScreen(
                         ) {
                             Column {
                                 Text("Require Manager PIN for Refunds", fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = TextPrimary)
-                                Text("Prevent unauthorized invoice cancellations/voids", fontSize = 11.sp, color = TextSecondary)
+                                Text("Prevent unauthorized invoice cancellations/voids", fontSize = 12.sp, color = TextSecondary)
                             }
                             Switch(checked = requireManagerPinForRefund, onCheckedChange = { requireManagerPinForRefund = it })
                         }
@@ -768,7 +769,7 @@ fun SettingsConfigurationScreen(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column {
                                     Text("100% Offline-First Architecture Active", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = TextPrimary)
-                                    Text("All sales, customers and stock are stored safely on device.", fontSize = 11.sp, color = TextSecondary)
+                                    Text("All sales, customers and stock are stored safely on device.", fontSize = 12.sp, color = TextSecondary)
                                 }
                             }
                         }
@@ -779,7 +780,7 @@ fun SettingsConfigurationScreen(
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 "Keep tapping, then press and hold.",
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 color = TextMuted
                             )
                         }
@@ -832,7 +833,7 @@ fun SettingsConfigurationScreen(
                             ) {
                                 Icon(Icons.Default.Description, contentDescription = null, Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(3.dp))
-                                Text("Template", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Template", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
                             OutlinedButton(
                                 onClick = {
@@ -843,7 +844,7 @@ fun SettingsConfigurationScreen(
                             ) {
                                 Icon(Icons.Default.Download, contentDescription = null, Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(3.dp))
-                                Text("Save list", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Save list", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
                             OutlinedButton(
                                 onClick = { importLauncher.launch("text/csv") },
@@ -852,7 +853,7 @@ fun SettingsConfigurationScreen(
                             ) {
                                 Icon(Icons.Default.Upload, contentDescription = null, Modifier.size(15.dp))
                                 Spacer(modifier = Modifier.width(3.dp))
-                                Text("Load list", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Load list", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
 
@@ -860,7 +861,7 @@ fun SettingsConfigurationScreen(
                         Text(
                             "Tap Template for a ready-to-fill file, Save list to keep a copy of " +
                                 "your items, or Load list to bring one back in.",
-                            fontSize = 10.sp,
+                            fontSize = 12.sp,
                             color = TextSecondary
                         )
 
@@ -985,35 +986,35 @@ fun SettingsConfigurationScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(name.uppercase(), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ReceiptText)
-                            Text(address, fontSize = 10.sp, color = ReceiptText)
-                            Text(fullPhone, fontSize = 10.sp, color = ReceiptText)
-                            Text("--------------------------------", fontSize = 10.sp, color = ReceiptDashed, fontFamily = FontFamily.Monospace)
+                            Text(address, fontSize = 12.sp, color = ReceiptText)
+                            Text(fullPhone, fontSize = 12.sp, color = ReceiptText)
+                            Text("--------------------------------", fontSize = 12.sp, color = ReceiptDashed, fontFamily = FontFamily.Monospace)
                             // Preview uses this shop's real items, so what you
                             // see is what the printer will actually produce.
                             previewItems.forEach { previewItem ->
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(previewItem.name, fontSize = 11.sp, color = ReceiptText)
+                                    Text(previewItem.name, fontSize = 12.sp, color = ReceiptText)
                                     Text(
                                         CurrencyUtils.formatLkr(previewItem.sellingPrice),
-                                        fontSize = 11.sp,
+                                        fontSize = 12.sp,
                                         color = ReceiptText,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
                             }
                             if (previewItems.isEmpty()) {
-                                Text("Add items to see them here", fontSize = 11.sp, color = ReceiptDashed)
+                                Text("Add items to see them here", fontSize = 12.sp, color = ReceiptDashed)
                             }
-                            Text("--------------------------------", fontSize = 10.sp, color = ReceiptDashed, fontFamily = FontFamily.Monospace)
+                            Text("--------------------------------", fontSize = 12.sp, color = ReceiptDashed, fontFamily = FontFamily.Monospace)
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text("TOTAL PAID (CASH)", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ReceiptText)
                                 Text(CurrencyUtils.formatLkr(previewTotal), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = BrandPrimary)
                             }
                             Spacer(modifier = Modifier.height(8.dp))
-                            Text(receiptFooter, fontSize = 9.sp, color = ReceiptText)
+                            Text(receiptFooter, fontSize = 12.sp, color = ReceiptText)
                             if (receiptShowQr) {
                                 Spacer(modifier = Modifier.height(6.dp))
-                                Text("[QR CODE VERIFIED]", fontSize = 8.sp, color = ReceiptDashed, fontFamily = FontFamily.Monospace)
+                                Text("[QR CODE VERIFIED]", fontSize = 12.sp, color = ReceiptDashed, fontFamily = FontFamily.Monospace)
                             }
                         }
                     }
@@ -1158,7 +1159,7 @@ private fun CloudAndBackupCard(
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Cloud & Backup", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = TextPrimary)
-                    Text(settings.statusLine(), fontSize = 11.sp, color = TextSecondary)
+                    Text(settings.statusLine(), fontSize = 12.sp, color = TextSecondary)
                 }
             }
 
@@ -1170,7 +1171,7 @@ private fun CloudAndBackupCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Last backup", fontSize = 11.sp, color = TextSecondary)
+                    Text("Last backup", fontSize = 12.sp, color = TextSecondary)
                     Text(
                         lastBackup ?: "Not yet",
                         fontSize = 12.sp,
@@ -1225,7 +1226,7 @@ private fun CloudAndBackupCard(
 
             if (settings.lastError.isNotBlank()) {
                 Spacer(modifier = Modifier.height(6.dp))
-                Text(settings.lastError, fontSize = 11.sp, color = StatusAmber)
+                Text(settings.lastError, fontSize = 12.sp, color = StatusAmber)
             }
         }
     }
@@ -1248,7 +1249,7 @@ private fun SettingsCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(title, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = BrandPrimary)
-            Text(subtitle, fontSize = 11.sp, color = TextSecondary)
+            Text(subtitle, fontSize = 12.sp, color = TextSecondary)
             Spacer(modifier = Modifier.height(14.dp))
             content()
         }
@@ -1283,7 +1284,7 @@ private fun ReceiptToggle(
         Column(modifier = Modifier.weight(1f)) {
             Text(title, fontSize = 13.sp, fontWeight = FontWeight.Medium, color = TextPrimary)
             if (subtitle != null) {
-                Text(subtitle, fontSize = 10.sp, color = TextSecondary)
+                Text(subtitle, fontSize = 12.sp, color = TextSecondary)
             }
         }
         Switch(checked = checked, onCheckedChange = onChange)
