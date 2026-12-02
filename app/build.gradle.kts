@@ -1,4 +1,5 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.util.Properties
 
 plugins {
   alias(libs.plugins.android.application)
@@ -106,11 +107,22 @@ android {
   }
 }
 
+val configProperties = Properties()
+listOf(".env.example", ".env").forEach { fileName ->
+  rootProject.file(fileName).takeIf { it.isFile }?.inputStream()?.use { input ->
+    configProperties.load(input)
+  }
+}
+val emptyConfigProperties = configProperties.stringPropertyNames().filter { property ->
+  configProperties.getProperty(property).isEmpty()
+}
+
 // Configure the Secrets Gradle Plugin to use .env and .env.example files
 // to match the convention used in Web projects.
 secrets {
   propertiesFileName = ".env"
   defaultPropertiesFileName = ".env.example"
+  emptyConfigProperties.forEach { property -> ignoreList.add(Regex.escape(property)) }
   ignoreList.add("FIREBASE_APPCHECK_DEBUG_TOKEN")
 }
 
